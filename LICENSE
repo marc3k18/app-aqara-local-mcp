@@ -1,10 +1,7 @@
 MIT License
 
 Copyright (c) 2026 marc3k18
-Copyright (c) 2026 Dan Gibson (absent42), for the LANLink protocol code in
-src/aqara_local_mcp/lanlink/ and the device catalogue in
-src/aqara_local_mcp/data/catalogue.json, taken from Aqara LANLink
-(https://github.com/absent42/Aqara-LANLink)
+Copyright (c) 2026 Dan Gibson (absent42)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
