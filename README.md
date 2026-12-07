@@ -71,8 +71,8 @@ In the Aqara Home app: open the hub, then its settings, and turn on **LAN contro
 ## Installation
 
 ```bash
-git clone https://github.com/marc3k18/Aqara-Local-MCP.git
-cd Aqara-Local-MCP
+git clone https://github.com/marc3k18/app-aqara-local-mcp.git
+cd app-aqara-local-mcp
 python3 -m venv .venv
 .venv/bin/pip install .
 ```
@@ -150,7 +150,7 @@ Add this to `claude_desktop_config.json`:
 {
   "mcpServers": {
     "aqara-local": {
-      "command": "/path/to/Aqara-Local-MCP/.venv/bin/aqara-local-mcp",
+      "command": "/path/to/app-aqara-local-mcp/.venv/bin/aqara-local-mcp",
       "env": {
         "AQARA_EMAIL": "you@example.com",
         "AQARA_PASSWORD": "...",
@@ -168,7 +168,7 @@ Add this to `claude_desktop_config.json`:
 claude mcp add aqara-local \
   -e AQARA_EMAIL=you@example.com -e AQARA_PASSWORD=... \
   -e AQARA_REGION=US -e AQARA_HUBS=lumi1.54ef44123456=192.168.1.20 \
-  -- /path/to/Aqara-Local-MCP/.venv/bin/aqara-local-mcp
+  -- /path/to/app-aqara-local-mcp/.venv/bin/aqara-local-mcp
 ```
 
 ### HTTP (server, gateway or several clients)

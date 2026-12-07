@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/marc3k18/Aqara-Local-MCP"
+Homepage = "https://github.com/marc3k18/app-aqara-local-mcp"
 "Original project" = "https://github.com/absent42/Aqara-LANLink"
 
 [project.scripts]
