@@ -2,74 +2,8 @@
  "_note": "Ajouts maison au catalogue genere (catalogue.json), trouves en interrogeant chaque appareil dans le cloud Aqara le 2026-12-06. name_guessed=true : nom emprunte a un autre modele qui utilise le meme numero, a verifier. Les commandes dangereuses (formatage, reinitialisation...) sont en lecture seule.",
  "models": {
   "aqara.feeder.acn001": {
-   "14.95.85": {
-    "name": "Fresh-air15 mode",
-    "resource_code": "air_fresh_mode15",
-    "enum_values": {
-     "0": "Manual",
-     "1": "Auto",
-     "2": "Exhaust",
-     "3": "Heat exchange",
-     "4": "Internal circulation",
-     "5": "External circulation",
-     "6": "Energy-saving",
-     "7": "Strong",
-     "8": "Fresh-air",
-     "9": "Bypass"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.22.85": {
-    "name": "Do Not Disturb Mode",
-    "resource_code": "ctrl_ch22_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.92.85": {
-    "name": "Standby time setting",
-    "resource_code": "set_sleep_time",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.21.85": {
-    "name": "Switch control",
-    "resource_code": "ctrl_ch21_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.23.85": {
-    "name": "Mute switch",
-    "resource_code": "ctrl_ch23_status",
     "on_value": "1",
     "off_value": "0",
     "kind": "setting",
@@ -113,67 +47,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.9.85": {
-    "name": "AC9 switch",
-    "resource_code": "air_conditioner_status9",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.18.85": {
-    "name": "AC18 switch",
-    "resource_code": "air_conditioner_status18",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.154.85": {
-    "name": "AC15 mode",
-    "resource_code": "air_conditioner_mode15",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
@@ -185,43 +58,6 @@
    }
   },
   "lumi.airrtc.aus002": {
-   "1.22.85": {
-    "name": "AC22 temperature setpoint",
-    "resource_code": "ac_temperature_set22",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.101.85": {
-    "name": "Underfloor heating brand",
-    "resource_code": "floor_heat_brand",
-    "enum_values": {
-     "0": "Default",
-     "1": "Müller",
-     "11": "Honeywell (HDT204)",
-     "12": "Mende LS7",
-     "13": "Mende ssymrd",
-     "14": "Underfloor-heating simulator",
-     "15": "Yilin R6300",
-     "3": "Simon V2/i7",
-     "7": "Bolian P101",
-     "8": "Mende",
-     "9": "Hailin (808)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.173.85": {
-    "name": "Underfloor heating9 temperature setpoint",
-    "resource_code": "floor_heat_temperature_set9",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.106.85": {
     "name": "Standby always-on switch",
     "resource_code": "device_display_always_on_enable",
@@ -232,124 +68,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.203.85": {
-    "name": "AC64 mode",
-    "resource_code": "air_conditioner_mode64",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.175.85": {
-    "name": "Underfloor heating11 switch",
-    "resource_code": "floor_heat_status11",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.15.85": {
-    "name": "Alarm test",
-    "resource_code": "alarm_test",
-    "enum_values": {
-     "0": "End of self inspection",
-     "1": "Execute self inspection"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.175.85": {
-    "name": "Underfloor heating11 temperature setpoint",
-    "resource_code": "floor_heat_temperature_set11",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.184.85": {
-    "name": "AC45 mode",
-    "resource_code": "air_conditioner_mode45",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.173.85": {
-    "name": "Underfloor heating9 switch",
-    "resource_code": "floor_heat_status9",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.1.113": {
-    "name": "Alarm duration",
-    "resource_code": "alarm_time_length",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.20.85": {
-    "name": "AC20 temperature setpoint",
-    "resource_code": "ac_temperature_set20",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.19.85": {
-    "name": "AC19 temperature setpoint",
-    "resource_code": "ac_temperature_set19",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.42.85": {
-    "name": "Switch to wireless switch(Channel 2)",
-    "resource_code": "disable_btn2",
-    "enum_values": {
-     "0": "Nornal",
-     "1": "Wireless"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.9.85": {
-    "name": "AC9 temperature setpoint",
-    "resource_code": "ac_temperature_set9",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.8.85": {
@@ -368,52 +86,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "1.16.85": {
-    "name": "Set sensitivity",
-    "resource_code": "set_sensitive",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.98.85": {
-    "name": "Fresh-air group mode control",
-    "resource_code": "air_fresh_group_mode",
-    "enum_values": {
-     "0": "Manual",
-     "1": "Auto",
-     "2": "Exhaust",
-     "3": "Heat exchange",
-     "4": "Internal circulation",
-     "5": "External circulation",
-     "6": "Energy-saving",
-     "7": "Strong",
-     "8": "Fresh-air",
-     "9": "Bypass"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.170.85": {
-    "name": "Underfloor heating 6 switch",
-    "resource_code": "floor_heat_status6",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.168.85": {
-    "name": "Underfloor heating4 temperature setpoint",
-    "resource_code": "floor_heat_temperature_set4",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "8.0.2327": {
@@ -435,70 +107,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.6.113": {
-    "name": "Arming Delay Time",
-    "resource_code": "arming_delay_time",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.169.85": {
-    "name": "Underfloor heating 5 switch",
-    "resource_code": "floor_heat_status5",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.24.85": {
-    "name": "AC24 temperature setpoint",
-    "resource_code": "ac_temperature_set24",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.171.85": {
-    "name": "Underfloor heating7 temperature setpoint",
-    "resource_code": "floor_heat_temperature_set7",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.26.85": {
-    "name": "AC26 temperature setpoint",
-    "resource_code": "ac_temperature_set26",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.10.85": {
-    "name": "Hub language",
-    "resource_code": "gateway_language",
-    "enum_values": {
-     "0": "default",
-     "1": "Chinese",
-     "2": "English",
-     "3": "Cantonese",
-     "4": "Spanish",
-     "5": "Russian",
-     "6": "Korean",
-     "7": "Brazilian",
-     "8": "German",
-     "9": "French",
-     "10": "Italian",
-     "11": "Japanese"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.46.85": {
     "name": "Standby screen saver switch",
     "resource_code": "mute_mode",
@@ -509,135 +117,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.56.85": {
-    "name": "AC56 fan speed",
-    "resource_code": "air_conditioner_wind56",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.202.85": {
-    "name": "AC63 mode",
-    "resource_code": "air_conditioner_mode63",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.177.85": {
-    "name": "Underfloor heating13 switch",
-    "resource_code": "floor_heat_status13",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.161.85": {
-    "name": "No person detection delay",
-    "resource_code": "unman_delay",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.176.85": {
-    "name": "Underfloor heating12 switch",
-    "resource_code": "floor_heat_status12",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.11.85": {
-    "name": "System volume",
-    "resource_code": "system_volume",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.14.85": {
-    "name": "AC14 switch",
-    "resource_code": "air_conditioner_status14",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.21.85": {
-    "name": "AC21 temperature setpoint",
-    "resource_code": "ac_temperature_set21",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.82.85": {
-    "name": "Fresh-air2 mode",
-    "resource_code": "air_fresh_mode2",
-    "enum_values": {
-     "0": "Manual",
-     "1": "Auto",
-     "2": "Exhaust",
-     "3": "Heat exchange",
-     "4": "Internal circulation",
-     "5": "External circulation",
-     "6": "Energy-saving",
-     "7": "Strong",
-     "8": "Fresh-air",
-     "9": "Bypass"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.174.85": {
-    "name": "Underfloor heating10 switch",
-    "resource_code": "floor_heat_status10",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.47.85": {
-    "name": "AC47 fan speed",
-    "resource_code": "air_conditioner_wind47",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.92.85": {
     "name": "Standby time setting",
     "resource_code": "set_sleep_time",
@@ -646,144 +125,12 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.176.85": {
-    "name": "Underfloor heating12 temperature setpoint",
-    "resource_code": "floor_heat_temperature_set12",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.191.85": {
-    "name": "AC52 mode",
-    "resource_code": "air_conditioner_mode52",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.60.85": {
-    "name": "AC60 fan speed",
-    "resource_code": "air_conditioner_wind60",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.104.85": {
-    "name": "Motion Detection Sensitivity",
-    "resource_code": "md_sensivity",
-    "enum_values": {
-     "0": "Low",
-     "1": "Medium",
-     "2": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.15.85": {
-    "name": "AC15 fan speed",
-    "resource_code": "air_conditioner_wind15",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.96.85": {
-    "name": "Fresh-air16 mode",
-    "resource_code": "air_fresh_mode16",
-    "enum_values": {
-     "0": "Manual",
-     "1": "Auto",
-     "2": "Exhaust",
-     "3": "Heat exchange",
-     "4": "Internal circulation",
-     "5": "External circulation",
-     "6": "Energy-saving",
-     "7": "Strong",
-     "8": "Fresh-air",
-     "9": "Bypass"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.18.85": {
-    "name": "AC18 temperature setpoint",
-    "resource_code": "ac_temperature_set18",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "1.7.85": {
     "name": "Backlight brightness",
     "resource_code": "back_light",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.172.85": {
-    "name": "Underfloor heating8 switch",
-    "resource_code": "floor_heat_status8",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.94.85": {
-    "name": "Fresh-air14 mode",
-    "resource_code": "air_fresh_mode14",
-    "enum_values": {
-     "0": "Manual",
-     "1": "Auto",
-     "2": "Exhaust",
-     "3": "Heat exchange",
-     "4": "Internal circulation",
-     "5": "External circulation",
-     "6": "Energy-saving",
-     "7": "Strong",
-     "8": "Fresh-air",
-     "9": "Bypass"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.178.85": {
-    "name": "Underfloor heating14 temperature setpoint",
-    "resource_code": "floor_heat_temperature_set14",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.50.85": {
@@ -801,63 +148,12 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.27.85": {
-    "name": "AC27 temperature setpoint",
-    "resource_code": "ac_temperature_set27",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.164.85": {
-    "name": "AC25 mode",
-    "resource_code": "air_conditioner_mode25",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.171.85": {
-    "name": "Underfloor heating7 switch",
-    "resource_code": "floor_heat_status7",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "1.8.85": {
     "name": "Set temperature",
     "resource_code": "set_temperature",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "1.167.85": {
-    "name": "Underfloor heating3 temperature setpoint",
-    "resource_code": "floor_heat_temperature_set3",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.15.85": {
-    "name": "AC15 temperature setpoint",
-    "resource_code": "ac_temperature_set15",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "8.0.2207": {
@@ -868,134 +164,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.17.85": {
-    "name": "AC17 temperature setpoint",
-    "resource_code": "ac_temperature_set17",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.53.85": {
-    "name": "AC53 fan speed",
-    "resource_code": "air_conditioner_wind53",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.181.85": {
-    "name": "Underfloor-heating switch group control",
-    "resource_code": "floor_heat_group_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.89.85": {
-    "name": "Device offline notification",
-    "resource_code": "device_offline_push_enable",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.105.85": {
-    "name": "Motion detection interval",
-    "resource_code": "md_interval",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.170.85": {
-    "name": "Underfloor heating6 temperature setpoint",
-    "resource_code": "floor_heat_temperature_set6",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.168.85": {
-    "name": "Underfloor heating4 switch",
-    "resource_code": "floor_heat_status4",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.169.85": {
-    "name": "Underfloor heating5 temperature setpoint",
-    "resource_code": "floor_heat_temperature_set5",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.201.85": {
-    "name": "AC62 mode",
-    "resource_code": "air_conditioner_mode62",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.178.85": {
-    "name": "Underfloor heating 14 switch",
-    "resource_code": "floor_heat_status14",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.166.85": {
-    "name": "AC27 mode",
-    "resource_code": "air_conditioner_mode27",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.172.85": {
-    "name": "Underfloor heating8 temperature setpoint",
-    "resource_code": "floor_heat_temperature_set8",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.23.85": {
     "name": "Mute switch",
     "resource_code": "ctrl_ch23_status",
@@ -1004,65 +172,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.99.85": {
-    "name": "Air-conditioner brand",
-    "resource_code": "air_conditioner_brand",
-    "enum_values": {
-     "1": "Hitachi",
-     "10": "LG",
-     "101": "Emerson water unit",
-     "102": "McQuay water unit",
-     "103": "Trane",
-     "104": "Carrier water unit",
-     "13": "Samsung",
-     "14": "AUX",
-     "15": "Panasonic",
-     "16": "York",
-     "19": "Gree 4th gen",
-     "2": "Daikin",
-     "21": "McQuay",
-     "24": "TCL",
-     "25": "Chigo",
-     "252": "Fujitsu-protocol converter",
-     "253": "Mitsubishi Heavy Industries (KX4)",
-     "255": "Simulator",
-     "26": "Tianjia",
-     "3": "Toshiba",
-     "35": "York water unit",
-     "36": "Coolfan",
-     "37": "Qingdao York",
-     "38": "Fujitsu",
-     "39": "Samsung (NotNASA_BMS)",
-     "4": "Mitsubishi Heavy Industries",
-     "40": "Samsung (NASA_BMS)",
-     "41": "Gree duct",
-     "42": "FDV",
-     "43": "B23",
-     "5": "Mitsubishi Electric",
-     "6": "Gree",
-     "7": "Hisense",
-     "8": "Midea",
-     "9": "Haier"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.55.85": {
-    "name": "AC55 fan speed",
-    "resource_code": "air_conditioner_wind55",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    }
   },
@@ -1075,23 +184,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.147.85": {
-    "name": "AC8 mode",
-    "resource_code": "air_conditioner_mode8",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.170.85": {
@@ -1252,16 +344,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.62.85": {
-    "name": "AC62 switch",
-    "resource_code": "air_conditioner_status62",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.1.113": {
     "name": "Alarm duration",
     "resource_code": "alarm_time_length",
@@ -1288,16 +370,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.64.85": {
-    "name": "AC64 switch",
-    "resource_code": "air_conditioner_status64",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.1.85": {
@@ -1330,20 +402,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.38.85": {
-    "name": "AC38 fan speed",
-    "resource_code": "air_conditioner_wind38",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.61.85": {
@@ -1445,16 +503,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.179.85": {
-    "name": "Underfloor heating15 switch",
-    "resource_code": "floor_heat_status15",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.133.85": {
     "name": "Inverted settings",
     "resource_code": "handstand_enable",
@@ -1508,23 +556,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.177.85": {
-    "name": "AC38 mode",
-    "resource_code": "air_conditioner_mode38",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.46.85": {
     "name": "Mute/Unmute",
     "resource_code": "mute_mode",
@@ -1562,14 +593,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "1.2.85": {
-    "name": "AC2 temperature setpoint",
-    "resource_code": "ac_temperature_set2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.69.85": {
@@ -1760,20 +783,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.63.85": {
-    "name": "AC63 fan speed",
-    "resource_code": "air_conditioner_wind63",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.87.85": {
     "name": "Pan-tilt Smart mode",
     "resource_code": "ptz_auto_mode",
@@ -1904,23 +913,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.144.85": {
-    "name": "AC5 mode",
-    "resource_code": "air_conditioner_mode5",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.43.85": {
     "name": "Playback control",
     "resource_code": "play_ctrl",
@@ -1939,14 +931,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.60.85": {
-    "name": "AC60 temperature setpoint",
-    "resource_code": "ac_temperature_set60",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.77.85": {
     "name": "Enable / disable human-form detection",
     "resource_code": "human_detect_enable",
@@ -1955,14 +939,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.90.85": {
@@ -2052,36 +1028,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.39.85": {
-    "name": "AC39 switch",
-    "resource_code": "air_conditioner_status39",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.83.85": {
-    "name": "Fresh-air3 mode",
-    "resource_code": "air_fresh_mode3",
-    "enum_values": {
-     "0": "Manual",
-     "1": "Auto",
-     "2": "Exhaust",
-     "3": "Heat exchange",
-     "4": "Internal circulation",
-     "5": "External circulation",
-     "6": "Energy-saving",
-     "7": "Strong",
-     "8": "Fresh-air",
-     "9": "Bypass"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.29.85": {
     "name": "Intrusion Zone Detection",
     "resource_code": "Intrusion Zone Detection",
@@ -2090,16 +1036,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.30.85": {
-    "name": "AC30 switch",
-    "resource_code": "air_conditioner_status30",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.159.85": {
@@ -2122,43 +1058,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.19.85": {
-    "name": "AC19 switch",
-    "resource_code": "air_conditioner_status19",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.20.85": {
-    "name": "Local Lock",
-    "resource_code": "set_lock",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.189.85": {
-    "name": "AC50 mode",
-    "resource_code": "air_conditioner_mode50",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.34.85": {
     "name": "Intrusion Zone - person entering fence",
     "resource_code": "Intrusion Zone - person entering fence",
@@ -2177,30 +1076,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.24.85": {
-    "name": "AC24 switch",
-    "resource_code": "air_conditioner_status24",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.59.85": {
-    "name": "AC59 fan speed",
-    "resource_code": "air_conditioner_wind59",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "4.38.85": {
@@ -2232,23 +1107,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.188.85": {
-    "name": "AC49 mode",
-    "resource_code": "air_conditioner_mode49",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.85.85": {
     "name": "Intrusion Zone Sensitivity",
     "resource_code": "Intrusion Zone Sensitivity",
@@ -2259,16 +1117,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.33.85": {
-    "name": "AC33 switch",
-    "resource_code": "air_conditioner_status33",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "4.92.85": {
@@ -2301,23 +1149,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.147.85": {
-    "name": "AC8 mode",
-    "resource_code": "air_conditioner_mode8",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.170.85": {
@@ -2359,23 +1190,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.157.85": {
-    "name": "AC18 mode",
-    "resource_code": "air_conditioner_mode18",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "4.27.85": {
@@ -2494,20 +1308,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.38.85": {
-    "name": "AC38 fan speed",
-    "resource_code": "air_conditioner_wind38",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.61.85": {
@@ -2656,39 +1456,12 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.189.85": {
-    "name": "AC50 mode",
-    "resource_code": "air_conditioner_mode50",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.6.113": {
     "name": "Arming wait time",
     "resource_code": "arming_delay_time",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.180.85": {
-    "name": "Underfloor heating16 switch",
-    "resource_code": "floor_heat_status16",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.20.85": {
@@ -2702,16 +1475,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.179.85": {
-    "name": "Underfloor heating15 switch",
-    "resource_code": "floor_heat_status15",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.133.85": {
@@ -2808,14 +1571,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.2.85": {
-    "name": "AC2 temperature setpoint",
-    "resource_code": "ac_temperature_set2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.158.85": {
     "name": "Spotlight",
     "resource_code": "Spotlight",
@@ -2858,23 +1613,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.156.85": {
-    "name": "AC17 mode",
-    "resource_code": "air_conditioner_mode17",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.134.85": {
@@ -3122,23 +1860,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.162.85": {
-    "name": "AC23 mode",
-    "resource_code": "air_conditioner_mode23",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.75.85": {
     "name": "Face Detection",
     "resource_code": "Face Detection",
@@ -3147,23 +1868,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.144.85": {
-    "name": "AC5 mode",
-    "resource_code": "air_conditioner_mode5",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.43.85": {
@@ -3184,31 +1888,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.60.85": {
-    "name": "AC60 temperature setpoint",
-    "resource_code": "ac_temperature_set60",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.178.85": {
-    "name": "AC39 mode",
-    "resource_code": "air_conditioner_mode39",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.77.85": {
     "name": "Enable / disable human-form detection",
     "resource_code": "human_detect_enable",
@@ -3217,14 +1896,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.110.85": {
@@ -3273,14 +1944,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.25.85": {
-    "name": "AC25 temperature setpoint",
-    "resource_code": "ac_temperature_set25",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.120.85": {
     "name": "Power Frequency",
     "enum_values": {
@@ -3311,33 +1974,6 @@
     "name_guessed": true,
     "name_from": "même famille",
     "writable": true
-   },
-   "14.188.85": {
-    "name": "AC49 mode",
-    "resource_code": "air_conditioner_mode49",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.181.85": {
-    "name": "Underfloor-heating switch group control",
-    "resource_code": "floor_heat_group_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    }
   },
   "lumi.camera.agl002": {
@@ -3347,23 +1983,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.147.85": {
-    "name": "AC8 mode",
-    "resource_code": "air_conditioner_mode8",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "1.10.85": {
@@ -3521,20 +2140,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.38.85": {
-    "name": "AC38 fan speed",
-    "resource_code": "air_conditioner_wind38",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.61.85": {
     "name": "Video Correction",
     "resource_code": "ldc_new",
@@ -3588,19 +2193,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.52.85": {
-    "name": "Slider travel sensitivity",
-    "resource_code": "set_sensitivity_mode",
-    "enum_values": {
-     "0": "Low",
-     "1": "Medium",
-     "2": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.141.85": {
     "name": "Face-recognition sensitivity",
     "resource_code": "facedetect_sensivity",
@@ -3624,23 +2216,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.189.85": {
-    "name": "AC50 mode",
-    "resource_code": "air_conditioner_mode50",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.6.113": {
     "name": "Arming wait time",
     "resource_code": "arming_delay_time",
@@ -3660,16 +2235,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.179.85": {
-    "name": "Underfloor heating15 switch",
-    "resource_code": "floor_heat_status15",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "4.111.85": {
@@ -3722,14 +2287,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "1.2.85": {
-    "name": "AC2 temperature setpoint",
-    "resource_code": "ac_temperature_set2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.11.85": {
@@ -3846,20 +2403,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.63.85": {
-    "name": "AC63 fan speed",
-    "resource_code": "air_conditioner_wind63",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.53.85": {
     "name": "Sound-detection push switch",
     "resource_code": "cry_push_enable",
@@ -3924,23 +2467,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.144.85": {
-    "name": "AC5 mode",
-    "resource_code": "air_conditioner_mode5",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.43.85": {
     "name": "Playback control",
     "resource_code": "play_ctrl",
@@ -3967,14 +2493,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.110.85": {
@@ -4026,16 +2544,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.181.85": {
-    "name": "Underfloor-heating switch group control",
-    "resource_code": "floor_heat_group_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.60.85": {
     "name": "Logo watermark",
     "resource_code": "Logo watermark",
@@ -4054,40 +2562,6 @@
     "name_guessed": true,
     "name_from": "même famille",
     "writable": true
-   },
-   "14.146.85": {
-    "name": "AC7 mode",
-    "resource_code": "air_conditioner_mode7",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.188.85": {
-    "name": "AC49 mode",
-    "resource_code": "air_conditioner_mode49",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    }
   },
   "lumi.camera.agl005": {
@@ -4101,23 +2575,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.147.85": {
-    "name": "AC8 mode",
-    "resource_code": "air_conditioner_mode8",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.170.85": {
     "name": "Dog Barking Detection",
     "resource_code": "Dog Barking Detection",
@@ -4126,23 +2583,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.194.85": {
-    "name": "AC55 mode",
-    "resource_code": "air_conditioner_mode55",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.1.1000": {
@@ -4208,16 +2648,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.62.85": {
-    "name": "AC62 switch",
-    "resource_code": "air_conditioner_status62",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.1.113": {
     "name": "Alarm duration",
     "resource_code": "alarm_time_length",
@@ -4234,16 +2664,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.64.85": {
-    "name": "AC64 switch",
-    "resource_code": "air_conditioner_status64",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.1.85": {
@@ -4263,20 +2683,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.38.85": {
-    "name": "AC38 fan speed",
-    "resource_code": "air_conditioner_wind38",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.61.85": {
@@ -4338,23 +2744,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.189.85": {
-    "name": "AC50 mode",
-    "resource_code": "air_conditioner_mode50",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.6.113": {
     "name": "Arming wait time",
     "resource_code": "arming_delay_time",
@@ -4372,16 +2761,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.180.85": {
-    "name": "Underfloor heating16 switch",
-    "resource_code": "floor_heat_status16",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.20.85": {
     "name": "Recording mode",
     "resource_code": "record_mode",
@@ -4393,16 +2772,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.179.85": {
-    "name": "Underfloor heating15 switch",
-    "resource_code": "floor_heat_status15",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.133.85": {
@@ -4437,23 +2806,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.177.85": {
-    "name": "AC38 mode",
-    "resource_code": "air_conditioner_mode38",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.46.85": {
     "name": "Mute/Unmute",
     "resource_code": "mute_mode",
@@ -4482,14 +2834,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "1.2.85": {
-    "name": "AC2 temperature setpoint",
-    "resource_code": "ac_temperature_set2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.69.85": {
@@ -4592,23 +2936,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.193.85": {
-    "name": "AC54 mode",
-    "resource_code": "air_conditioner_mode54",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.97.85": {
     "name": "Vehicle-recognition recording switch",
     "resource_code": "vehicle_record_enable",
@@ -4617,37 +2944,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.63.85": {
-    "name": "AC63 fan speed",
-    "resource_code": "air_conditioner_wind63",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.188.85": {
-    "name": "AC49 mode",
-    "resource_code": "air_conditioner_mode49",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.87.85": {
@@ -4719,22 +3015,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.60.85": {
-    "name": "AC60 temperature setpoint",
-    "resource_code": "ac_temperature_set60",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.90.85": {
     "name": "Gimbal Calibration",
     "resource_code": "ptz_calibration",
@@ -4801,23 +3081,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.147.85": {
-    "name": "AC8 mode",
-    "resource_code": "air_conditioner_mode8",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.34.85": {
@@ -4895,16 +3158,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.62.85": {
-    "name": "AC62 switch",
-    "resource_code": "air_conditioner_status62",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.1.113": {
     "name": "Alarm duration",
     "resource_code": "alarm_time_length",
@@ -4933,16 +3186,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.64.85": {
-    "name": "AC64 switch",
-    "resource_code": "air_conditioner_status64",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.73.85": {
     "name": "Infrared Night Vision",
     "resource_code": "ir_cut",
@@ -4967,20 +3210,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.38.85": {
-    "name": "AC38 fan speed",
-    "resource_code": "air_conditioner_wind38",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.61.85": {
@@ -5133,26 +3362,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.179.85": {
-    "name": "Underfloor heating15 switch",
-    "resource_code": "floor_heat_status15",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.4.85": {
-    "name": "Relay lock for channel 0",
-    "resource_code": "ctrl_ch0_lock",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.133.85": {
     "name": "Inverted settings",
     "resource_code": "handstand_enable",
@@ -5206,23 +3415,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.177.85": {
-    "name": "AC38 mode",
-    "resource_code": "air_conditioner_mode38",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.58.85": {
     "name": "Pet detection recording switch",
     "resource_code": "pet_record_enable",
@@ -5250,31 +3442,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.187.85": {
-    "name": "AC48 mode",
-    "resource_code": "air_conditioner_mode48",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.2.85": {
-    "name": "AC2 temperature setpoint",
-    "resource_code": "ac_temperature_set2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.69.85": {
     "name": "Video encoding format settings",
     "resource_code": "video_mode",
@@ -5286,23 +3453,6 @@
     "name_guessed": true,
     "name_from": "même famille",
     "writable": false
-   },
-   "14.146.85": {
-    "name": "AC7 mode",
-    "resource_code": "air_conditioner_mode7",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    },
    "4.48.85": {
     "name": "Gesture Detection Face Authorization",
@@ -5427,20 +3577,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.63.85": {
-    "name": "AC63 fan speed",
-    "resource_code": "air_conditioner_wind63",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.87.85": {
@@ -5573,14 +3709,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.60.85": {
-    "name": "AC60 temperature setpoint",
-    "resource_code": "ac_temperature_set60",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.77.85": {
     "name": "Enable / disable human-form detection",
     "resource_code": "human_detect_enable",
@@ -5589,14 +3717,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.90.85": {
@@ -5665,23 +3785,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.189.85": {
-    "name": "AC50 mode",
-    "resource_code": "air_conditioner_mode50",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.97.85": {
     "name": "Vehicle-recognition recording switch",
     "resource_code": "vehicle_record_enable",
@@ -5690,23 +3793,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.188.85": {
-    "name": "AC49 mode",
-    "resource_code": "air_conditioner_mode49",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "4.92.85": {
@@ -5721,28 +3807,6 @@
    }
   },
   "lumi.curtain.acn002": {
-   "14.59.85": {
-    "name": "AC59 fan speed",
-    "resource_code": "air_conditioner_wind59",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
@@ -5754,26 +3818,6 @@
    }
   },
   "lumi.curtain.agl001": {
-   "14.93.85": {
-    "name": "Fresh-air13 mode",
-    "resource_code": "air_fresh_mode13",
-    "enum_values": {
-     "0": "Manual",
-     "1": "Auto",
-     "2": "Exhaust",
-     "3": "Heat exchange",
-     "4": "Internal circulation",
-     "5": "External circulation",
-     "6": "Energy-saving",
-     "7": "Strong",
-     "8": "Fresh-air",
-     "9": "Bypass"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "1.12.85": {
     "name": "increment",
     "resource_code": "increment_value",
@@ -5808,16 +3852,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.66.85": {
-    "name": "Air Drying Clothes",
-    "resource_code": "ctrl_ch66_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.71.85": {
     "name": "Motor direction",
     "resource_code": "ctrl_ch71_status",
@@ -5843,28 +3877,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.59.85": {
-    "name": "AC59 fan speed",
-    "resource_code": "air_conditioner_wind59",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.92.85": {
-    "name": "Standby time setting",
-    "resource_code": "set_sleep_time",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.5.85": {
     "name": "Power mode",
     "resource_code": "power_mode",
@@ -5876,14 +3888,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.4.85": {
@@ -5953,16 +3957,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.89.85": {
-    "name": "Device offline notification",
-    "resource_code": "device_offline_push_enable",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.21.85": {
     "name": "Night light configuration",
     "resource_code": "en_nnlight",
@@ -6017,16 +4011,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.89.85": {
-    "name": "Device offline notification",
-    "resource_code": "device_offline_push_enable",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.21.85": {
@@ -6110,16 +4094,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.89.85": {
-    "name": "Device offline notification",
-    "resource_code": "device_offline_push_enable",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.3.1000": {
@@ -6219,32 +4193,12 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.4.85": {
-    "name": "Relay lock for channel 0",
-    "resource_code": "ctrl_ch0_lock",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.80.85": {
     "name": "WiFi hotspot password",
     "resource_code": "WiFi_hotspot_password",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.89.85": {
-    "name": "Device offline notification",
-    "resource_code": "device_offline_push_enable",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.79.85": {
@@ -6275,72 +4229,10 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.12.85": {
-    "name": "AC12 temperature setpoint",
-    "resource_code": "ac_temperature_set12",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.6.85": {
-    "name": "Air conditioner mode",
-    "resource_code": "ac_mode",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Floor Heating",
-     "6": "Strong Heat"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.11.85": {
-    "name": "System volume",
-    "resource_code": "system_volume",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.2.85": {
-    "name": "Curtain status",
-    "resource_code": "curtain_status",
-    "enum_values": {
-     "0": "Off",
-     "1": "On",
-     "2": "Stop"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.11.85": {
-    "name": "AC11 temperature setpoint",
-    "resource_code": "ac_temperature_set11",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -6370,14 +4262,6 @@
     "name_from": "autre famille",
     "writable": true
    },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.7.85": {
     "name": "Dynamic-sequence operation",
     "resource_code": "scene_set",
@@ -6398,116 +4282,10 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.131.85": {
-    "name": "Fresh-air1 switch",
-    "resource_code": "air_fresh_status1",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.12.85": {
-    "name": "AC12 temperature setpoint",
-    "resource_code": "ac_temperature_set12",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.6.85": {
-    "name": "AC6 temperature setpoint",
-    "resource_code": "ac_temperature_set6",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.17.85": {
-    "name": "Linked lock/unlock",
-    "resource_code": "automation_lock_operation",
-    "enum_values": {
-     "0": "Lock",
-     "1": "Unlock"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.160.85": {
-    "name": "AC21 mode",
-    "resource_code": "air_conditioner_mode21",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.9.85": {
-    "name": "AC9 temperature setpoint",
-    "resource_code": "ac_temperature_set9",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.8.85": {
-    "name": "Doorbell volume",
-    "resource_code": "doorbell_vol",
-    "enum_values": {
-     "1": "High",
-     "2": "Medium",
-     "3": "Low",
-     "4": "Mute"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.163.85": {
-    "name": "Vehicle-recognition sensitivity",
-    "resource_code": "vehicle_detect_sensivity",
-    "enum_values": {
-     "0": "Low",
-     "1": "Medium",
-     "2": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.11.85": {
-    "name": "AC11 temperature setpoint",
-    "resource_code": "ac_temperature_set11",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -6519,23 +4297,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.161.85": {
-    "name": "AC22 mode",
-    "resource_code": "air_conditioner_mode22",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "1.7.65": {
@@ -6569,14 +4330,6 @@
     "name_guessed": true,
     "name_from": "même famille",
     "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    }
   },
   "lumi.light.agl001": {
@@ -6590,94 +4343,10 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.131.85": {
-    "name": "Fresh-air1 switch",
-    "resource_code": "air_fresh_status1",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.12.85": {
-    "name": "AC12 temperature setpoint",
-    "resource_code": "ac_temperature_set12",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.6.85": {
-    "name": "AC6 temperature setpoint",
-    "resource_code": "ac_temperature_set6",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.17.85": {
-    "name": "Linked lock/unlock",
-    "resource_code": "automation_lock_operation",
-    "enum_values": {
-     "0": "Lock",
-     "1": "Unlock"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.9.85": {
-    "name": "AC9 temperature setpoint",
-    "resource_code": "ac_temperature_set9",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.8.85": {
-    "name": "Doorbell volume",
-    "resource_code": "doorbell_vol",
-    "enum_values": {
-     "1": "High",
-     "2": "Medium",
-     "3": "Low",
-     "4": "Mute"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.24.85": {
-    "name": "AC24 temperature setpoint",
-    "resource_code": "ac_temperature_set24",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.26.85": {
-    "name": "AC26 temperature setpoint",
-    "resource_code": "ac_temperature_set26",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -6691,37 +4360,12 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.11.85": {
-    "name": "AC11 temperature setpoint",
-    "resource_code": "ac_temperature_set11",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "1.7.69": {
     "name": "Minimum brightness",
     "resource_code": "light_actual_min_value",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.161.85": {
-    "name": "AC22 mode",
-    "resource_code": "air_conditioner_mode22",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "1.7.65": {
@@ -6762,14 +4406,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "14.7.85": {
@@ -6792,94 +4428,10 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.131.85": {
-    "name": "Fresh-air1 switch",
-    "resource_code": "air_fresh_status1",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.12.85": {
-    "name": "AC12 temperature setpoint",
-    "resource_code": "ac_temperature_set12",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.6.85": {
-    "name": "AC6 temperature setpoint",
-    "resource_code": "ac_temperature_set6",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.17.85": {
-    "name": "Linked lock/unlock",
-    "resource_code": "automation_lock_operation",
-    "enum_values": {
-     "0": "Lock",
-     "1": "Unlock"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.9.85": {
-    "name": "AC9 temperature setpoint",
-    "resource_code": "ac_temperature_set9",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.8.85": {
-    "name": "Doorbell volume",
-    "resource_code": "doorbell_vol",
-    "enum_values": {
-     "1": "High",
-     "2": "Medium",
-     "3": "Low",
-     "4": "Mute"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.24.85": {
-    "name": "AC24 temperature setpoint",
-    "resource_code": "ac_temperature_set24",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.26.85": {
-    "name": "AC26 temperature setpoint",
-    "resource_code": "ac_temperature_set26",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -6893,37 +4445,12 @@
     "name_from": "même famille",
     "writable": true
    },
-   "1.11.85": {
-    "name": "AC11 temperature setpoint",
-    "resource_code": "ac_temperature_set11",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "1.7.69": {
     "name": "Minimum brightness",
     "resource_code": "light_actual_min_value",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.161.85": {
-    "name": "AC22 mode",
-    "resource_code": "air_conditioner_mode22",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "1.7.65": {
@@ -6966,14 +4493,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.7.85": {
     "name": "Dynamic-sequence operation",
     "resource_code": "scene_set",
@@ -6984,91 +4503,6 @@
    }
   },
   "lumi.models.4447_2096": {
-   "4.47.85": {
-    "name": "AC47 switch",
-    "resource_code": "air_conditioner_status47",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.1.1000": {
-    "name": "Alarm volume",
-    "resource_code": "alarm_bell_volume",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.180.85": {
-    "name": "AC41 mode",
-    "resource_code": "air_conditioner_mode41",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.179.85": {
-    "name": "AC40 mode",
-    "resource_code": "air_conditioner_mode40",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.6.113": {
-    "name": "Arming Delay Time",
-    "resource_code": "arming_delay_time",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.6.85": {
-    "name": "Air conditioner mode",
-    "resource_code": "ac_mode",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Floor Heating",
-     "6": "Strong Heat"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "2.146.32960": {
     "name": "Volume",
     "trait_code": "Volume",
@@ -7163,86 +4597,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.60.85": {
-    "name": "Logo watermark",
-    "resource_code": "Logo watermark",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.72.85": {
-    "name": "Hold-tight setting",
-    "resource_code": "ctrl_ch72_status",
-    "enum_values": {
-     "0": "Unlock",
-     "1": "Lock"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.42.85": {
-    "name": "Switch to wireless switch(Channel 2)",
-    "resource_code": "disable_btn2",
-    "enum_values": {
-     "0": "Nornal",
-     "1": "Wireless"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.10.85": {
-    "name": "Hub language",
-    "resource_code": "gateway_language",
-    "enum_values": {
-     "0": "default",
-     "1": "Chinese",
-     "2": "English",
-     "3": "Cantonese",
-     "4": "Spanish",
-     "5": "Russian",
-     "6": "Korean",
-     "7": "Brazilian",
-     "8": "German",
-     "9": "French",
-     "10": "Italian",
-     "11": "Japanese"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.46.85": {
-    "name": "Mute / unmute",
-    "resource_code": "mute_mode",
-    "on_value": "0",
-    "off_value": "1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.56.85": {
-    "name": "AC56 fan speed",
-    "resource_code": "air_conditioner_wind56",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2096": {
     "name": "Device search",
     "resource_code": "identify",
@@ -7261,65 +4615,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "14.37.85": {
-    "name": "AC37 fan speed",
-    "resource_code": "air_conditioner_wind37",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.41.85": {
-    "name": "AC41 switch",
-    "resource_code": "air_conditioner_status41",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.51.85": {
-    "name": "Work mode",
-    "resource_code": "set_device_mode6",
-    "enum_values": {
-     "1": "Air conditioning",
-     "2": "Air conditioning/floor heating",
-     "3": "Floor heating/fresh air",
-     "4": "Floor heating",
-     "5": "Fresh air"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.31.85": {
-    "name": "AC31 switch",
-    "resource_code": "air_conditioner_status31",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.89.85": {
-    "name": "Device offline notification",
-    "resource_code": "device_offline_push_enable",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.21.85": {
     "name": "Flashing light after detecting person's movement",
     "resource_code": "ctrl_ch21_status",
@@ -7328,28 +4623,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.45.85": {
-    "name": "AC45 fan speed",
-    "resource_code": "air_conditioner_wind45",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "8.0.2327": {
@@ -7363,83 +4636,10 @@
    }
   },
   "lumi.lock.aus001": {
-   "4.84.85": {
-    "name": "APP enables remote operation of door lock",
-    "resource_code": "enable_remote_operation",
-    "on_value": "0",
-    "off_value": "1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.17.85": {
-    "name": "Linked lock/unlock",
-    "resource_code": "automation_lock_operation",
-    "enum_values": {
-     "0": "Lock",
-     "1": "Unlock"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.99.85": {
-    "name": "Anti-Theft Lock",
-    "resource_code": "Anti-Theft Lock",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.154.85": {
-    "name": "AC15 mode",
-    "resource_code": "air_conditioner_mode15",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -7480,24 +4680,6 @@
    }
   },
   "lumi.remote.b28ac1": {
-   "4.13.85": {
-    "name": "AC13 switch",
-    "resource_code": "air_conditioner_status13",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
@@ -7555,48 +4737,6 @@
     "name_guessed": true,
     "name_from": "autre famille",
     "writable": true
-   },
-   "4.22.85": {
-    "name": "Do Not Disturb Mode",
-    "resource_code": "ctrl_ch22_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.35.85": {
-    "name": "Set wind speed",
-    "resource_code": "set_device_mode",
-    "enum_values": {
-     "0": "0",
-     "1": "1",
-     "2": "2",
-     "3": "3"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.21.85": {
-    "name": "Switch control",
-    "resource_code": "ctrl_ch21_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    }
   },
   "lumi.sen_ill.agl01": {
@@ -7604,85 +4744,6 @@
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   }
-  },
-  "lumi.sensor_ht.agl001": {
-   "4.101.85": {
-    "name": "Source 1 - play favorite song",
-    "resource_code": "spec_ctrl_text_01",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.105.85": {
-    "name": "Motion detection interval",
-    "resource_code": "md_interval",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.21.85": {
-    "name": "Switch control",
-    "resource_code": "ctrl_ch21_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.120.85": {
-    "name": "Power Frequency",
-    "enum_values": {
-     "0": "50hz",
-     "1": "60hz"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.2.600": {
-    "name": "AC2 icon",
-    "resource_code": "air_conditioner_icon2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.2.28": {
-    "name": "AC2 name",
-    "resource_code": "air_conditioner_description2",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -7712,122 +4773,10 @@
    }
   },
   "lumi.sensor_occupy.agl1": {
-   "4.60.85": {
-    "name": "Logo watermark",
-    "resource_code": "Logo watermark",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.93.85": {
-    "name": "Fresh-air13 mode",
-    "resource_code": "air_fresh_mode13",
-    "enum_values": {
-     "0": "Manual",
-     "1": "Auto",
-     "2": "Exhaust",
-     "3": "Heat exchange",
-     "4": "Internal circulation",
-     "5": "External circulation",
-     "6": "Energy-saving",
-     "7": "Strong",
-     "8": "Fresh-air",
-     "9": "Bypass"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.66.85": {
-    "name": "Air Drying Clothes",
-    "resource_code": "ctrl_ch66_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.56.85": {
-    "name": "AC56 fan speed",
-    "resource_code": "air_conditioner_wind56",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.2.85": {
-    "name": "AC2 temperature setpoint",
-    "resource_code": "ac_temperature_set2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.2.85": {
-    "name": "Right button switch status",
-    "resource_code": "ctrl_ch1_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.47.85": {
-    "name": "AC47 fan speed",
-    "resource_code": "air_conditioner_wind47",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.92.85": {
-    "name": "Standby time setting",
-    "resource_code": "set_sleep_time",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.21.85": {
-    "name": "Switch control",
-    "resource_code": "ctrl_ch21_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -7853,14 +4802,6 @@
    }
   },
   "lumi.sensor_occupy.agl8": {
-   "1.22.85": {
-    "name": "AC22 temperature setpoint",
-    "resource_code": "ac_temperature_set22",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.1.85": {
     "name": "Detection mode settings",
     "resource_code": "ctrl_ch0_status",
@@ -7871,79 +4812,10 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.60.85": {
-    "name": "Logo watermark",
-    "resource_code": "Logo watermark",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.114.85": {
-    "name": "Humidity reporting period",
-    "resource_code": "humidity_report_freq",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.123.85": {
-    "name": "Animal Tracking",
-    "resource_code": "pets_track_enable",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.66.85": {
-    "name": "Air Drying Clothes",
-    "resource_code": "ctrl_ch66_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.2.85": {
-    "name": "Right button switch status",
-    "resource_code": "ctrl_ch1_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.104.85": {
-    "name": "Motion Detection Sensitivity",
-    "resource_code": "md_sensivity",
-    "enum_values": {
-     "0": "Low",
-     "1": "Medium",
-     "2": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.111.85": {
-    "name": "Temperature & humidity sampling-period setting",
-    "resource_code": "samp_freq_set",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -7967,22 +4839,6 @@
     "name_from": "autre famille",
     "writable": true
    },
-   "14.105.85": {
-    "name": "Motion detection interval",
-    "resource_code": "md_interval",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.5.85": {
     "name": "Proximity and distance switch",
     "resource_code": "approach_switch",
@@ -7992,49 +4848,6 @@
     "name_guessed": true,
     "name_from": "même famille",
     "writable": true
-   },
-   "14.120.85": {
-    "name": "Power Frequency",
-    "enum_values": {
-     "0": "50hz",
-     "1": "60hz"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.2.600": {
-    "name": "AC2 icon",
-    "resource_code": "air_conditioner_icon2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.2.28": {
-    "name": "AC2 name",
-    "resource_code": "air_conditioner_description2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    }
   },
   "lumi.sensor_smoke.acn03": {
@@ -8042,31 +4855,6 @@
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.142.85": {
-    "name": "AC3 mode",
-    "resource_code": "air_conditioner_mode3",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Cool",
-     "2": "Dehumidify",
-     "3": "Fan",
-     "4": "Heat",
-     "5": "Underfloor heating",
-     "6": "Strong heat (underfloor + heat)"
-    },
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -8093,35 +4881,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.12.85": {
-    "name": "Gateway Time Zone",
-    "resource_code": "gw_time_zone",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.36.85": {
-    "name": "Current channel",
-    "resource_code": "live_channel",
-    "enum_values": {
-     "0": "main stream",
-     "1": "sub-stream",
-     "2": "third stream]"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.12.85": {
-    "name": "AC12 temperature setpoint",
-    "resource_code": "ac_temperature_set12",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "8.0.2114": {
@@ -8159,60 +4918,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "14.11.85": {
-    "name": "System volume",
-    "resource_code": "system_volume",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.13.85": {
-    "name": "Device Identification",
-    "resource_code": "device_identify",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.11.85": {
-    "name": "AC11 temperature setpoint",
-    "resource_code": "ac_temperature_set11",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.47.85": {
-    "name": "AC47 fan speed",
-    "resource_code": "air_conditioner_wind47",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low",
-     "2": "Medium",
-     "3": "High"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.7.69": {
-    "name": "Minimum brightness",
-    "resource_code": "light_actual_min_value",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.7.65": {
-    "name": "Maximum brightness",
-    "resource_code": "light_actual_max_value",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "8.0.2259": {
@@ -8275,22 +4980,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "2.133.33126": {
     "name": "Off transition time",
     "trait_code": "OffTransitionTime",
@@ -8306,37 +4995,9 @@
     "writable": false,
     "name_guessed": true,
     "name_from": "générique"
-   },
-   "4.17.85": {
-    "name": "Linked lock/unlock",
-    "resource_code": "automation_lock_operation",
-    "enum_values": {
-     "0": "Lock",
-     "1": "Unlock"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.7.85": {
-    "name": "Night light ARGB",
-    "resource_code": "argb_value",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    }
   },
   "lumi.switch.b1laus01": {
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
@@ -8365,25 +5026,9 @@
     "name_guessed": true,
     "name_from": "même famille",
     "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    }
   },
   "lumi.switch.b1naus01": {
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "4.10.85": {
     "name": "Physical control",
     "resource_code": "disable_btn0",
@@ -8414,14 +5059,6 @@
     "name_from": "même famille",
     "writable": true
    },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
@@ -8433,26 +5070,10 @@
    }
   },
   "lumi.switch.b2laus01": {
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.2.28": {
-    "name": "AC2 name",
-    "resource_code": "air_conditioner_description2",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -8466,22 +5087,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.2.600": {
-    "name": "AC2 icon",
-    "resource_code": "air_conditioner_icon2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "8.0.2304": {
@@ -8504,14 +5109,6 @@
    }
   },
   "lumi.switch.b2naus01": {
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
@@ -8529,14 +5126,6 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "même famille",
-    "writable": true
-   },
-   "4.2.28": {
-    "name": "AC2 name",
-    "resource_code": "air_conditioner_description2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
     "writable": true
    },
    "8.0.2030": {
@@ -8571,14 +5160,6 @@
    }
   },
   "lumi.switch.n0agl1": {
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
@@ -8607,75 +5188,13 @@
     "name_guessed": true,
     "name_from": "même famille",
     "writable": true
-   },
-   "14.5.85": {
-    "name": "Air conditioning wind speed",
-    "resource_code": "ac_wind",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low Fan",
-     "2": "Medium Fan",
-     "3": "High Fan",
-     "4": "Gentle Fan",
-     "5": "Ultra Low Fan",
-     "6": "Ultra High Fan",
-     "7": "Medium-Low Fan",
-     "8": "Medium-High Fan",
-     "9": "Stop"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    }
   },
   "lumi.valve.agl001": {
-   "4.1.85": {
-    "name": "Channel 1 switch status",
-    "resource_code": "ctrl_ch0_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "autre famille",
@@ -8694,75 +5213,6 @@
    }
   },
   "lumi.vibration.agl002": {
-   "1.2.85": {
-    "name": "AC2 temperature setpoint",
-    "resource_code": "ac_temperature_set2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.5.85": {
-    "name": "Air conditioning wind speed",
-    "resource_code": "ac_wind",
-    "enum_values": {
-     "0": "Auto",
-     "1": "Low Fan",
-     "2": "Medium Fan",
-     "3": "High Fan",
-     "4": "Gentle Fan",
-     "5": "Ultra Low Fan",
-     "6": "Ultra High Fan",
-     "7": "Medium-Low Fan",
-     "8": "Medium-High Fan",
-     "9": "Stop"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.132.85": {
-    "name": "5-tuple not flashed",
-    "resource_code": "non_five_key",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.3.85": {
-    "name": "Play music index",
-    "resource_code": "music_index",
-    "enum_values": {
-     "0": "0",
-     "1": "1",
-     "10": "10",
-     "11": "11",
-     "12": "12",
-     "13": "13",
-     "2": "2",
-     "20": "20",
-     "21": "21",
-     "22": "22",
-     "23": "23",
-     "24": "24",
-     "25": "25",
-     "26": "26",
-     "27": "27",
-     "28": "28",
-     "29": "29",
-     "3": "3",
-     "4": "4",
-     "5": "5",
-     "6": "6",
-     "7": "7",
-     "8": "8"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "14.2.85": {
     "name": "Knock sensibility",
     "resource_code": "know_sensibility",
@@ -8775,16 +5225,6 @@
     "name_guessed": true,
     "name_from": "même famille",
     "writable": true
-   },
-   "4.181.85": {
-    "name": "Underfloor-heating switch group control",
-    "resource_code": "floor_heat_group_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    }
   },
   "lumi.weather.v1": {
@@ -8796,148 +5236,11 @@
     "name_guessed": true,
     "name_from": "autre famille",
     "writable": true
-   },
-   "4.2.600": {
-    "name": "AC2 icon",
-    "resource_code": "air_conditioner_icon2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.600": {
-    "name": "AC1 icon",
-    "resource_code": "air_conditioner_icon1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.1.28": {
-    "name": "AC1 name",
-    "resource_code": "air_conditioner_description1",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.3.600": {
-    "name": "AC3 icon",
-    "resource_code": "air_conditioner_icon3",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.3.28": {
-    "name": "AC3 name",
-    "resource_code": "air_conditioner_description3",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.2.28": {
-    "name": "AC2 name",
-    "resource_code": "air_conditioner_description2",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
    }
   },
   "lumi.wifispeaker.sgl02": {
-   "4.1.85": {
-    "name": "Channel 1 switch status",
-    "resource_code": "ctrl_ch0_status",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.3.85": {
-    "name": "Play music index",
-    "resource_code": "music_index",
-    "enum_values": {
-     "0": "0",
-     "1": "1",
-     "10": "10",
-     "11": "11",
-     "12": "12",
-     "13": "13",
-     "2": "2",
-     "20": "20",
-     "21": "21",
-     "22": "22",
-     "23": "23",
-     "24": "24",
-     "25": "25",
-     "26": "26",
-     "27": "27",
-     "28": "28",
-     "29": "29",
-     "3": "3",
-     "4": "4",
-     "5": "5",
-     "6": "6",
-     "7": "7",
-     "8": "8"
-    },
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "14.1.85": {
-    "name": "Alarm ringtone",
-    "resource_code": "alarm_bell_index",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
    "8.0.2327": {
     "name": "Self Healing Mode",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.4.85": {
-    "name": "Relay lock for channel 0",
-    "resource_code": "ctrl_ch0_lock",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.31.85": {
-    "name": "AC31 switch",
-    "resource_code": "air_conditioner_status31",
-    "on_value": "1",
-    "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "1.1.85": {
-    "name": "Curtain opening percentage",
-    "resource_code": "curtain_open_percentage",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "autre famille",
-    "writable": true
-   },
-   "4.5.85": {
-    "name": "Relay lock for channel 1",
-    "resource_code": "ctrl_ch1_lock",
     "on_value": "1",
     "off_value": "0",
     "kind": "setting",
