@@ -37,6 +37,7 @@ from .lanlink.tunnel import EncryptedTunnel
 _LOGGER = logging.getLogger(__name__)
 
 _SEED_BATCH = 16
+_SETTINGS_BATCH = 200  # the resource-ID query accepts large lists (900 tested)
 _HUB_DIAGNOSTIC_PATH = "1.176.20009"
 _SENSITIVE_MODEL_WORDS = (".lock.", ".valve.", "garage", "curtain", "airer", ".gateway.", ".camera.", "lumi.models.")
 _SENSITIVE_CATEGORIES = ("lock", "valve", "garage", "security", "alarm")
@@ -418,8 +419,8 @@ class AqaraLocal:
         rids = catalogue.model_settings(device.model)
         count = 0
         now = time.time()
-        for i in range(0, len(rids), _SEED_BATCH):
-            batch = rids[i:i + _SEED_BATCH]
+        for i in range(0, len(rids), _SETTINGS_BATCH):
+            batch = rids[i:i + _SETTINGS_BATCH]
             try:
                 values = await self._cloud_call(self._cloud.query_resources_by_rid, device.did, batch)
             except (AqaraAuthError, Exception) as exc:  # noqa: BLE001

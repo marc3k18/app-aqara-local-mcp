@@ -9,7 +9,10 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from importlib import resources
+import re
 from typing import Any
+
+_DANGER = re.compile(r"format|reset|reboot|restart|factory|delete|clear|unbind|upgrade|\bota\b|remove|wipe|restore|erase", re.I)
 
 
 @lru_cache(maxsize=1)
@@ -24,9 +27,14 @@ def _data() -> dict[str, Any]:
     except FileNotFoundError:
         extra = {}
     for model, traits in (extra.get("models") or {}).items():
-        entry = data["models"].get(model)
-        if entry is not None:
-            entry["traits"].update(traits)
+        entry = data["models"].setdefault(model, {
+            "display_name": (extra.get("new_models") or {}).get(model, model), "device_types": [], "traits": {}})
+        entry["traits"].update(traits)
+    # One-shot commands that destroy data (format the SD card, factory reset...) are never writable.
+    for entry in data["models"].values():
+        for meta in entry["traits"].values():
+            if meta.get("kind") == "setting" and _DANGER.search(f"{meta.get('name', '')} {meta.get('resource_code', '')}"):
+                meta["writable"] = False
     return data
 
 

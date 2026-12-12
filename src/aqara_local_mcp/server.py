@@ -137,6 +137,7 @@ async def aqara_get_device(device: str, refresh: bool = False, show_unknown: boo
             "path": path, "name": meta.get("name"), "code": meta.get("trait_code") or meta.get("resource_code"),
             "value": catalogue.label_value(meta, st.value), "unit": meta.get("unit"),
             "writable": bool(meta.get("writable")), "source": st.source, "updated": _age(st.updated),
+            **({"name_guessed": True} if meta.get("name_guessed") else {}),
         })
     for rid in catalogue.model_settings(d.model):
         if rid in d.traits:
