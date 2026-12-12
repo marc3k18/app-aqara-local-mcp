@@ -527,7 +527,7 @@ class AqaraLocal:
             raise WriteRefused(f"{device.name} is in AQARA_WRITE_DENYLIST: never written")
         if self.s.write_allowlist and device.did not in self.s.write_allowlist:
             raise WriteRefused(f"{device.name} is not in AQARA_WRITE_ALLOWLIST")
-        if device.sensitive and not self.s.allow_sensitive:
+        if device.sensitive and not self.s.allow_sensitive and device.did not in self.s.sensitive_allowlist:
             raise WriteRefused(
                 f"{device.name} ({device.model}) is a sensitive device (lock, valve, hub, camera, garage...). "
                 "Set AQARA_ALLOW_SENSITIVE=true to allow it."
@@ -601,5 +601,6 @@ class AqaraLocal:
             "sensitive_writes": "enabled" if self.s.allow_sensitive else "disabled",
             "write_allowlist": len(self.s.write_allowlist) or "all devices",
             "write_denylist": len(self.s.write_denylist),
+            "sensitive_allowlist": len(self.s.sensitive_allowlist),
             "inventory_age_s": round(time.time() - self.inventory_time) if self.inventory_time else None,
         }
