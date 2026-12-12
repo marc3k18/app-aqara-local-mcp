@@ -122,9 +122,12 @@ All settings are environment variables. [.env.example](.env.example) has every o
 | `AQARA_ALLOW_WRITE` | `false` | Allow commands |
 | `AQARA_ALLOW_SENSITIVE` | `false` | Also allow locks, valves, hubs, cameras, garage doors, curtains |
 | `AQARA_WRITE_ALLOWLIST` | | Only these DIDs can be written (empty: all) |
+| `AQARA_WRITE_DENYLIST` | | These DIDs are never written, even if allowed elsewhere |
+| `AQARA_SENSITIVE_ALLOWLIST` | | Sensitive devices (a camera, a lock...) allowed one by one, without `AQARA_ALLOW_SENSITIVE` |
 | `AQARA_PORT_SCAN` | `true` | Scan the hub's ports when mDNS cannot find it |
 | `AQARA_STATE_DIR` | `~/.local/state/aqara-local-mcp` | Session cache, known ports, audit log |
 | `AQARA_AUDIT_LOG` | `<state dir>/audit.log` | One JSON line per write |
+| `AQARA_OVERRIDES_DIR` | `<state dir>/overrides` | Local catalogue corrections, see [Local catalogue overrides](#local-catalogue-overrides) |
 | `AQARA_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`... |
 | `MCP_HTTP_HOST` / `MCP_HTTP_PORT` | `127.0.0.1` / `8790` | Listen address in HTTP mode |
 | `MCP_HTTP_TOKEN` | | Bearer token, required in HTTP mode |
@@ -139,6 +142,27 @@ AQARA_PASSWORD=...
 AQARA_REGION=US
 AQARA_HUBS=lumi1.54ef44123456=192.168.1.20,lumi1.54ef44abcdef=192.168.1.21
 ```
+
+### Local catalogue overrides
+
+The device catalogue comes with the package and is replaced on every update. To rename, add or hide a trait or setting for one model, put a JSON file named after the model id in `AQARA_OVERRIDES_DIR`. It is applied over the shipped catalogue at startup. Example, `<state dir>/overrides/lumi.plug.maeu01.json`:
+
+```json
+{
+  "traits": {
+    "2.132.32920": {"name": "Relay"},
+    "13.1.85": null
+  },
+  "settings": {
+    "8.0.2096": {"name": "Locate", "platform": "button", "press_value": "1"}
+  }
+}
+```
+
+- A path set to `null` hides it. An object is merged over the shipped entry (or creates it). Allowed fields: `name`, `trait_code`, `function_code`, `data_type`, `unit`, `min_value`, `max_value`, `step`, `enum_values`, `writable`, `readable`, `on_value`, `off_value`, `resource_code`, `press_value`, `platform` (`"button"` only).
+- A model that is not in the catalogue is added, so you can describe an unsupported device yourself.
+- A file that is not valid is skipped as a whole and shown in `aqara_status` under `local_overrides.errors`. The server keeps running.
+- Only JSON is read from this folder, never code. Restart the server after a change.
 
 ## Connecting an MCP client
 
@@ -186,11 +210,11 @@ In HTTP mode the server connects to the hubs at startup and keeps collecting eve
 
 | Tool | What it does |
 |---|---|
-| `aqara_status` | Hubs (connected, LANLink port, seconds since last report), startup progress, write mode |
+| `aqara_status` | Hubs (connected, LANLink port, seconds since last report, `push_confirmed`), startup progress, write mode, local overrides applied or rejected |
 | `aqara_list_devices` | Devices with name, room, model, DID, online state, parent hub, `access` and `kind`. Filter by name or room. `only_lan=false` lists the whole account, including entries LANLink cannot reach (groups, Matter devices, IR remotes, virtual sensors): they show `access: "cloud only"` and are listed for reference only, never read or written. |
-| `aqara_get_device` | One device's values with names, units, writable flag, source (`lan` or `cloud`) and age. `refresh=true` reads fresh values. |
+| `aqara_get_device` | One device's traits (live values) and settings (detection switches and sensitivity, intervals, LED, modes, volume, night vision...) with names, units, options, writable flag, source and age, plus its buttons. `search=` keeps matching entries only (e.g. `detection`). `refresh=true` reads fresh values. |
 | `aqara_recent_events` | Latest changes pushed by the hubs, newest first, optionally for one device |
-| `aqara_set_value` | Writes one value (by path, trait code such as `OnOff`, or name). Refused unless writes are enabled. |
+| `aqara_set_value` | Writes one value (by path, trait code such as `OnOff`, or name), or presses a button (no value needed). Refused unless writes are enabled. |
 | `aqara_refresh_inventory` | Reloads the device list from the account and reports LANLink and cloud-only counts |
 
 Example prompts: *"Is anyone in the bathroom?"*, *"What changed in the last ten minutes?"*, *"How much power is the network rack plug drawing?"*, *"Turn off the kitchen ceiling light"* (needs writes enabled).
@@ -203,7 +227,8 @@ Secure by default. Details in [SECURITY.md](SECURITY.md).
 - **HTTP is locked down:** a bearer token is mandatory (the server will not start without one), it listens on `127.0.0.1` by default, an IP allow list is available, and `Host` / `Origin` headers are checked against DNS rebinding.
 - **Read-only by default:** `AQARA_ALLOW_WRITE=true` to allow commands.
 - **Sensitive devices need a second switch:** locks, water valves, hubs, cameras, security stations, garage doors and curtains also require `AQARA_ALLOW_SENSITIVE=true`.
-- **Optional allow list:** `AQARA_WRITE_ALLOWLIST` limits writes to specific DIDs.
+- **Optional allow and deny lists:** `AQARA_WRITE_ALLOWLIST` limits writes to specific DIDs, `AQARA_WRITE_DENYLIST` blocks some for good, `AQARA_SENSITIVE_ALLOWLIST` opens one sensitive device at a time.
+- **Destructive commands stay read-only:** settings that format, reset, reboot, delete or upgrade are never writable, whatever the catalogue or a local override says.
 - **Audit log:** every write is recorded (time, device, value, hub).
 - **Secrets stay secret:** the password, the Aqara token and the HTTP token are masked in logs; state files are created with mode 600.
 
@@ -217,6 +242,9 @@ Tip: create a secondary Aqara account, share your home with it, and use that acc
 | `hub rejected checkin (bad user/token)` | Wrong account or region, or the hub belongs to another account. Delete `session.json` in the state dir to force a new login. |
 | Login fails with `invalid sign` or region errors | Try another `AQARA_REGION` (the one shown in the Aqara app's account settings). |
 | Values are old or `source: cloud` only | Push subscriptions are armed in the background at startup; check `aqara_status` (`seed`). Use `aqara_get_device` with `refresh=true`. |
+| `push_confirmed: false` on a connected hub | No push report yet in this session. Reports are event driven, so a quiet house can be normal. The server arms the subscriptions again after 5 minutes of silence, then less and less often (at most hourly). |
+| G350 camera stays asleep | `Scheduled sleep switch` (rid `14.125.85`) is the sleep schedule, not privacy: with the default all-day schedule, turning it off does not wake the camera. Use the `Toggle privacy mode` button instead (each press flips privacy). |
+| A local override is ignored | Look at `local_overrides.errors` in `aqara_status`. |
 | A device is missing | Matter devices, groups and third party devices are not LANLink devices and are not listed. Devices behind a hub you did not configure are listed but cannot be written. |
 | Write refused | Read the message: writes disabled, sensitive device, not in the allow list, or read-only value. |
 
@@ -226,6 +254,7 @@ Run with `AQARA_LOG_LEVEL=DEBUG` to see every frame (secrets stay masked).
 
 - Tested only with Hub M3. Other LANLink hubs are untested.
 - Cameras (video, PTZ), scenes and automations are not exposed.
+- Camera detection zones, privacy masks and schedules are JSON settings: shown as read, but write them only if you know the format.
 - Values of devices missing from the catalogue are shown with their raw path (`show_unknown=true`), and are never writable by name.
 - The cloud is still needed at startup (login, device list, initial values).
 
@@ -236,7 +265,7 @@ Run with `AQARA_LOG_LEVEL=DEBUG` to see every frame (secrets stay masked).
 .venv/bin/python -m pytest -q
 ```
 
-The catalogue is generated from the Aqara LANLink models:
+The catalogue is generated from the Aqara LANLink models (`data.json`, plus the shipped `overrides.py`, read without running them):
 
 ```bash
 python3 scripts/build_catalogue.py \
@@ -250,6 +279,7 @@ Project layout:
 src/aqara_local_mcp/
   lanlink/        LANLink protocol, from Aqara LANLink (absent42)
   data/           catalogue.json, from Aqara LANLink device models
+  catalogue.py    catalogue lookups and local overrides
   config.py       environment settings
   service.py      login, hub sessions, state, events, writes
   server.py       MCP tools and transports

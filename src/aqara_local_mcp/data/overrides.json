@@ -1,0 +1,5305 @@
+{
+ "_note": "Settings added to the generated catalogue (catalogue.json), found by querying real devices through the Aqara cloud on 2026-12-06. name_guessed=true: name borrowed from another model that uses the same resource id, to be checked. Destructive commands (format, reset...) are read-only.",
+ "models": {
+  "aqara.feeder.acn001": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "aqara.lock.acn10": {
+   "4.84.85": {
+    "name": "APP enables remote operation of door lock",
+    "resource_code": "enable_remote_operation",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.17.85": {
+    "name": "Linked lock/unlock",
+    "resource_code": "automation_lock_operation",
+    "enum_values": {
+     "0": "Lock",
+     "1": "Unlock"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.155.85": {
+    "name": "Linked deadbolt/unlock deadbolt",
+    "resource_code": "automation_lock_out_operation",
+    "enum_values": {
+     "0": "Deadbolt disengaged",
+     "1": "Deadbolt engaged"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.airrtc.aus002": {
+   "4.106.85": {
+    "name": "Standby always-on switch",
+    "resource_code": "device_display_always_on_enable",
+    "enum_values": {
+     "0": "Closure",
+     "1": "Open"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.8.85": {
+    "name": "Screen saver graphics",
+    "resource_code": "filqlo_set",
+    "enum_values": {
+     "1": "Digital Clock 1",
+     "2": "Digital Clock 2",
+     "3": "Indoor Environment",
+     "4": "Dial Clock 1",
+     "5": "Dial Clock 2",
+     "6": "Weather",
+     "7": "Custom",
+     "8": "Simple Clock"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "4.32.85": {
+    "name": "Proximity wake-up switch",
+    "resource_code": "proximity_wake_function",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.46.85": {
+    "name": "Standby screen saver switch",
+    "resource_code": "mute_mode",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.92.85": {
+    "name": "Standby time setting",
+    "resource_code": "set_sleep_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.7.85": {
+    "name": "Backlight brightness",
+    "resource_code": "back_light",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.50.85": {
+    "name": "Proximity wake-up distance level",
+    "resource_code": "approach_wakeup_distance_gear",
+    "enum_values": {
+     "1": "Level 1",
+     "2": "Level 2",
+     "3": "Level 3",
+     "4": "Level 4",
+     "5": "Level 5"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.8.85": {
+    "name": "Set temperature",
+    "resource_code": "set_temperature",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2207": {
+    "name": "Sleep Mode",
+    "resource_code": "sleep_mode",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.23.85": {
+    "name": "Mute switch",
+    "resource_code": "ctrl_ch23_status",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.camera.acn006": {
+   "4.59.85": {
+    "name": "Pet detection push switch",
+    "resource_code": "pet_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.170.85": {
+    "name": "Dog Barking Detection",
+    "resource_code": "Dog Barking Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.1000": {
+    "name": "Alarm volume",
+    "resource_code": "alarm_bell_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.88.702": {
+    "name": "Privacy Mode",
+    "resource_code": "PTZ_hibernate_point",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.34.85": {
+    "name": "Format TF card",
+    "resource_code": "format_sd",
+    "enum_values": {
+     "0": "Default",
+     "1": "Implement"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": false
+   },
+   "4.187.85": {
+    "name": "10-Minute Timed Snapshot",
+    "resource_code": "10-Minute Timed Snapshot",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.36.85": {
+    "name": "Current channel",
+    "resource_code": "live_channel",
+    "enum_values": {
+     "0": "main stream",
+     "1": "sub-stream",
+     "2": "third stream]"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.50.85": {
+    "name": "Motion detection recording switch",
+    "resource_code": "md_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.3.85": {
+    "name": "Play music number",
+    "resource_code": "music_index",
+    "enum_values": {
+     "0": "0",
+     "1": "1",
+     "10": "10",
+     "101": "101",
+     "102": "102",
+     "103": "103",
+     "104": "104",
+     "105": "105",
+     "106": "106",
+     "107": "107",
+     "108": "108",
+     "109": "109",
+     "11": "11",
+     "110": "110",
+     "111": "111",
+     "112": "112",
+     "113": "113",
+     "114": "114",
+     "115": "115",
+     "116": "116",
+     "117": "117",
+     "118": "118",
+     "119": "119",
+     "12": "12",
+     "120": "120",
+     "13": "13",
+     "14": "14",
+     "15": "15",
+     "2": "2",
+     "20": "20",
+     "21": "21",
+     "22": "22",
+     "23": "23",
+     "24": "24",
+     "25": "25",
+     "26": "26",
+     "27": "27",
+     "28": "28",
+     "29": "29",
+     "3": "3",
+     "4": "4",
+     "5": "5",
+     "6": "6",
+     "7": "7",
+     "8": "8"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.27.85": {
+    "name": "Time-lapse photography switch",
+    "resource_code": "camera_timelapse_switch",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.14.85": {
+    "name": "Record cloud video",
+    "resource_code": "cloud_small_video",
+    "enum_values": {
+     "0": "Default",
+     "1": "Recording"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.151.85": {
+    "name": "Mark as lost",
+    "resource_code": "Mark as lost",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.113": {
+    "name": "Alarm duration",
+    "resource_code": "alarm_time_length",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.98.85": {
+    "name": "Vehicle-recognition push switch",
+    "resource_code": "vehicle_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.125.85": {
+    "name": "Scheduled Sleep Switch",
+    "resource_code": "time_sleep_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.85": {
+    "name": "Alarm ringtone",
+    "resource_code": "alarm_bell_index",
+    "enum_values": {
+     "0": "Police Car Sound 1",
+     "1": "Police Car Sound 2",
+     "2": "Safety Accident Sound",
+     "3": "Missile Countdown",
+     "4": "Ghost Screams",
+     "5": "Sniper Rifle",
+     "6": "Battle Sound",
+     "7": "Air Raid Alarm",
+     "8": "Dog Barking"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.73.85": {
+    "name": "Infrared Night Vision",
+    "resource_code": "ir_cut",
+    "enum_values": {
+     "0": "Always closed",
+     "1": "Always on",
+     "2": "Automatic switching"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.61.85": {
+    "name": "Video Correction",
+    "resource_code": "ldc_new",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.52.85": {
+    "name": "Sound-detection recording switch",
+    "resource_code": "cry_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.118.85": {
+    "name": "Detection type",
+    "resource_code": "set_detection_mode",
+    "enum_values": {
+     "0": "Motion Detection",
+     "3": "Person detection"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.16.85": {
+    "name": "Set sensitivity",
+    "resource_code": "set_sensitive",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.76.85": {
+    "name": "Detection Box",
+    "resource_code": "Detection Box",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.74.85": {
+    "name": "Enable / disable camera",
+    "resource_code": "set_video",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.6.113": {
+    "name": "Arming wait time",
+    "resource_code": "arming_delay_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.86.85": {
+    "name": "Pan/tilt Power-Off Memory",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.20.85": {
+    "name": "Recording mode",
+    "resource_code": "record_mode",
+    "enum_values": {
+     "0": "Off",
+     "1": "Cyclic overwrite",
+     "2": "Event cover"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.133.85": {
+    "name": "Inverted settings",
+    "resource_code": "handstand_enable",
+    "enum_values": {
+     "0": "Non-inverted",
+     "1": "Inverted"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.111.85": {
+    "name": "Linked-event recording switch",
+    "resource_code": "related_event_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.56.85": {
+    "name": "Person Detection video switch",
+    "resource_code": "body_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.10.85": {
+    "name": "Hub Language",
+    "resource_code": "gateway_language",
+    "enum_values": {
+     "0": "Default",
+     "1": "Chinese",
+     "10": "Italian",
+     "2": "English",
+     "3": "Cantonese",
+     "4": "Spanish",
+     "5": "Russian",
+     "6": "Korean",
+     "7": "Brazilian",
+     "8": "German",
+     "9": "French"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.46.85": {
+    "name": "Mute/Unmute",
+    "resource_code": "mute_mode",
+    "enum_values": {
+     "0": "Normal",
+     "1": "Mute"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.88.85": {
+    "name": "Pan-Tilt Position",
+    "resource_code": "ptz_position",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.108.85": {
+    "name": "Sound-detection interval",
+    "resource_code": "cry_interval",
+    "unit": "seconds",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.78.85": {
+    "name": "Animal Detection",
+    "resource_code": "Animal Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.69.85": {
+    "name": "Video encoding format settings",
+    "resource_code": "video_mode",
+    "enum_values": {
+     "0": "H264",
+     "1": "H265"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": false
+   },
+   "14.11.85": {
+    "name": "System volume",
+    "resource_code": "system_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.93.85": {
+    "name": "Package-recognition push switch",
+    "resource_code": "package_detect_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.4.85": {
+    "name": "OSD time watermark",
+    "resource_code": "osd_enable",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.122.85": {
+    "name": "Person Tracking Switch",
+    "resource_code": "humans_track_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.70.85": {
+    "name": "Motion Detection Switch",
+    "resource_code": "mdtrigger_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.134.85": {
+    "name": "Time-watermark format setting",
+    "resource_code": "osd_format",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": false
+   },
+   "4.51.85": {
+    "name": "Motion detection push switch",
+    "resource_code": "md_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.173.85": {
+    "name": "Alarm-siren sound recognition switch",
+    "resource_code": "sound4_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.104.85": {
+    "name": "Motion Detection Sensitivity",
+    "resource_code": "md_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.28.85": {
+    "name": "Time-Lapse Mode notification",
+    "resource_code": "camera_timelapse_push",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.37.85": {
+    "name": "Feedback channel",
+    "resource_code": "playback_channel",
+    "enum_values": {
+     "0": "main stream",
+     "1": "sub-stream",
+     "2": "third stream]"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.136.85": {
+    "name": "Person Detection Sensitivity",
+    "resource_code": "body_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Turn off indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.39.85": {
+    "name": "Pan-Tilt Control",
+    "resource_code": "set_direction",
+    "enum_values": {
+     "0": "Up",
+     "1": "Down",
+     "2": "Left",
+     "3": "Right",
+     "4": "Pause"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.63.85": {
+    "name": "Disable Audio Recording",
+    "resource_code": "Disable Audio Recording",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.171.85": {
+    "name": "Baby-crying recognition switch",
+    "resource_code": "sound2_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.114.85": {
+    "name": "Person Detection Interval",
+    "resource_code": "body_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.87.85": {
+    "name": "Pan-tilt Smart mode",
+    "resource_code": "ptz_auto_mode",
+    "enum_values": {
+     "0": "None",
+     "1": "Patrol",
+     "2": "Person tracking",
+     "3": "Pet tracking",
+     "4": "Sound source location"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.193.85": {
+    "name": "Fire Detection",
+    "resource_code": "Fire Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.53.85": {
+    "name": "Sound-detection push switch",
+    "resource_code": "cry_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.140.85": {
+    "name": "Sound-detection sensitivity",
+    "resource_code": "sound_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2207": {
+    "name": "Indicator-light off (supports setting time period)",
+    "resource_code": "turn_off_light_as_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.55.85": {
+    "name": "Face recognition push switch",
+    "resource_code": "face_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.89.85": {
+    "name": "Device offline notification",
+    "resource_code": "device_offline_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.105.85": {
+    "name": "Motion detection interval",
+    "resource_code": "md_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.174.85": {
+    "name": "Cough-recognition switch",
+    "resource_code": "sound3_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.3.1000": {
+    "name": "Music volume",
+    "resource_code": "music_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.99.85": {
+    "name": "Anti-Theft Lock",
+    "resource_code": "Anti-Theft Lock",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.2.1000": {
+    "name": "Doorbell volume",
+    "resource_code": "doorbell_bell_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.75.85": {
+    "name": "Face Detection",
+    "resource_code": "Face Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.43.85": {
+    "name": "Playback control",
+    "resource_code": "play_ctrl",
+    "enum_values": {
+     "0": "Default Mode",
+     "1": "Mode 1",
+     "2": "Mode 2",
+     "3": "Mode 3",
+     "4": "Mode 4",
+     "5": "Mode 5",
+     "6": "Mode 6",
+     "7": "Mode 7"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.77.85": {
+    "name": "Enable / disable human-form detection",
+    "resource_code": "human_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.90.85": {
+    "name": "Gimbal Calibration",
+    "resource_code": "ptz_calibration",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.65.85": {
+    "name": "Camera Volume",
+    "resource_code": "camera_volume",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.21.85": {
+    "name": "Night light configuration",
+    "resource_code": "en_nnlight",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.57.85": {
+    "name": "Person detection notification",
+    "resource_code": "body_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.120.85": {
+    "name": "Power Frequency",
+    "enum_values": {
+     "0": "50hz",
+     "1": "60hz"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.176.85": {
+    "name": "Sound-detection switch",
+    "resource_code": "ai_sound_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.94.85": {
+    "name": "Package Detection",
+    "resource_code": "Package Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.60.85": {
+    "name": "Logo watermark",
+    "resource_code": "Logo watermark",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.29.701": {
+    "name": "Intrusion Zone Fence Area",
+    "resource_code": "Intrusion Zone Fence Area",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.29.85": {
+    "name": "Intrusion Zone Detection",
+    "resource_code": "Intrusion Zone Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.159.85": {
+    "name": "Vehicle Detection",
+    "resource_code": "Vehicle Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.54.85": {
+    "name": "Face recognition recording switch",
+    "resource_code": "face_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.34.85": {
+    "name": "Intrusion Zone - person entering fence",
+    "resource_code": "Intrusion Zone - person entering fence",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.58.85": {
+    "name": "Pet detection recording switch",
+    "resource_code": "pet_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.38.85": {
+    "name": "Intrusion Zone - person leaving fence",
+    "resource_code": "Intrusion Zone - person leaving fence",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.100.85": {
+    "name": "Intrusion Zone Detection Time Interval",
+    "resource_code": "Intrusion Zone Detection Time Interval",
+    "unit": "s",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.97.85": {
+    "name": "Vehicle-recognition recording switch",
+    "resource_code": "vehicle_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.85.85": {
+    "name": "Intrusion Zone Sensitivity",
+    "resource_code": "Intrusion Zone Sensitivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.92.85": {
+    "name": "Package-recognition recording switch",
+    "resource_code": "package_detect_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.camera.acn010": {
+   "4.59.85": {
+    "name": "Pet detection push switch",
+    "resource_code": "pet_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.94.85": {
+    "name": "Package Detection",
+    "resource_code": "Package Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.170.85": {
+    "name": "Dog Barking Detection",
+    "resource_code": "Dog Barking Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.1000": {
+    "name": "Alarm volume",
+    "resource_code": "alarm_bell_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.187.85": {
+    "name": "10-Minute Timed Snapshot",
+    "resource_code": "10-Minute Timed Snapshot",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.36.85": {
+    "name": "Current channel",
+    "resource_code": "live_channel",
+    "enum_values": {
+     "0": "main stream",
+     "1": "sub-stream",
+     "2": "third stream]"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.27.85": {
+    "name": "Time-lapse photography switch",
+    "resource_code": "camera_timelapse_switch",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.14.85": {
+    "name": "Record cloud video",
+    "resource_code": "cloud_small_video",
+    "enum_values": {
+     "0": "Default",
+     "1": "Recording"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.151.85": {
+    "name": "Mark as lost",
+    "resource_code": "Mark as lost",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.127.85": {
+    "name": "Masking region",
+    "resource_code": "occluded_region",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.149.85": {
+    "name": "PIR detection time interval",
+    "resource_code": "pir_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.113": {
+    "name": "Alarm duration",
+    "resource_code": "alarm_time_length",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.98.85": {
+    "name": "Vehicle-recognition push switch",
+    "resource_code": "vehicle_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.125.85": {
+    "name": "Scheduled Sleep Switch",
+    "resource_code": "time_sleep_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.85": {
+    "name": "Alarm ringtone",
+    "resource_code": "alarm_bell_index",
+    "enum_values": {
+     "0": "Police Car Sound 1",
+     "1": "Police Car Sound 2",
+     "2": "Safety Accident Sound",
+     "3": "Missile Countdown",
+     "4": "Ghost Screams",
+     "5": "Sniper Rifle",
+     "6": "Battle Sound",
+     "7": "Air Raid Alarm",
+     "8": "Dog Barking"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.86.85": {
+    "name": "PIR human-body infrared detection recording switch",
+    "resource_code": "pir_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.137.85": {
+    "name": "Pet-recognition sensitivity",
+    "resource_code": "pet_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.61.85": {
+    "name": "Video Correction",
+    "resource_code": "ldc_new",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.52.85": {
+    "name": "Sound-detection recording switch",
+    "resource_code": "cry_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.159.85": {
+    "name": "Vehicle Detection",
+    "resource_code": "Vehicle Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.88.85": {
+    "name": "Lens-masking detection switch",
+    "resource_code": "lens_hide_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.118.85": {
+    "name": "Detection type",
+    "resource_code": "set_detection_mode",
+    "enum_values": {
+     "0": "Motion Detection",
+     "3": "Person detection"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.8.85": {
+    "name": "Doorbell outdoor unit ringtone",
+    "resource_code": "Doorbell outdoor unit ringtone",
+    "enum_values": {
+     "1": "Ringtone 1",
+     "2": "Ringtone 2",
+     "3": "Ringtone 3"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.54.85": {
+    "name": "Face recognition recording switch",
+    "resource_code": "face_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.16.85": {
+    "name": "Set sensitivity",
+    "resource_code": "set_sensitive",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.76.85": {
+    "name": "Detection Box",
+    "resource_code": "Detection Box",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.74.85": {
+    "name": "Enable / disable camera",
+    "resource_code": "set_video",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.141.85": {
+    "name": "Face-recognition sensitivity",
+    "resource_code": "facedetect_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.163.85": {
+    "name": "Vehicle-recognition sensitivity",
+    "resource_code": "vehicle_detect_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.116.85": {
+    "name": "Animal Detection Time Interval",
+    "resource_code": "pet_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.6.113": {
+    "name": "Arming wait time",
+    "resource_code": "arming_delay_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.20.85": {
+    "name": "Recording mode",
+    "resource_code": "record_mode",
+    "enum_values": {
+     "0": "Off",
+     "1": "Cyclic overwrite",
+     "2": "Event cover"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.133.85": {
+    "name": "Inverted settings",
+    "resource_code": "handstand_enable",
+    "enum_values": {
+     "0": "Non-inverted",
+     "1": "Inverted"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.111.85": {
+    "name": "Linked-event recording switch",
+    "resource_code": "related_event_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.56.85": {
+    "name": "Person Detection video switch",
+    "resource_code": "body_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.10.85": {
+    "name": "Hub Language",
+    "resource_code": "gateway_language",
+    "enum_values": {
+     "0": "Default",
+     "1": "Chinese",
+     "10": "Italian",
+     "2": "English",
+     "3": "Cantonese",
+     "4": "Spanish",
+     "5": "Russian",
+     "6": "Korean",
+     "7": "Brazilian",
+     "8": "German",
+     "9": "French"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.46.85": {
+    "name": "Mute/Unmute",
+    "resource_code": "mute_mode",
+    "enum_values": {
+     "0": "Normal",
+     "1": "Mute"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.58.85": {
+    "name": "Pet detection recording switch",
+    "resource_code": "pet_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.108.85": {
+    "name": "Sound-detection interval",
+    "resource_code": "cry_interval",
+    "unit": "seconds",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.78.85": {
+    "name": "Animal Detection",
+    "resource_code": "Animal Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.158.85": {
+    "name": "Spotlight",
+    "resource_code": "Spotlight",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.11.85": {
+    "name": "System volume",
+    "resource_code": "system_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.93.85": {
+    "name": "Package-recognition push switch",
+    "resource_code": "package_detect_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.4.85": {
+    "name": "OSD time watermark",
+    "resource_code": "osd_enable",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.23.85": {
+    "name": "PIR human-body infrared detection lingering duration",
+    "resource_code": "pir_stay_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.134.85": {
+    "name": "Time-watermark format setting",
+    "resource_code": "osd_format",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": false
+   },
+   "14.173.85": {
+    "name": "Alarm-siren sound recognition switch",
+    "resource_code": "sound4_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.72.85": {
+    "name": "Lens masking detection interval",
+    "resource_code": "lens_hide_interval",
+    "unit": "seconds",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.85.85": {
+    "name": "PIR human-body infrared detection switch",
+    "resource_code": "pir_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.84.85": {
+    "name": "Lens masking detection sensitivity",
+    "resource_code": "lens_hide_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.161.85": {
+    "name": "Vehicle-recognition interval",
+    "resource_code": "vehicle_interval",
+    "unit": "seconds",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.28.85": {
+    "name": "Time-Lapse Mode notification",
+    "resource_code": "camera_timelapse_push",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.37.85": {
+    "name": "Feedback channel",
+    "resource_code": "playback_channel",
+    "enum_values": {
+     "0": "main stream",
+     "1": "sub-stream",
+     "2": "third stream]"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.148.85": {
+    "name": "PIR human-body infrared detection sensitivity",
+    "resource_code": "pir_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.136.85": {
+    "name": "Person Detection Sensitivity",
+    "resource_code": "body_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Turn off indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.63.85": {
+    "name": "Disable Audio Recording",
+    "resource_code": "Disable Audio Recording",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.171.85": {
+    "name": "Baby-crying recognition switch",
+    "resource_code": "sound2_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.114.85": {
+    "name": "Person Detection Interval",
+    "resource_code": "body_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.97.85": {
+    "name": "Vehicle-recognition recording switch",
+    "resource_code": "vehicle_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.53.85": {
+    "name": "Sound-detection push switch",
+    "resource_code": "cry_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.87.85": {
+    "name": "PIR human-body infrared detection push switch",
+    "resource_code": "pir_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.140.85": {
+    "name": "Sound-detection sensitivity",
+    "resource_code": "sound_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2207": {
+    "name": "Indicator-light off (supports setting time period)",
+    "resource_code": "turn_off_light_as_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.55.85": {
+    "name": "Face recognition push switch",
+    "resource_code": "face_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.89.85": {
+    "name": "Device offline notification",
+    "resource_code": "device_offline_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.174.85": {
+    "name": "Cough-recognition switch",
+    "resource_code": "sound3_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.99.85": {
+    "name": "Anti-Theft Lock",
+    "resource_code": "Anti-Theft Lock",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.2.1000": {
+    "name": "Doorbell volume",
+    "resource_code": "doorbell_bell_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.75.85": {
+    "name": "Face Detection",
+    "resource_code": "Face Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.43.85": {
+    "name": "Playback control",
+    "resource_code": "play_ctrl",
+    "enum_values": {
+     "0": "Default Mode",
+     "1": "Mode 1",
+     "2": "Mode 2",
+     "3": "Mode 3",
+     "4": "Mode 4",
+     "5": "Mode 5",
+     "6": "Mode 6",
+     "7": "Mode 7"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.77.85": {
+    "name": "Enable / disable human-form detection",
+    "resource_code": "human_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.110.85": {
+    "name": "Face recognition interval",
+    "resource_code": "face_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.65.85": {
+    "name": "Camera Volume",
+    "resource_code": "camera_volume",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.21.85": {
+    "name": "Night light configuration",
+    "resource_code": "en_nnlight",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.92.85": {
+    "name": "Package-recognition recording switch",
+    "resource_code": "package_detect_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.57.85": {
+    "name": "Person detection notification",
+    "resource_code": "body_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.120.85": {
+    "name": "Power Frequency",
+    "enum_values": {
+     "0": "50hz",
+     "1": "60hz"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.176.85": {
+    "name": "Sound-detection switch",
+    "resource_code": "ai_sound_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.60.85": {
+    "name": "Logo watermark",
+    "resource_code": "Logo watermark",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.camera.agl002": {
+   "14.3.113": {
+    "name": "Ringtone duration",
+    "resource_code": "music_time_length",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.10.85": {
+    "name": "Doorbell press volume",
+    "resource_code": "Doorbell press volume",
+    "unit": "%",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.36.85": {
+    "name": "Current channel",
+    "resource_code": "live_channel",
+    "enum_values": {
+     "0": "main stream",
+     "1": "sub-stream",
+     "2": "third stream]"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.50.85": {
+    "name": "Motion detection recording switch",
+    "resource_code": "md_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.3.85": {
+    "name": "Play music number",
+    "resource_code": "music_index",
+    "enum_values": {
+     "0": "0",
+     "1": "1",
+     "10": "10",
+     "101": "101",
+     "102": "102",
+     "103": "103",
+     "104": "104",
+     "105": "105",
+     "106": "106",
+     "107": "107",
+     "108": "108",
+     "109": "109",
+     "11": "11",
+     "110": "110",
+     "111": "111",
+     "112": "112",
+     "113": "113",
+     "114": "114",
+     "115": "115",
+     "116": "116",
+     "117": "117",
+     "118": "118",
+     "119": "119",
+     "12": "12",
+     "120": "120",
+     "13": "13",
+     "14": "14",
+     "15": "15",
+     "2": "2",
+     "20": "20",
+     "21": "21",
+     "22": "22",
+     "23": "23",
+     "24": "24",
+     "25": "25",
+     "26": "26",
+     "27": "27",
+     "28": "28",
+     "29": "29",
+     "3": "3",
+     "4": "4",
+     "5": "5",
+     "6": "6",
+     "7": "7",
+     "8": "8"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.14.85": {
+    "name": "Record cloud video",
+    "resource_code": "cloud_small_video",
+    "enum_values": {
+     "0": "Default",
+     "1": "Recording"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.127.85": {
+    "name": "Masking region",
+    "resource_code": "occluded_region",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.149.85": {
+    "name": "PIR detection time interval",
+    "resource_code": "pir_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.113": {
+    "name": "Alarm duration",
+    "resource_code": "alarm_time_length",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.85": {
+    "name": "Alarm ringtone",
+    "resource_code": "alarm_bell_index",
+    "enum_values": {
+     "0": "Police Car Sound 1",
+     "1": "Police Car Sound 2",
+     "2": "Safety Accident Sound",
+     "3": "Missile Countdown",
+     "4": "Ghost Screams",
+     "5": "Sniper Rifle",
+     "6": "Battle Sound",
+     "7": "Air Raid Alarm",
+     "8": "Dog Barking"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.73.85": {
+    "name": "Infrared Night Vision",
+    "resource_code": "ir_cut",
+    "enum_values": {
+     "0": "Always closed",
+     "1": "Always on",
+     "2": "Automatic switching"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.61.85": {
+    "name": "Video Correction",
+    "resource_code": "ldc_new",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.52.85": {
+    "name": "Sound-detection recording switch",
+    "resource_code": "cry_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.118.85": {
+    "name": "Detection type",
+    "resource_code": "set_detection_mode",
+    "enum_values": {
+     "0": "Motion Detection",
+     "3": "Person detection"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.8.85": {
+    "name": "Doorbell outdoor unit ringtone",
+    "resource_code": "Doorbell outdoor unit ringtone",
+    "enum_values": {
+     "1": "Ringtone 1",
+     "2": "Ringtone 2",
+     "3": "Ringtone 3"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.16.85": {
+    "name": "Set sensitivity",
+    "resource_code": "set_sensitive",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.141.85": {
+    "name": "Face-recognition sensitivity",
+    "resource_code": "facedetect_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.76.85": {
+    "name": "Gesture Detection",
+    "resource_code": "Gesture Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.6.113": {
+    "name": "Arming wait time",
+    "resource_code": "arming_delay_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.20.85": {
+    "name": "Recording mode",
+    "resource_code": "record_mode",
+    "enum_values": {
+     "0": "Off",
+     "1": "Cyclic overwrite",
+     "2": "Event cover"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.111.85": {
+    "name": "Linked-event recording switch",
+    "resource_code": "related_event_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.10.85": {
+    "name": "Hub Language",
+    "resource_code": "gateway_language",
+    "enum_values": {
+     "0": "Default",
+     "1": "Chinese",
+     "10": "Italian",
+     "2": "English",
+     "3": "Cantonese",
+     "4": "Spanish",
+     "5": "Russian",
+     "6": "Korean",
+     "7": "Brazilian",
+     "8": "German",
+     "9": "French"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.46.85": {
+    "name": "Mute/Unmute",
+    "resource_code": "mute_mode",
+    "enum_values": {
+     "0": "Normal",
+     "1": "Mute"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.108.85": {
+    "name": "Sound-detection interval",
+    "resource_code": "cry_interval",
+    "unit": "seconds",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.11.85": {
+    "name": "System volume",
+    "resource_code": "system_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.4.85": {
+    "name": "OSD time watermark",
+    "resource_code": "osd_enable",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.23.85": {
+    "name": "PIR human-body infrared detection lingering duration",
+    "resource_code": "pir_stay_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.70.85": {
+    "name": "Motion Detection Switch",
+    "resource_code": "mdtrigger_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.47.85": {
+    "name": "Fixed ringtone ring count",
+    "resource_code": "assigned_bell_ring_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.92.85": {
+    "name": "Doorbell Do Not Disturb",
+    "resource_code": "do_not_disturb",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.134.85": {
+    "name": "Time-watermark format setting",
+    "resource_code": "osd_format",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": false
+   },
+   "4.51.85": {
+    "name": "Motion detection push switch",
+    "resource_code": "md_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.85.85": {
+    "name": "PIR human-body infrared detection switch",
+    "resource_code": "pir_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.37.85": {
+    "name": "Feedback channel",
+    "resource_code": "playback_channel",
+    "enum_values": {
+     "0": "main stream",
+     "1": "sub-stream",
+     "2": "third stream]"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.148.85": {
+    "name": "PIR human-body infrared detection sensitivity",
+    "resource_code": "pir_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Turn off indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.53.85": {
+    "name": "Sound-detection push switch",
+    "resource_code": "cry_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.87.85": {
+    "name": "PIR human-body infrared detection push switch",
+    "resource_code": "pir_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2207": {
+    "name": "Indicator-light off (supports setting time period)",
+    "resource_code": "turn_off_light_as_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.89.85": {
+    "name": "Device offline notification",
+    "resource_code": "device_offline_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.105.85": {
+    "name": "Motion detection interval",
+    "resource_code": "md_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.3.1000": {
+    "name": "Music volume",
+    "resource_code": "music_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.75.85": {
+    "name": "Face Detection",
+    "resource_code": "Face Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.43.85": {
+    "name": "Playback control",
+    "resource_code": "play_ctrl",
+    "enum_values": {
+     "0": "Default Mode",
+     "1": "Mode 1",
+     "2": "Mode 2",
+     "3": "Mode 3",
+     "4": "Mode 4",
+     "5": "Mode 5",
+     "6": "Mode 6",
+     "7": "Mode 7"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.77.85": {
+    "name": "Enable / disable human-form detection",
+    "resource_code": "human_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.110.85": {
+    "name": "Face recognition interval",
+    "resource_code": "face_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.119.85": {
+    "name": "Abnormal sound detection switch",
+    "resource_code": "soundtrigger_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.69.85": {
+    "name": "Fixed ringtone state",
+    "resource_code": "assigned_bell_status",
+    "enum_values": {
+     "0": "Not playing",
+     "1": "Playing"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.21.85": {
+    "name": "Night light configuration",
+    "resource_code": "en_nnlight",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.120.85": {
+    "name": "Power Frequency",
+    "enum_values": {
+     "0": "50hz",
+     "1": "60hz"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.60.85": {
+    "name": "Logo watermark",
+    "resource_code": "Logo watermark",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.camera.agl005": {
+   "4.59.85": {
+    "name": "Pet detection push switch",
+    "resource_code": "pet_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.170.85": {
+    "name": "Dog Barking Detection",
+    "resource_code": "Dog Barking Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.1000": {
+    "name": "Alarm volume",
+    "resource_code": "alarm_bell_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.88.702": {
+    "name": "Privacy Mode",
+    "resource_code": "PTZ_hibernate_point",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.34.85": {
+    "name": "Format TF card",
+    "resource_code": "format_sd",
+    "enum_values": {
+     "0": "Default",
+     "1": "Implement"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": false
+   },
+   "14.36.85": {
+    "name": "Current channel",
+    "resource_code": "live_channel",
+    "enum_values": {
+     "0": "main stream",
+     "1": "sub-stream",
+     "2": "third stream]"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.50.85": {
+    "name": "Motion detection recording switch",
+    "resource_code": "md_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.14.85": {
+    "name": "Record cloud video",
+    "resource_code": "cloud_small_video",
+    "enum_values": {
+     "0": "Default",
+     "1": "Recording"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.113": {
+    "name": "Alarm duration",
+    "resource_code": "alarm_time_length",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.98.85": {
+    "name": "Vehicle-recognition push switch",
+    "resource_code": "vehicle_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.85": {
+    "name": "Alarm ringtone",
+    "resource_code": "alarm_bell_index",
+    "enum_values": {
+     "0": "Police Car Sound 1",
+     "1": "Police Car Sound 2",
+     "2": "Safety Accident Sound",
+     "3": "Missile Countdown",
+     "4": "Ghost Screams",
+     "5": "Sniper Rifle",
+     "6": "Battle Sound",
+     "7": "Air Raid Alarm",
+     "8": "Dog Barking"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.61.85": {
+    "name": "Video Correction",
+    "resource_code": "ldc_new",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.118.85": {
+    "name": "Detection type",
+    "resource_code": "set_detection_mode",
+    "enum_values": {
+     "0": "Motion Detection",
+     "3": "Person detection"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.54.85": {
+    "name": "Face recognition recording switch",
+    "resource_code": "face_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.16.85": {
+    "name": "Set sensitivity",
+    "resource_code": "set_sensitive",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.74.85": {
+    "name": "Enable / disable camera",
+    "resource_code": "set_video",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.6.113": {
+    "name": "Arming wait time",
+    "resource_code": "arming_delay_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.86.85": {
+    "name": "Pan/tilt Power-Off Memory",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.20.85": {
+    "name": "Recording mode",
+    "resource_code": "record_mode",
+    "enum_values": {
+     "0": "Off",
+     "1": "Cyclic overwrite",
+     "2": "Event cover"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.133.85": {
+    "name": "Inverted settings",
+    "resource_code": "handstand_enable",
+    "enum_values": {
+     "0": "Non-inverted",
+     "1": "Inverted"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.111.85": {
+    "name": "Linked-event recording switch",
+    "resource_code": "related_event_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.56.85": {
+    "name": "Person Detection video switch",
+    "resource_code": "body_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.46.85": {
+    "name": "Mute/Unmute",
+    "resource_code": "mute_mode",
+    "enum_values": {
+     "0": "Normal",
+     "1": "Mute"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.58.85": {
+    "name": "Pet detection recording switch",
+    "resource_code": "pet_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.88.85": {
+    "name": "Pan-Tilt Position",
+    "resource_code": "ptz_position",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.69.85": {
+    "name": "Video encoding format settings",
+    "resource_code": "video_mode",
+    "enum_values": {
+     "0": "H264",
+     "1": "H265"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": false
+   },
+   "4.93.85": {
+    "name": "Package-recognition push switch",
+    "resource_code": "package_detect_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.122.85": {
+    "name": "Person Tracking Switch",
+    "resource_code": "humans_track_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.51.85": {
+    "name": "Motion detection push switch",
+    "resource_code": "md_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.28.85": {
+    "name": "Time-Lapse Mode notification",
+    "resource_code": "camera_timelapse_push",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.37.85": {
+    "name": "Feedback channel",
+    "resource_code": "playback_channel",
+    "enum_values": {
+     "0": "main stream",
+     "1": "sub-stream",
+     "2": "third stream]"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Turn off indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.39.85": {
+    "name": "Pan-Tilt Control",
+    "resource_code": "set_direction",
+    "enum_values": {
+     "0": "Up",
+     "1": "Down",
+     "2": "Left",
+     "3": "Right",
+     "4": "Pause"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.171.85": {
+    "name": "Baby-crying recognition switch",
+    "resource_code": "sound2_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.97.85": {
+    "name": "Vehicle-recognition recording switch",
+    "resource_code": "vehicle_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.87.85": {
+    "name": "Pan-tilt Smart mode",
+    "resource_code": "ptz_auto_mode",
+    "enum_values": {
+     "0": "None",
+     "1": "Patrol",
+     "2": "Person tracking",
+     "3": "Pet tracking",
+     "4": "Sound source location"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2207": {
+    "name": "Indicator-light off (supports setting time period)",
+    "resource_code": "turn_off_light_as_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.55.85": {
+    "name": "Face recognition push switch",
+    "resource_code": "face_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.174.85": {
+    "name": "Cough-recognition switch",
+    "resource_code": "sound3_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.2.1000": {
+    "name": "Doorbell volume",
+    "resource_code": "doorbell_bell_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.43.85": {
+    "name": "Playback control",
+    "resource_code": "play_ctrl",
+    "enum_values": {
+     "0": "Default Mode",
+     "1": "Mode 1",
+     "2": "Mode 2",
+     "3": "Mode 3",
+     "4": "Mode 4",
+     "5": "Mode 5",
+     "6": "Mode 6",
+     "7": "Mode 7"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.90.85": {
+    "name": "Gimbal Calibration",
+    "resource_code": "ptz_calibration",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.65.85": {
+    "name": "Camera Volume",
+    "resource_code": "camera_volume",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.21.85": {
+    "name": "Night light configuration",
+    "resource_code": "en_nnlight",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.92.85": {
+    "name": "Package-recognition recording switch",
+    "resource_code": "package_detect_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.57.85": {
+    "name": "Person detection notification",
+    "resource_code": "body_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.camera.gwpgl1": {
+   "4.59.85": {
+    "name": "Pet detection push switch",
+    "resource_code": "pet_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.3.113": {
+    "name": "Ringtone duration",
+    "resource_code": "music_time_length",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.34.85": {
+    "name": "Format TF card",
+    "resource_code": "format_sd",
+    "enum_values": {
+     "0": "Default",
+     "1": "Implement"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": false
+   },
+   "4.187.85": {
+    "name": "10-Minute Timed Snapshot",
+    "resource_code": "10-Minute Timed Snapshot",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.36.85": {
+    "name": "Current channel",
+    "resource_code": "live_channel",
+    "enum_values": {
+     "0": "main stream",
+     "1": "sub-stream",
+     "2": "third stream]"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.50.85": {
+    "name": "Motion detection recording switch",
+    "resource_code": "md_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.123.85": {
+    "name": "Animal Tracking",
+    "resource_code": "pets_track_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.27.85": {
+    "name": "Time-lapse photography switch",
+    "resource_code": "camera_timelapse_switch",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.151.85": {
+    "name": "Mark as lost",
+    "resource_code": "Mark as lost",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.113": {
+    "name": "Alarm duration",
+    "resource_code": "alarm_time_length",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.98.85": {
+    "name": "Vehicle-recognition push switch",
+    "resource_code": "vehicle_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.125.85": {
+    "name": "Scheduled Sleep Switch",
+    "resource_code": "time_sleep_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.73.85": {
+    "name": "Infrared Night Vision",
+    "resource_code": "ir_cut",
+    "enum_values": {
+     "0": "Always closed",
+     "1": "Always on",
+     "2": "Automatic switching"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.137.85": {
+    "name": "Pet-recognition sensitivity",
+    "resource_code": "pet_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.61.85": {
+    "name": "Video Correction",
+    "resource_code": "ldc_new",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.52.85": {
+    "name": "Sound-detection recording switch",
+    "resource_code": "cry_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.159.85": {
+    "name": "Vehicle Detection",
+    "resource_code": "Vehicle Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.118.85": {
+    "name": "Detection type",
+    "resource_code": "set_detection_mode",
+    "enum_values": {
+     "0": "Motion Detection",
+     "3": "Person detection"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.54.85": {
+    "name": "Face recognition recording switch",
+    "resource_code": "face_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.16.85": {
+    "name": "Set sensitivity",
+    "resource_code": "set_sensitive",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.76.85": {
+    "name": "Detection Box",
+    "resource_code": "Detection Box",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.74.85": {
+    "name": "Enable / disable camera",
+    "resource_code": "set_video",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.141.85": {
+    "name": "Face-recognition sensitivity",
+    "resource_code": "facedetect_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.76.85": {
+    "name": "Gesture Detection",
+    "resource_code": "Gesture Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.116.85": {
+    "name": "Animal Detection Time Interval",
+    "resource_code": "pet_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.6.113": {
+    "name": "Arming wait time",
+    "resource_code": "arming_delay_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.86.85": {
+    "name": "Pan/tilt Power-Off Memory",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.20.85": {
+    "name": "Recording mode",
+    "resource_code": "record_mode",
+    "enum_values": {
+     "0": "Off",
+     "1": "Cyclic overwrite",
+     "2": "Event cover"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.133.85": {
+    "name": "Inverted settings",
+    "resource_code": "handstand_enable",
+    "enum_values": {
+     "0": "Non-inverted",
+     "1": "Inverted"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.111.85": {
+    "name": "Linked-event recording switch",
+    "resource_code": "related_event_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.56.85": {
+    "name": "Person Detection video switch",
+    "resource_code": "body_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.10.85": {
+    "name": "Hub Language",
+    "resource_code": "gateway_language",
+    "enum_values": {
+     "0": "Default",
+     "1": "Chinese",
+     "10": "Italian",
+     "2": "English",
+     "3": "Cantonese",
+     "4": "Spanish",
+     "5": "Russian",
+     "6": "Korean",
+     "7": "Brazilian",
+     "8": "German",
+     "9": "French"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.58.85": {
+    "name": "Pet detection recording switch",
+    "resource_code": "pet_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.88.85": {
+    "name": "Pan-Tilt Position",
+    "resource_code": "ptz_position",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.108.85": {
+    "name": "Sound-detection interval",
+    "resource_code": "cry_interval",
+    "unit": "seconds",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.69.85": {
+    "name": "Video encoding format settings",
+    "resource_code": "video_mode",
+    "enum_values": {
+     "0": "H264",
+     "1": "H265"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": false
+   },
+   "4.48.85": {
+    "name": "Gesture Detection Face Authorization",
+    "resource_code": "gesture_detect_protection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.93.85": {
+    "name": "Package-recognition push switch",
+    "resource_code": "package_detect_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.4.85": {
+    "name": "OSD time watermark",
+    "resource_code": "osd_enable",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.122.85": {
+    "name": "Person Tracking Switch",
+    "resource_code": "humans_track_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.134.85": {
+    "name": "Time-watermark format setting",
+    "resource_code": "osd_format",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": false
+   },
+   "4.51.85": {
+    "name": "Motion detection push switch",
+    "resource_code": "md_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.104.85": {
+    "name": "Motion Detection Sensitivity",
+    "resource_code": "md_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.28.85": {
+    "name": "Time-Lapse Mode notification",
+    "resource_code": "camera_timelapse_push",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.37.85": {
+    "name": "Feedback channel",
+    "resource_code": "playback_channel",
+    "enum_values": {
+     "0": "main stream",
+     "1": "sub-stream",
+     "2": "third stream]"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.75.85": {
+    "name": "Gesture Detection Mode",
+    "resource_code": "Gesture Detection Mode",
+    "enum_values": {
+     "0": "One Hand",
+     "1": "Both Hands"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.136.85": {
+    "name": "Person Detection Sensitivity",
+    "resource_code": "body_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.114.85": {
+    "name": "Person Detection Interval",
+    "resource_code": "body_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.87.85": {
+    "name": "Pan-tilt Smart mode",
+    "resource_code": "ptz_auto_mode",
+    "enum_values": {
+     "0": "None",
+     "1": "Patrol",
+     "2": "Person tracking",
+     "3": "Pet tracking",
+     "4": "Sound source location"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.193.85": {
+    "name": "Fire Detection",
+    "resource_code": "Fire Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.53.85": {
+    "name": "Sound-detection push switch",
+    "resource_code": "cry_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.140.85": {
+    "name": "Sound-detection sensitivity",
+    "resource_code": "sound_sensivity",
+    "enum_values": {
+     "0": "Low",
+     "1": "Medium",
+     "2": "High"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2207": {
+    "name": "Indicator-light off (supports setting time period)",
+    "resource_code": "turn_off_light_as_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.55.85": {
+    "name": "Face recognition push switch",
+    "resource_code": "face_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.89.85": {
+    "name": "Device offline notification",
+    "resource_code": "device_offline_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.105.85": {
+    "name": "Motion detection interval",
+    "resource_code": "md_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.99.85": {
+    "name": "Anti-Theft Lock",
+    "resource_code": "Anti-Theft Lock",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.2.1000": {
+    "name": "Doorbell volume",
+    "resource_code": "doorbell_bell_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.75.85": {
+    "name": "Face Detection",
+    "resource_code": "Face Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.43.85": {
+    "name": "Playback control",
+    "resource_code": "play_ctrl",
+    "enum_values": {
+     "0": "Default Mode",
+     "1": "Mode 1",
+     "2": "Mode 2",
+     "3": "Mode 3",
+     "4": "Mode 4",
+     "5": "Mode 5",
+     "6": "Mode 6",
+     "7": "Mode 7"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.77.85": {
+    "name": "Enable / disable human-form detection",
+    "resource_code": "human_detect_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.90.85": {
+    "name": "Gimbal Calibration",
+    "resource_code": "ptz_calibration",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.110.85": {
+    "name": "Face recognition interval",
+    "resource_code": "face_interval",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.119.85": {
+    "name": "Abnormal sound detection switch",
+    "resource_code": "soundtrigger_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.21.85": {
+    "name": "Night light configuration",
+    "resource_code": "en_nnlight",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.57.85": {
+    "name": "Person detection notification",
+    "resource_code": "body_push_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.94.85": {
+    "name": "Package Detection",
+    "resource_code": "Package Detection",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.60.85": {
+    "name": "Logo watermark",
+    "resource_code": "Logo watermark",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.97.85": {
+    "name": "Vehicle-recognition recording switch",
+    "resource_code": "vehicle_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.92.85": {
+    "name": "Package-recognition recording switch",
+    "resource_code": "package_detect_record_enable",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.curtain.acn002": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.curtain.agl001": {
+   "1.12.85": {
+    "name": "increment",
+    "resource_code": "increment_value",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.72.85": {
+    "name": "Hold-tight setting",
+    "resource_code": "ctrl_ch72_status",
+    "enum_values": {
+     "0": "Unlock",
+     "1": "Lock"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.48.85": {
+    "name": "Curtain track type",
+    "resource_code": "set_device_mode3",
+    "enum_values": {
+     "0": "0",
+     "1": "1",
+     "2": "2",
+     "3": "3"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.71.85": {
+    "name": "Motor direction",
+    "resource_code": "ctrl_ch71_status",
+    "enum_values": {
+     "0": "Forward",
+     "1": "Reverse"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.35.85": {
+    "name": "Curtain lifting speed",
+    "resource_code": "set_device_mode",
+    "enum_values": {
+     "0": "Slow",
+     "1": "Medium",
+     "2": "Fast"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.5.85": {
+    "name": "Power mode",
+    "resource_code": "power_mode",
+    "enum_values": {
+     "1": "Adapter power supply mode",
+     "3": "Battery power supply mode",
+     "4": "Battery powered and battery charging mode"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.4.85": {
+    "name": "Curtain operation status",
+    "resource_code": "curtain_running_status",
+    "enum_values": {
+     "0": "Offing",
+     "1": "Oning",
+     "2": "Stop",
+     "3": "Hinder stop"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.1.85": {
+    "name": "Motor stroke",
+    "resource_code": "ctrl_ch0_status",
+    "enum_values": {
+     "0": "No itinerary set",
+     "1": "Itinerary set"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.gateway.aeu01": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "14.6.113": {
+    "name": "Arming Delay Time",
+    "resource_code": "arming_delay_time",
+    "unit": "sec",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.10.85": {
+    "name": "Hub language",
+    "resource_code": "gateway_language",
+    "enum_values": {
+     "1": "Chinese",
+     "2": "English."
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.21.85": {
+    "name": "Night light configuration",
+    "resource_code": "en_nnlight",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.gateway.agl001": {
+   "14.1.1000": {
+    "name": "Alarm volume",
+    "resource_code": "alarm_bell_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.1.113": {
+    "name": "Alarm duration",
+    "resource_code": "alarm_time_length",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "14.6.113": {
+    "name": "Arming Delay Time",
+    "resource_code": "arming_delay_time",
+    "unit": "sec",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.10.85": {
+    "name": "Hub language",
+    "resource_code": "gateway_language",
+    "enum_values": {
+     "1": "Chinese",
+     "2": "English."
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.21.85": {
+    "name": "Night light configuration",
+    "resource_code": "en_nnlight",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.gateway.agl002": {
+   "14.3.113": {
+    "name": "Ringtone duration",
+    "resource_code": "music_time_length",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.3.85": {
+    "name": "Play music index",
+    "resource_code": "music_index",
+    "enum_values": {
+     "0": "0",
+     "1": "1",
+     "10": "10",
+     "11": "11",
+     "12": "12",
+     "13": "13",
+     "14": "14",
+     "15": "15",
+     "2": "2",
+     "20": "20",
+     "21": "21",
+     "22": "22",
+     "23": "23",
+     "24": "24",
+     "25": "25",
+     "26": "26",
+     "27": "27",
+     "28": "28",
+     "29": "29",
+     "3": "3",
+     "4": "4",
+     "5": "5",
+     "6": "6",
+     "7": "7",
+     "8": "8"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "14.6.113": {
+    "name": "Arming Delay Time",
+    "resource_code": "arming_delay_time",
+    "unit": "sec",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.10.85": {
+    "name": "Hub language",
+    "resource_code": "gateway_language",
+    "enum_values": {
+     "1": "Chinese",
+     "2": "English."
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.3.1000": {
+    "name": "Music volume",
+    "resource_code": "music_volume",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.21.85": {
+    "name": "Night light configuration",
+    "resource_code": "en_nnlight",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.gateway.agl004": {
+   "14.3.113": {
+    "name": "Ringtone duration",
+    "resource_code": "music_time_length",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.81.85": {
+    "name": "WiFi hotspot - connecting devices",
+    "resource_code": "WiFi_hotspot_devicelist",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.37.85": {
+    "name": "WiFi hotspot function switch",
+    "resource_code": "WiFi_hotspot_switch",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.3.85": {
+    "name": "Play music index",
+    "resource_code": "music_index",
+    "enum_values": {
+     "0": "0",
+     "1": "1",
+     "10": "10",
+     "11": "11",
+     "12": "12",
+     "13": "13",
+     "14": "14",
+     "15": "15",
+     "2": "2",
+     "20": "20",
+     "21": "21",
+     "22": "22",
+     "23": "23",
+     "24": "24",
+     "25": "25",
+     "26": "26",
+     "27": "27",
+     "28": "28",
+     "29": "29",
+     "3": "3",
+     "4": "4",
+     "5": "5",
+     "6": "6",
+     "7": "7",
+     "8": "8"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "14.6.113": {
+    "name": "Arming Delay Time",
+    "resource_code": "arming_delay_time",
+    "unit": "sec",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.80.85": {
+    "name": "WiFi hotspot password",
+    "resource_code": "WiFi_hotspot_password",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.79.85": {
+    "name": "WiFi hotspot name",
+    "resource_code": "WiFi_hotspot_name",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.21.85": {
+    "name": "Night light configuration",
+    "resource_code": "en_nnlight",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.light.acn004": {
+   "4.1.85": {
+    "name": "Light status",
+    "resource_code": "ctrl_ch0_status",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "8.0.2259": {
+    "name": "Power-on state setting",
+    "resource_code": "power_on_state",
+    "enum_values": {
+     "0": "Turn on light after power-on",
+     "1": "Keep pre-power-off state",
+     "2": "Turn off light after power-on",
+     "3": "Inverted switch state"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Switch indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "14.7.85": {
+    "name": "Dynamic-sequence operation",
+    "resource_code": "scene_set",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.light.acn132": {
+   "4.1.85": {
+    "name": "Light status",
+    "resource_code": "ctrl_ch0_status",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "1.7.69": {
+    "name": "Minimum brightness",
+    "resource_code": "light_actual_min_value",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.7.65": {
+    "name": "Maximum brightness",
+    "resource_code": "light_actual_max_value",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2259": {
+    "name": "Power-on state setting",
+    "resource_code": "power_on_state",
+    "enum_values": {
+     "0": "Turn on light after power-on",
+     "1": "Keep pre-power-off state",
+     "2": "Turn off light after power-on",
+     "3": "Inverted switch state"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2030": {
+    "name": "Power-off memory",
+    "resource_code": "power_remenber",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.light.agl001": {
+   "4.1.85": {
+    "name": "Light status",
+    "resource_code": "ctrl_ch0_status",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "14.165.85": {
+    "name": "Mode Switching",
+    "resource_code": "mode_light",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.7.69": {
+    "name": "Minimum brightness",
+    "resource_code": "light_actual_min_value",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.7.65": {
+    "name": "Maximum brightness",
+    "resource_code": "light_actual_max_value",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2259": {
+    "name": "Power-on state setting",
+    "resource_code": "power_on_state",
+    "enum_values": {
+     "0": "Turn on light after power-on",
+     "1": "Keep pre-power-off state",
+     "2": "Turn off light after power-on",
+     "3": "Inverted switch state"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2030": {
+    "name": "Power-off memory",
+    "resource_code": "power_remenber",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.164.85": {
+    "name": "Dynamic change speed",
+    "resource_code": "Dynamic_change_speed",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.7.85": {
+    "name": "Dynamic-sequence operation",
+    "resource_code": "scene_set",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.light.agl005": {
+   "4.1.85": {
+    "name": "Light status",
+    "resource_code": "ctrl_ch0_status",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "14.165.85": {
+    "name": "Mode Switching",
+    "resource_code": "mode_light",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.7.69": {
+    "name": "Minimum brightness",
+    "resource_code": "light_actual_min_value",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.7.65": {
+    "name": "Maximum brightness",
+    "resource_code": "light_actual_max_value",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2259": {
+    "name": "Power-on state setting",
+    "resource_code": "power_on_state",
+    "enum_values": {
+     "0": "Turn on light after power-on",
+     "1": "Keep pre-power-off state",
+     "2": "Turn off light after power-on",
+     "3": "Inverted switch state"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2030": {
+    "name": "Power-off memory",
+    "resource_code": "power_remenber",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.164.85": {
+    "name": "Dynamic change speed",
+    "resource_code": "Dynamic_change_speed",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.7.85": {
+    "name": "Dynamic-sequence operation",
+    "resource_code": "scene_set",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.models.4447_2096": {
+   "2.146.32960": {
+    "name": "Volume",
+    "trait_code": "Volume",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.167.20309": {
+    "name": "Supported hub capability",
+    "trait_code": "SupportedHubCapability",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.183.33118": {
+    "name": "Matter pairing switch",
+    "trait_code": "MatterPairingSwitch",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.183.33120": {
+    "name": "Matter bind state",
+    "trait_code": "MatterBindState",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.183.33121": {
+    "name": "Matter onboarding payload",
+    "trait_code": "MatterOnboardingPayload",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.183.33122": {
+    "name": "Matter manufacturer list",
+    "trait_code": "MatterManufacturerList",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.183.33123": {
+    "name": "Matter pairing state",
+    "trait_code": "MatterPairingState",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.183.33119": {
+    "name": "Matter DAC state",
+    "trait_code": "MatterDACState",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.183.33124": {
+    "name": "Matter bridge supported",
+    "trait_code": "MatterBridgeSupported",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.256.20385": {
+    "name": "Ringtone play index",
+    "trait_code": "RingtonePlayIndex",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   }
+  },
+  "lumi.motion.agl001": {
+   "4.1.85": {
+    "name": "Monitoring mode",
+    "resource_code": "ctrl_ch0_status",
+    "enum_values": {
+     "0": "Undirected detection",
+     "1": "Left and right detection"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2096": {
+    "name": "Device search",
+    "resource_code": "identify",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "4.2.85": {
+    "name": "Reverse setting",
+    "resource_code": "ctrl_ch1_status",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.21.85": {
+    "name": "Flashing light after detecting person's movement",
+    "resource_code": "ctrl_ch21_status",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.lock.aus001": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.motion.agl04": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.plug.maus01": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.remote.b1acn01": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.remote.b28ac1": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.remote.b486opcn01": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.remote.b686opcn01": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.remote.cagl02": {
+   "1.6.85": {
+    "name": "Set angle report interval",
+    "resource_code": "set_num_sec",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.16.85": {
+    "name": "Set sensitivity",
+    "resource_code": "set_sensitive",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.sen_ill.agl01": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.sensor_magnet.aq2": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.sensor_motion.aq2": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.sensor_occupy.agl1": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "1.1.85": {
+    "name": "Set detection range",
+    "resource_code": "set_detect_range",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.3.85": {
+    "name": "Radar switch setting",
+    "resource_code": "radar_switch",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.sensor_occupy.agl8": {
+   "4.1.85": {
+    "name": "Detection mode settings",
+    "resource_code": "ctrl_ch0_status",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Switch indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "8.0.2207": {
+    "name": "Indicator-light off (supports setting time period)",
+    "resource_code": "turn_off_light_as_time",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "4.5.85": {
+    "name": "Proximity and distance switch",
+    "resource_code": "approach_switch",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.sensor_smoke.acn03": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.sensor_wleak.aq1": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.switch.agl007": {
+   "4.1.85": {
+    "name": "Channel 1 switch status",
+    "resource_code": "ctrl_ch0_status",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2114": {
+    "name": "Indicator reverse",
+    "resource_code": "indicator_reverse",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "4.10.85": {
+    "name": "Physical control",
+    "resource_code": "disable_btn0",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.12.85": {
+    "name": "Channel 3 physical control",
+    "resource_code": "disable_btn2",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2259": {
+    "name": "Power-on state setting",
+    "resource_code": "power_on_state",
+    "enum_values": {
+     "0": "Restore",
+     "1": "On",
+     "2": "Off",
+     "3": "Reverse"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "1.7.85": {
+    "name": "Backlight Brightness",
+    "resource_code": "set_brightness",
+    "enum_values": {
+     "1": "dimmest",
+     "100": "brightest)."
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Turn off indicator light",
+    "resource_code": "turn_off_indicator_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "writable": true
+   },
+   "8.0.2293": {
+    "name": "Single-live-wire power input for channel 0",
+    "resource_code": "device_load0_power",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "14.132.85": {
+    "name": "5-tuple not flashed",
+    "resource_code": "non_five_key",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.11.85": {
+    "name": "Right Button physical control",
+    "resource_code": "disable_btn1",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "2.133.33126": {
+    "name": "Off transition time",
+    "trait_code": "OffTransitionTime",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.133.33125": {
+    "name": "On transition time",
+    "trait_code": "OnTransitionTime",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   }
+  },
+  "lumi.switch.b1laus01": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "8.0.2030": {
+    "name": "Power-off memory",
+    "resource_code": "device_power_off",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Switch indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.switch.b1naus01": {
+   "4.10.85": {
+    "name": "Physical control",
+    "resource_code": "disable_btn0",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2030": {
+    "name": "Power-off memory",
+    "resource_code": "device_power_off",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Switch indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.switch.b2laus01": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "8.0.2030": {
+    "name": "Power-off memory",
+    "resource_code": "device_power_off",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2304": {
+    "name": "Single-live-wire power input for channel 1",
+    "resource_code": "device_load1_power",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Switch indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.switch.b2naus01": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "4.10.85": {
+    "name": "Physical control",
+    "resource_code": "disable_btn0",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2030": {
+    "name": "Power-off memory",
+    "resource_code": "device_power_off",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Switch indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "4.11.85": {
+    "name": "Right Button physical control",
+    "resource_code": "disable_btn1",
+    "on_value": "0",
+    "off_value": "1",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.switch.n0agl1": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "8.0.2030": {
+    "name": "Power-off memory",
+    "resource_code": "device_power_off",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   },
+   "8.0.2032": {
+    "name": "Switch indicator light",
+    "resource_code": "device_night_tip_light",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.valve.agl001": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.vibration.aq1": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.vibration.agl002": {
+   "14.2.85": {
+    "name": "Knock sensibility",
+    "resource_code": "know_sensibility",
+    "enum_values": {
+     "1": "High",
+     "2": "Medium",
+     "3": "Low"
+    },
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "same family",
+    "writable": true
+   }
+  },
+  "lumi.weather.v1": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   }
+  },
+  "lumi.wifispeaker.sgl02": {
+   "8.0.2327": {
+    "name": "Self Healing Mode",
+    "on_value": "1",
+    "off_value": "0",
+    "kind": "setting",
+    "name_guessed": true,
+    "name_from": "other family",
+    "writable": true
+   },
+   "2.145.32954": {
+    "name": "Current playback state",
+    "trait_code": "CurrentPlaybackState",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.145.32958": {
+    "name": "Media information",
+    "trait_code": "MediaInformation",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.145.32957": {
+    "name": "Playback mode",
+    "trait_code": "PlaybackMode",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.145.33021": {
+    "name": "Target playback state",
+    "trait_code": "TargetPlaybackState",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.146.32960": {
+    "name": "Volume",
+    "trait_code": "Volume",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   },
+   "2.146.32961": {
+    "name": "Mute",
+    "trait_code": "Mute",
+    "kind": "trait",
+    "writable": false,
+    "name_guessed": true,
+    "name_from": "générique"
+   }
+  }
+ },
+ "new_models": {
+  "lumi.models.4447_2096": "Security Station M410",
+  "lumi.wifispeaker.sgl02": "Wi-Fi speaker"
+ }
+}

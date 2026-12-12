@@ -73,7 +73,13 @@ class Settings:
     allowed_hosts: list[str] = field(default_factory=list)
     allowed_origins: list[str] = field(default_factory=list)
     audit_log: Path | None = None
+    # Devices that can never be written, even when they are in the allowlist.
+    write_denylist: list[str] = field(default_factory=list)
+    # Sensitive devices (cameras...) allowed one by one, without opening every sensitive device.
+    sensitive_allowlist: list[str] = field(default_factory=list)
     log_level: str = "INFO"
+    # Local catalogue corrections (<model>.json files), applied over the shipped catalogue.
+    overrides_dir: Path | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -89,6 +95,8 @@ class Settings:
             allow_write=_bool("AQARA_ALLOW_WRITE"),
             allow_sensitive=_bool("AQARA_ALLOW_SENSITIVE"),
             write_allowlist=_list("AQARA_WRITE_ALLOWLIST"),
+            write_denylist=_list("AQARA_WRITE_DENYLIST"),
+            sensitive_allowlist=_list("AQARA_SENSITIVE_ALLOWLIST"),
             port_scan=_bool("AQARA_PORT_SCAN", True),
             http_host=os.environ.get("MCP_HTTP_HOST", "127.0.0.1").strip(),
             http_port=int(os.environ.get("MCP_HTTP_PORT", "8790")),
@@ -98,6 +106,7 @@ class Settings:
             allowed_origins=_list("MCP_ALLOWED_ORIGINS"),
             audit_log=Path(audit) if audit else state_dir / "audit.log",
             log_level=os.environ.get("AQARA_LOG_LEVEL", "INFO").upper(),
+            overrides_dir=Path(os.environ.get("AQARA_OVERRIDES_DIR", "").strip() or state_dir / "overrides"),
         )
 
     def check(self) -> list[str]:

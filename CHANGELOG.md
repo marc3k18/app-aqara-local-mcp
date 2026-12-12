@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.3.0 (2026-12-12)
+
+Brings in Aqara LANLink 0.5.4 (absent42, commit `4f972bb`). Only the parts that apply to an MCP server are taken; see "Not taken" below.
+
+### Added
+
+- Catalogue: G350 (`lumi.camera.agl010`) **Toggle privacy mode** button (rid `14.62.85`). Each press switches privacy mode on or off; the camera reports no reliable state, so it is a button, not a switch. Cameras are sensitive devices: writes also need `AQARA_ALLOW_SENSITIVE=true`.
+- Catalogue: provisional G510 camera (`lumi.camera.agl017`).
+- Catalogue: the shipped `overrides.py` of each model are now applied when the catalogue is built (read with `ast`, never executed). This adds the other upstream buttons (bed stop, toilet flush, valve calibration, find device...) and drops the traits upstream hides.
+- Buttons: `aqara_get_device` marks them with `"button": true` and lists them even when the device never reports them; `aqara_set_value` presses a button without a value.
+- Local catalogue overrides: `<model>.json` files in `AQARA_OVERRIDES_DIR` (default `<state dir>/overrides`) rename, add or hide traits and settings, and survive updates. A bad file is skipped and reported in `aqara_status` (`local_overrides`); it never stops the server. JSON only: no code is loaded from the folder.
+- `aqara_status`: `push_confirmed` per hub, true once the current session has delivered a push report (keepalives only prove the session).
+- Silence re-arm: a connected hub that sends no report for 5 minutes gets its push subscriptions armed again, then after 10, 20, 40 minutes and at most every hour while it stays quiet; any report resets the wait. Silence is not treated as a fault.
+- Settings: rid-keyed settings (detection switches and sensitivity, intervals, LED, modes, volume, night vision, recording and notifications...) are read from the cloud and listed by `aqara_get_device` with `kind: "setting"`, and written like traits. They get no push report: `refresh=true` reads them again, and a write keeps the written value. Enum options are shown, switches accept on/off, and `search=` filters the list.
+- `data/overrides.json`: about 500 settings found by querying real devices, added to the catalogue (`name_guessed: true` when the name comes from another model with the same resource id), plus two new models.
+- Destructive one-shot commands (format the SD card, factory reset, reboot, upgrade...) are never writable.
+- `AQARA_WRITE_DENYLIST` (never write these DIDs) and `AQARA_SENSITIVE_ALLOWLIST` (allow one sensitive device without opening all of them).
+- Tests for all of the above; CI also runs on Python 3.14.
+
+### Changed
+
+- Startup reads traits and settings; reconnect and silence re-arms read traits only.
+
+- Catalogue: rid `14.125.85` is named **Scheduled sleep switch** on the G100, G350 and G400 (it was "Privacy mode" or "Timed sleep switch"). It turns the sleep schedule on or off; with the default all-day schedule, turning it on puts the camera to sleep and turning it off does not wake it.
+- `lanlink/coordinator.py` updated to the 0.5.4 version (`has_received_report`). The other protocol files did not change upstream.
+
+### Not taken (Home Assistant only)
+
+Repairs and diagnostics (including the device id redaction in exported repair issues: this server exports no diagnostics), event entities and HA button event types, `via_device_id`, config flow, go2rtc, two-way audio and camera streams, manifest categories, the `overrides.py` manifest and rescue (this project never asks you to edit installed files), the `export_overlay` and `scan_device` services.
+
 ## 0.2.0 (2026-12-05)
 
 - `aqara_list_devices` with `only_lan=false` now lists the whole Aqara account. Entries that LANLink cannot reach (groups, Matter devices, IR remotes, virtual sensors, speakers) were dropped before; they are now kept apart and shown with `access: "cloud only"` and a `kind`. They are listed only, never read or written.

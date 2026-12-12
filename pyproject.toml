@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aqara-local-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local MCP server for Aqara LANLink hubs (M3 and friends), built on Aqara LANLink by absent42"
 readme = "README.md"
 license = "MIT"
@@ -36,4 +36,4 @@ aqara-local-mcp = "aqara_local_mcp.server:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"aqara_local_mcp.data" = ["catalogue.json"]
+"aqara_local_mcp.data" = ["catalogue.json", "overrides.json"]

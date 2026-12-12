@@ -1,5 +1,5 @@
 # This file comes from Aqara LANLink by Dan Gibson (absent42), MIT license.
-# Source : https://github.com/absent42/Aqara-LANLink (commit 7ddd5314019d8fde8d29d090d93165f3196c7df7)
+# Source : https://github.com/absent42/Aqara-LANLink (commit 4f972bb1899e0bf0fd351e7ab3aceea7dc66b016)
 # custom_components/aqara_lanlink/hub/session.py, adapted to run without Home Assistant.
 # See NOTICE.md for the list of changes.
 

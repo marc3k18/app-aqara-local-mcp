@@ -36,7 +36,12 @@ from .lanlink.tunnel import EncryptedTunnel
 
 _LOGGER = logging.getLogger(__name__)
 
+# Silence re-arm backoff, same values as Aqara LANLink 0.5.4.
+SILENCE_REARM_BASE_S = 300.0
+SILENCE_REARM_MAX_S = 3600.0
+
 _SEED_BATCH = 16
+_SETTINGS_BATCH = 200  # the resource-ID query accepts large lists (900 tested)
 _HUB_DIAGNOSTIC_PATH = "1.176.20009"
 _SENSITIVE_MODEL_WORDS = (".lock.", ".valve.", "garage", "curtain", "airer", ".gateway.", ".camera.", "lumi.models.")
 _SENSITIVE_CATEGORIES = ("lock", "valve", "garage", "security", "alarm")
@@ -51,7 +56,7 @@ class WriteRefused(Exception):
 class TraitState:
     value: Any
     updated: float
-    source: str  # "cloud" (seed / refresh) or "lan" (push report)
+    source: str  # "cloud" (seed / refresh), "lan" (push report) or "write" (setting, after a write)
 
 
 @dataclass
@@ -115,6 +120,10 @@ class AqaraLocal:
         self._tasks: set[asyncio.Task] = set()
         self._token_listeners: list = []
         self._seed_errors = 0
+        # Silence re-arm (Aqara LANLink 0.5.4): per hub, when the last pass ran
+        # and how long to wait before the next one while the hub stays quiet.
+        self._last_rearm: dict[str, float] = {}
+        self._silence_interval: dict[str, float] = {}
 
     # ------------------------------------------------------------------ start
 
@@ -130,6 +139,7 @@ class AqaraLocal:
     async def _start(self) -> None:
         self.s.state_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(self.s.state_dir, 0o700)
+        await asyncio.to_thread(catalogue.apply_local_overrides, self.s.overrides_dir)
         phone_id = self.s.phone_id or self._stored_phone_id()
         self._cloud = AqaraCloudClient(self.s.region, phone_id=phone_id)
         await self._login(use_cache=True)
@@ -332,6 +342,8 @@ class AqaraLocal:
         hub._dispatch_report = self._make_report_handler(hub)  # noqa: SLF001
         hub.on_port_change = self._remember_port
         hub.on_session_up = lambda d=target.did: self._spawn(self._rearm(d), f"rearm-{d}")
+        self._last_rearm[target.did] = time.monotonic()
+        hub.on_keepalive = lambda d=target.did: self._silence_tick(d)
         hub.start()
         self.hubs[target.did] = hub
         self.hub_ports[target.did] = port
@@ -385,8 +397,8 @@ class AqaraLocal:
         except Exception as exc:  # noqa: BLE001
             _LOGGER.debug("panels failed for %s: %s", device.did, exc)
 
-    async def read_cloud(self, device: DeviceInfo) -> int:
-        """Read current values (and arm push) for one device. Returns values read."""
+    async def read_cloud(self, device: DeviceInfo, settings: bool = True) -> int:
+        """Read current values (and arm push) for one device, and its settings. Returns values read."""
         assert self._cloud is not None
         await self._discover_paths(device)
         paths = self._paths_for(device)
@@ -404,6 +416,31 @@ class AqaraLocal:
                 if t.get("path") and value not in (None, ""):
                     stamp = (t.get("traitTime") or 0) / 1000 or time.time()
                     device.traits[t["path"]] = TraitState(value, stamp, "cloud")
+                    count += 1
+        if settings:
+            count += await self.read_settings(device)
+        return count
+
+    async def read_settings(self, device: DeviceInfo) -> int:
+        """Read the rid-keyed settings (LED, modes, sensitivity...) of one device from the cloud.
+
+        Settings get no push report, so this value stays as read until the next refresh.
+        """
+        assert self._cloud is not None
+        rids = catalogue.model_settings(device.model)
+        count = 0
+        now = time.time()
+        for i in range(0, len(rids), _SETTINGS_BATCH):
+            batch = rids[i:i + _SETTINGS_BATCH]
+            try:
+                values = await self._cloud_call(self._cloud.query_resources_by_rid, device.did, batch)
+            except (AqaraAuthError, Exception) as exc:  # noqa: BLE001
+                self._seed_errors += 1
+                _LOGGER.debug("setting read failed for %s: %s", device.did, exc)
+                continue
+            for rid, value in values.items():
+                if value not in (None, ""):
+                    device.traits[rid] = TraitState(value, now, "cloud")
                     count += 1
         return count
 
@@ -427,7 +464,7 @@ class AqaraLocal:
         hubs = set(self.hubs)
         return [d for d in self.devices.values() if d.parent in hubs or d.did in hubs or d.parent == ""]
 
-    async def _seed_all(self) -> None:
+    async def _seed_all(self, settings: bool = True) -> None:
         self.seed_status = "running"
         self._seed_errors = 0
         sem = asyncio.Semaphore(4)
@@ -436,7 +473,8 @@ class AqaraLocal:
         async def one(device: DeviceInfo) -> None:
             nonlocal total
             async with sem:
-                total += await self.read_cloud(device)
+                n = await self.read_cloud(device, settings=settings)
+                total += n
 
         devices = self._lan_devices()
         await asyncio.gather(*(one(d) for d in devices), return_exceptions=True)
@@ -445,13 +483,37 @@ class AqaraLocal:
             f"({time.strftime('%H:%M:%S')})"
         )
 
-    async def _rearm(self, hub_did: str) -> None:
+    async def _rearm(self, hub_did: str, reason: str = "reconnected") -> None:
         """The hub forgets subscriptions on reconnect: arm them again."""
         await asyncio.sleep(3)
         if self.seed_status == "running" or not self._started:
             return
-        _LOGGER.info("hub %s reconnected: arming push subscriptions again", hub_did)
-        await self._seed_all()
+        self._last_rearm[hub_did] = time.monotonic()
+        _LOGGER.info("hub %s %s: arming push subscriptions again", hub_did, reason)
+        await self._seed_all(settings=False)
+
+    def _silence_tick(self, hub_did: str) -> None:
+        """Re-arm a connected but quiet hub, with backoff (runs on each keepalive, ~10 s).
+
+        Ported from Aqara LANLink 0.5.4. Reports are event-driven, so silence is
+        not treated as a fault: the wait doubles from 5 min up to 1 h while the
+        hub stays quiet, and goes back to 5 min as soon as a report arrives.
+        """
+        hub = self.hubs.get(hub_did)
+        if hub is None or not hub.connected or not hub.lanlink_topology_dids:
+            return
+        if hub.seconds_since_last_report() < SILENCE_REARM_BASE_S:
+            self._silence_interval[hub_did] = SILENCE_REARM_BASE_S
+            return
+        if self.seed_status == "running":
+            return
+        interval = self._silence_interval.get(hub_did, SILENCE_REARM_BASE_S)
+        if time.monotonic() - self._last_rearm.get(hub_did, 0.0) < interval:
+            return
+        self._silence_interval[hub_did] = min(interval * 2, SILENCE_REARM_MAX_S)
+        self._last_rearm[hub_did] = time.monotonic()
+        self._spawn(self._rearm(hub_did, f"quiet for {round(hub.seconds_since_last_report())} s"),
+                    f"silence-rearm-{hub_did}")
 
     # ------------------------------------------------------------------ lookups
 
@@ -496,9 +558,11 @@ class AqaraLocal:
     def check_write(self, device: DeviceInfo, meta: dict[str, Any]) -> None:
         if not self.s.allow_write:
             raise WriteRefused("writes are disabled (set AQARA_ALLOW_WRITE=true to enable them)")
+        if device.did in self.s.write_denylist:
+            raise WriteRefused(f"{device.name} is in AQARA_WRITE_DENYLIST: never written")
         if self.s.write_allowlist and device.did not in self.s.write_allowlist:
             raise WriteRefused(f"{device.name} is not in AQARA_WRITE_ALLOWLIST")
-        if device.sensitive and not self.s.allow_sensitive:
+        if device.sensitive and not self.s.allow_sensitive and device.did not in self.s.sensitive_allowlist:
             raise WriteRefused(
                 f"{device.name} ({device.model}) is a sensitive device (lock, valve, hub, camera, garage...). "
                 "Set AQARA_ALLOW_SENSITIVE=true to allow it."
@@ -531,6 +595,9 @@ class AqaraLocal:
         if device.did in self.hubs:
             parent = device.did
         await hub.async_write(device.did, device.model, {spec: value}, parent_did=parent)
+        if meta.get("kind") == "setting" and meta.get("platform") != "button":
+            # No report comes back for a setting: keep what was written.
+            device.traits[path] = TraitState(value, time.time(), "write")
         self._audit({"action": "write", "did": device.did, "name": device.name, "path": path,
                      "trait": meta.get("name"), "value": value, "via_hub": hub.did})
 
@@ -558,6 +625,9 @@ class AqaraLocal:
                     "port": hub._port,  # noqa: SLF001
                     "connected": hub.connected,
                     "seconds_since_last_report": round(hub.seconds_since_last_report()),
+                    # True once this session has delivered at least one push report.
+                    # Keepalives only prove the session, not that reports are forwarded.
+                    "push_confirmed": hub.has_received_report,
                     "lan_topology": len(hub.lanlink_topology_dids),
                 }
                 for did, hub in self.hubs.items()
@@ -571,5 +641,8 @@ class AqaraLocal:
             "writes": "enabled" if self.s.allow_write else "disabled (read-only)",
             "sensitive_writes": "enabled" if self.s.allow_sensitive else "disabled",
             "write_allowlist": len(self.s.write_allowlist) or "all devices",
+            "write_denylist": len(self.s.write_denylist),
+            "sensitive_allowlist": len(self.s.sensitive_allowlist),
             "inventory_age_s": round(time.time() - self.inventory_time) if self.inventory_time else None,
+            "local_overrides": catalogue.overrides_report(),
         }
