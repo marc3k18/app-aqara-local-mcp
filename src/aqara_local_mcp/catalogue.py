@@ -41,6 +41,18 @@ def model_paths(model: str) -> list[str]:
     )
 
 
+def model_settings(model: str) -> list[str]:
+    """Rid-keyed settings the catalogue knows for ``model`` (LED, modes, sensitivity...).
+
+    Settings are not traits: they get no push report and are read from the cloud
+    by resource ID (``/lumi/res/query/by/resourceId``), then written over LANLink.
+    """
+    entry = model_entry(model)
+    if not entry:
+        return []
+    return sorted(p for p, t in entry["traits"].items() if t.get("kind") == "setting")
+
+
 def describe(model: str, path: str) -> dict[str, Any]:
     """Metadata for one trait of one model: name, code, unit, enum, writable..."""
     key = canonical(path)
@@ -62,6 +74,11 @@ def label_value(meta: dict[str, Any], value: Any) -> Any:
     enum = meta.get("enum_values")
     if isinstance(enum, dict) and value is not None and str(value) in enum:
         return f"{enum[str(value)]} ({value})"
+    if meta.get("kind") == "setting" and value is not None and "on_value" in meta:
+        if str(value) == str(meta.get("on_value")):
+            return f"on ({value})"
+        if str(value) == str(meta.get("off_value")):
+            return f"off ({value})"
     if meta.get("data_type") == "bool" and str(value) in ("0", "1"):
         return "on (1)" if str(value) == "1" else "off (0)"
     return value

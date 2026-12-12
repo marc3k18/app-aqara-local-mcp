@@ -113,6 +113,9 @@ async def aqara_list_devices(search: str = "", room: str = "", only_lan: bool = 
 async def aqara_get_device(device: str, refresh: bool = False, show_unknown: bool = False) -> str:
     """Current values of one device, with names, units and whether each one is writable.
 
+    Lists traits (live values) and settings (LED, modes, sensitivity...; kind="setting").
+    Settings get no push report: refresh=true reads them again from the cloud.
+
     device: name or DID. refresh: read fresh values from the Aqara cloud (also re-arms push).
     show_unknown: include traits missing from the catalogue (raw paths).
     """
@@ -130,9 +133,19 @@ async def aqara_get_device(device: str, refresh: bool = False, show_unknown: boo
         if not meta.get("known") and not show_unknown:
             continue
         traits.append({
+            "kind": meta.get("kind", "trait"),
             "path": path, "name": meta.get("name"), "code": meta.get("trait_code") or meta.get("resource_code"),
             "value": catalogue.label_value(meta, st.value), "unit": meta.get("unit"),
             "writable": bool(meta.get("writable")), "source": st.source, "updated": _age(st.updated),
+        })
+    for rid in catalogue.model_settings(d.model):
+        if rid in d.traits:
+            continue
+        meta = catalogue.describe(d.model, rid)
+        traits.append({
+            "kind": "setting", "path": rid, "name": meta.get("name"), "code": meta.get("resource_code"),
+            "value": None, "unit": meta.get("unit"), "writable": bool(meta.get("writable")),
+            "source": "setting (not read yet, use refresh=true)", "updated": None,
         })
     hidden = sum(1 for p in d.traits if not catalogue.describe(d.model, p).get("known"))
     return _out({

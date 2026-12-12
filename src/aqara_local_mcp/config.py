@@ -63,6 +63,8 @@ class Settings:
     allow_write: bool
     allow_sensitive: bool
     write_allowlist: list[str]
+    # Devices that can never be written, even when they are in the allowlist.
+    write_denylist: list[str]
     # Port discovery.
     port_scan: bool
     # HTTP transport.
@@ -89,6 +91,7 @@ class Settings:
             allow_write=_bool("AQARA_ALLOW_WRITE"),
             allow_sensitive=_bool("AQARA_ALLOW_SENSITIVE"),
             write_allowlist=_list("AQARA_WRITE_ALLOWLIST"),
+            write_denylist=_list("AQARA_WRITE_DENYLIST"),
             port_scan=_bool("AQARA_PORT_SCAN", True),
             http_host=os.environ.get("MCP_HTTP_HOST", "127.0.0.1").strip(),
             http_port=int(os.environ.get("MCP_HTTP_PORT", "8790")),
