@@ -82,3 +82,25 @@ def test_no_silence_rearm_when_disconnected_or_empty_topology():
     hub.lanlink_topology_dids = frozenset()
     svc._silence_tick("lumi1.aa")  # noqa: SLF001
     assert spawned == []
+
+
+def test_read_settings_uses_rid_query_and_skips_buttons():
+    import asyncio
+
+    from aqara_local_mcp.service import DeviceInfo
+
+    svc, _hub, _ = _service()
+    asked = []
+
+    class _Cloud:
+        async def query_resources_by_rid(self, token, did, rids):
+            asked.extend(rids)
+            return {rid: "1" for rid in rids}
+
+    svc._cloud = _Cloud()  # noqa: SLF001
+    cam = DeviceInfo(did="lumi.cam", name="Cam", model="lumi.camera.agl010", room="", categories=[],
+                     parent="lumi1.aa", online=True, firmware="")
+    count = asyncio.run(svc.read_settings(cam))
+    assert count == len(asked) > 50
+    assert "14.62.85" not in asked
+    assert cam.traits["14.104.85"].source == "cloud"

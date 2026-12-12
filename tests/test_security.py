@@ -104,3 +104,22 @@ def test_http_guard():
     assert _call(guard, good, client=("10.0.0.10", 1)) == 403
     with pytest.raises(ValueError):
         GuardMiddleware(inner, token="", allowed_ips=[])
+
+
+def test_denylist_and_sensitive_allowlist():
+    cam = _device(model="lumi.camera.agl005", cats=("Camera",))
+    meta = {"known": True, "writable": True}
+    svc = AqaraLocal(_settings(allow_write=True, write_denylist=["lumi.1"]))
+    with pytest.raises(WriteRefused):
+        svc.check_write(_device(), meta)
+    svc = AqaraLocal(_settings(allow_write=True))
+    with pytest.raises(WriteRefused):
+        svc.check_write(cam, meta)
+    svc = AqaraLocal(_settings(allow_write=True, sensitive_allowlist=["lumi.1"]))
+    svc.check_write(cam, meta)  # this one camera is allowed, without AQARA_ALLOW_SENSITIVE
+
+
+def test_destructive_settings_are_read_only():
+    meta = catalogue.describe("lumi.camera.agl005", "14.34.85")
+    assert meta["known"] and "format" in (meta.get("resource_code") or meta["name"]).lower()
+    assert meta["writable"] is False

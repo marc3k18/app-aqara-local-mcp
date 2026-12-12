@@ -25,6 +25,7 @@ Version used: commit `4f972bb1899e0bf0fd351e7ab3aceea7dc66b016` (integration 0.5
 - `src/aqara_local_mcp/lanlink/_compat.py`: minimal stand-ins for the Home Assistant classes.
 - `config.py`, `security.py`, `catalogue.py`, `service.py`, `server.py`: the MCP server, sessions with several hubs, port discovery by scanning when mDNS does not cross VLANs, in-memory state, write safeguards, HTTP protection, audit log.
 - `scripts/build_catalogue.py`, `tests/`, documentation and deployment example.
+- `data/overrides.json`: settings found by querying devices through the Aqara cloud, not taken from Aqara LANLink.
 - Ideas ported from Aqara LANLink 0.5.4 and written again for this server: the silence re-arm with backoff (`service.py`, from `__init__.py` and `push_health.py`) and the local override folder (`catalogue.py`, from `device/user_overrides.py`), here with JSON files instead of Python.
 
 The rest of the original integration (Home Assistant entities, cameras, PTZ, settings, config flow, repairs) is not included.

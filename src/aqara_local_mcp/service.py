@@ -41,6 +41,7 @@ SILENCE_REARM_BASE_S = 300.0
 SILENCE_REARM_MAX_S = 3600.0
 
 _SEED_BATCH = 16
+_SETTINGS_BATCH = 200  # the resource-ID query accepts large lists (900 tested)
 _HUB_DIAGNOSTIC_PATH = "1.176.20009"
 _SENSITIVE_MODEL_WORDS = (".lock.", ".valve.", "garage", "curtain", "airer", ".gateway.", ".camera.", "lumi.models.")
 _SENSITIVE_CATEGORIES = ("lock", "valve", "garage", "security", "alarm")
@@ -55,7 +56,7 @@ class WriteRefused(Exception):
 class TraitState:
     value: Any
     updated: float
-    source: str  # "cloud" (seed / refresh) or "lan" (push report)
+    source: str  # "cloud" (seed / refresh), "lan" (push report) or "write" (setting, after a write)
 
 
 @dataclass
@@ -396,8 +397,8 @@ class AqaraLocal:
         except Exception as exc:  # noqa: BLE001
             _LOGGER.debug("panels failed for %s: %s", device.did, exc)
 
-    async def read_cloud(self, device: DeviceInfo) -> int:
-        """Read current values (and arm push) for one device. Returns values read."""
+    async def read_cloud(self, device: DeviceInfo, settings: bool = True) -> int:
+        """Read current values (and arm push) for one device, and its settings. Returns values read."""
         assert self._cloud is not None
         await self._discover_paths(device)
         paths = self._paths_for(device)
@@ -415,6 +416,31 @@ class AqaraLocal:
                 if t.get("path") and value not in (None, ""):
                     stamp = (t.get("traitTime") or 0) / 1000 or time.time()
                     device.traits[t["path"]] = TraitState(value, stamp, "cloud")
+                    count += 1
+        if settings:
+            count += await self.read_settings(device)
+        return count
+
+    async def read_settings(self, device: DeviceInfo) -> int:
+        """Read the rid-keyed settings (LED, modes, sensitivity...) of one device from the cloud.
+
+        Settings get no push report, so this value stays as read until the next refresh.
+        """
+        assert self._cloud is not None
+        rids = catalogue.model_settings(device.model)
+        count = 0
+        now = time.time()
+        for i in range(0, len(rids), _SETTINGS_BATCH):
+            batch = rids[i:i + _SETTINGS_BATCH]
+            try:
+                values = await self._cloud_call(self._cloud.query_resources_by_rid, device.did, batch)
+            except (AqaraAuthError, Exception) as exc:  # noqa: BLE001
+                self._seed_errors += 1
+                _LOGGER.debug("setting read failed for %s: %s", device.did, exc)
+                continue
+            for rid, value in values.items():
+                if value not in (None, ""):
+                    device.traits[rid] = TraitState(value, now, "cloud")
                     count += 1
         return count
 
@@ -438,7 +464,7 @@ class AqaraLocal:
         hubs = set(self.hubs)
         return [d for d in self.devices.values() if d.parent in hubs or d.did in hubs or d.parent == ""]
 
-    async def _seed_all(self) -> None:
+    async def _seed_all(self, settings: bool = True) -> None:
         self.seed_status = "running"
         self._seed_errors = 0
         sem = asyncio.Semaphore(4)
@@ -447,7 +473,8 @@ class AqaraLocal:
         async def one(device: DeviceInfo) -> None:
             nonlocal total
             async with sem:
-                total += await self.read_cloud(device)
+                n = await self.read_cloud(device, settings=settings)
+                total += n
 
         devices = self._lan_devices()
         await asyncio.gather(*(one(d) for d in devices), return_exceptions=True)
@@ -463,7 +490,7 @@ class AqaraLocal:
             return
         self._last_rearm[hub_did] = time.monotonic()
         _LOGGER.info("hub %s %s: arming push subscriptions again", hub_did, reason)
-        await self._seed_all()
+        await self._seed_all(settings=False)
 
     def _silence_tick(self, hub_did: str) -> None:
         """Re-arm a connected but quiet hub, with backoff (runs on each keepalive, ~10 s).
@@ -531,9 +558,11 @@ class AqaraLocal:
     def check_write(self, device: DeviceInfo, meta: dict[str, Any]) -> None:
         if not self.s.allow_write:
             raise WriteRefused("writes are disabled (set AQARA_ALLOW_WRITE=true to enable them)")
+        if device.did in self.s.write_denylist:
+            raise WriteRefused(f"{device.name} is in AQARA_WRITE_DENYLIST: never written")
         if self.s.write_allowlist and device.did not in self.s.write_allowlist:
             raise WriteRefused(f"{device.name} is not in AQARA_WRITE_ALLOWLIST")
-        if device.sensitive and not self.s.allow_sensitive:
+        if device.sensitive and not self.s.allow_sensitive and device.did not in self.s.sensitive_allowlist:
             raise WriteRefused(
                 f"{device.name} ({device.model}) is a sensitive device (lock, valve, hub, camera, garage...). "
                 "Set AQARA_ALLOW_SENSITIVE=true to allow it."
@@ -566,6 +595,9 @@ class AqaraLocal:
         if device.did in self.hubs:
             parent = device.did
         await hub.async_write(device.did, device.model, {spec: value}, parent_did=parent)
+        if meta.get("kind") == "setting" and meta.get("platform") != "button":
+            # No report comes back for a setting: keep what was written.
+            device.traits[path] = TraitState(value, time.time(), "write")
         self._audit({"action": "write", "did": device.did, "name": device.name, "path": path,
                      "trait": meta.get("name"), "value": value, "via_hub": hub.did})
 
@@ -609,6 +641,8 @@ class AqaraLocal:
             "writes": "enabled" if self.s.allow_write else "disabled (read-only)",
             "sensitive_writes": "enabled" if self.s.allow_sensitive else "disabled",
             "write_allowlist": len(self.s.write_allowlist) or "all devices",
+            "write_denylist": len(self.s.write_denylist),
+            "sensitive_allowlist": len(self.s.sensitive_allowlist),
             "inventory_age_s": round(time.time() - self.inventory_time) if self.inventory_time else None,
             "local_overrides": catalogue.overrides_report(),
         }

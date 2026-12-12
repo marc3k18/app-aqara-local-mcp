@@ -122,6 +122,8 @@ All settings are environment variables. [.env.example](.env.example) has every o
 | `AQARA_ALLOW_WRITE` | `false` | Allow commands |
 | `AQARA_ALLOW_SENSITIVE` | `false` | Also allow locks, valves, hubs, cameras, garage doors, curtains |
 | `AQARA_WRITE_ALLOWLIST` | | Only these DIDs can be written (empty: all) |
+| `AQARA_WRITE_DENYLIST` | | These DIDs are never written, even if allowed elsewhere |
+| `AQARA_SENSITIVE_ALLOWLIST` | | Sensitive devices (a camera, a lock...) allowed one by one, without `AQARA_ALLOW_SENSITIVE` |
 | `AQARA_PORT_SCAN` | `true` | Scan the hub's ports when mDNS cannot find it |
 | `AQARA_STATE_DIR` | `~/.local/state/aqara-local-mcp` | Session cache, known ports, audit log |
 | `AQARA_AUDIT_LOG` | `<state dir>/audit.log` | One JSON line per write |
@@ -210,7 +212,7 @@ In HTTP mode the server connects to the hubs at startup and keeps collecting eve
 |---|---|
 | `aqara_status` | Hubs (connected, LANLink port, seconds since last report, `push_confirmed`), startup progress, write mode, local overrides applied or rejected |
 | `aqara_list_devices` | Devices with name, room, model, DID, online state, parent hub, `access` and `kind`. Filter by name or room. `only_lan=false` lists the whole account, including entries LANLink cannot reach (groups, Matter devices, IR remotes, virtual sensors): they show `access: "cloud only"` and are listed for reference only, never read or written. |
-| `aqara_get_device` | One device's values with names, units, writable flag, source (`lan` or `cloud`) and age. `refresh=true` reads fresh values. |
+| `aqara_get_device` | One device's traits (live values) and settings (detection switches and sensitivity, intervals, LED, modes, volume, night vision...) with names, units, options, writable flag, source and age, plus its buttons. `search=` keeps matching entries only (e.g. `detection`). `refresh=true` reads fresh values. |
 | `aqara_recent_events` | Latest changes pushed by the hubs, newest first, optionally for one device |
 | `aqara_set_value` | Writes one value (by path, trait code such as `OnOff`, or name), or presses a button (no value needed). Refused unless writes are enabled. |
 | `aqara_refresh_inventory` | Reloads the device list from the account and reports LANLink and cloud-only counts |
@@ -225,7 +227,8 @@ Secure by default. Details in [SECURITY.md](SECURITY.md).
 - **HTTP is locked down:** a bearer token is mandatory (the server will not start without one), it listens on `127.0.0.1` by default, an IP allow list is available, and `Host` / `Origin` headers are checked against DNS rebinding.
 - **Read-only by default:** `AQARA_ALLOW_WRITE=true` to allow commands.
 - **Sensitive devices need a second switch:** locks, water valves, hubs, cameras, security stations, garage doors and curtains also require `AQARA_ALLOW_SENSITIVE=true`.
-- **Optional allow list:** `AQARA_WRITE_ALLOWLIST` limits writes to specific DIDs.
+- **Optional allow and deny lists:** `AQARA_WRITE_ALLOWLIST` limits writes to specific DIDs, `AQARA_WRITE_DENYLIST` blocks some for good, `AQARA_SENSITIVE_ALLOWLIST` opens one sensitive device at a time.
+- **Destructive commands stay read-only:** settings that format, reset, reboot, delete or upgrade are never writable, whatever the catalogue or a local override says.
 - **Audit log:** every write is recorded (time, device, value, hub).
 - **Secrets stay secret:** the password, the Aqara token and the HTTP token are masked in logs; state files are created with mode 600.
 
@@ -251,6 +254,7 @@ Run with `AQARA_LOG_LEVEL=DEBUG` to see every frame (secrets stay masked).
 
 - Tested only with Hub M3. Other LANLink hubs are untested.
 - Cameras (video, PTZ), scenes and automations are not exposed.
+- Camera detection zones, privacy masks and schedules are JSON settings: shown as read, but write them only if you know the format.
 - Values of devices missing from the catalogue are shown with their raw path (`show_unknown=true`), and are never writable by name.
 - The cloud is still needed at startup (login, device list, initial values).
 

@@ -106,3 +106,34 @@ def test_coordinator_tracks_first_report():
     assert hub.has_received_report is False
     hub._dispatch_report(LANReport(did="lumi1.aa", sdid="", src="", time=0, values={}))  # noqa: SLF001
     assert hub.has_received_report is True
+
+
+def test_camera_detection_settings_are_listed():
+    rids = catalogue.model_settings("lumi.camera.agl010")
+    assert "14.104.85" in rids and "14.136.85" in rids and "14.70.85" in rids
+    assert "14.62.85" not in rids  # the privacy toggle is a button, it has no value
+    meta = catalogue.describe("lumi.camera.agl010", "14.136.85")
+    assert meta["name"] == "Person Detection Sensitivity"
+    assert catalogue.options(meta) == ["Low", "Medium", "High"]
+
+
+def test_switch_setting_on_off():
+    meta = catalogue.describe("lumi.camera.agl010", "14.70.85")  # Motion detection switch
+    assert catalogue.to_wire(meta, "on") == str(meta["on_value"])
+    assert catalogue.to_wire(meta, "off") == str(meta["off_value"])
+    assert catalogue.label_value(meta, meta["on_value"]).startswith("on")
+    assert catalogue.to_wire(meta, "42") == "42"
+
+
+def test_bundled_overrides_json_adds_settings_without_leaking():
+    extra = json.loads((ROOT / "src/aqara_local_mcp/data/overrides.json").read_text())
+    model, traits = next(iter(extra["models"].items()))
+    rid = next(iter(traits))
+    assert catalogue.describe(model, rid)["known"]
+    shipped = json.loads((ROOT / "src/aqara_local_mcp/data/catalogue.json").read_text())["models"]
+    # A model that shares its catalogue entry with others does not lend them its additions.
+    for m, entry in extra["models"].items():
+        for other, e in shipped.items():
+            if other != m and other not in extra["models"] and m in shipped and e == shipped[m]:
+                for r in entry:
+                    assert not catalogue.describe(other, r)["known"] or r in shipped[other]["traits"]

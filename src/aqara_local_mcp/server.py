@@ -110,11 +110,17 @@ async def aqara_list_devices(search: str = "", room: str = "", only_lan: bool = 
 
 
 @mcp.tool()
-async def aqara_get_device(device: str, refresh: bool = False, show_unknown: bool = False) -> str:
-    """Current values of one device, with names, units and whether each one is writable.
+async def aqara_get_device(device: str, refresh: bool = False, show_unknown: bool = False,
+                           search: str = "") -> str:
+    """Current values of one device, with names, units, options and whether each one is writable.
+
+    Lists traits (live values, kind="trait"), settings (detection, sensitivity, intervals,
+    LED, modes, volume...; kind="setting") and buttons (one-shot actions, no value).
+    Settings get no push report: refresh=true reads them again from the cloud.
 
     device: name or DID. refresh: read fresh values from the Aqara cloud (also re-arms push).
     show_unknown: include traits missing from the catalogue (raw paths).
+    search: only keep entries whose name or code contains this text (e.g. "detection").
     """
     if err := await _ready():
         return err
@@ -124,33 +130,55 @@ async def aqara_get_device(device: str, refresh: bool = False, show_unknown: boo
         return str(exc)
     if refresh or not d.traits:
         await service.read_cloud(d)
+    needle = search.strip().lower()
+
+    def keep(meta: dict) -> bool:
+        return not needle or any(
+            needle in str(meta.get(k) or "").lower() for k in ("name", "trait_code", "resource_code"))
+
+    def row(path: str, meta: dict, st) -> dict:
+        r = {
+            "kind": meta.get("kind", "trait"),
+            "path": path, "name": meta.get("name"), "code": meta.get("trait_code") or meta.get("resource_code"),
+            "value": catalogue.label_value(meta, st.value) if st else None, "unit": meta.get("unit"),
+            "writable": bool(meta.get("writable")),
+            "source": st.source if st else "setting (not read yet, use refresh=true)",
+            "updated": _age(st.updated) if st else None,
+        }
+        if opts := catalogue.options(meta):
+            r["options"] = opts
+        if meta.get("name_guessed"):
+            r["name_guessed"] = True
+        return r
+
     traits = []
     for path, st in sorted(d.traits.items()):
         meta = catalogue.describe(d.model, path)
-        if not meta.get("known") and not show_unknown:
+        if (not meta.get("known") and not show_unknown) or catalogue.is_button(meta) or not keep(meta):
             continue
-        row = {
-            "path": path, "name": meta.get("name"), "code": meta.get("trait_code") or meta.get("resource_code"),
-            "value": catalogue.label_value(meta, st.value), "unit": meta.get("unit"),
-            "writable": bool(meta.get("writable")), "source": st.source, "updated": _age(st.updated),
-        }
-        if catalogue.is_button(meta):
-            row["button"] = True
-            row["value"] = None  # stateless action: the value read back means nothing
-        traits.append(row)
+        traits.append(row(path, meta, st))
+    for rid in catalogue.model_settings(d.model):
+        meta = catalogue.describe(d.model, rid)
+        if rid not in d.traits and keep(meta):
+            traits.append(row(rid, meta, None))
     entry = catalogue.model_entry(d.model) or {"traits": {}}
-    for path, meta in sorted(entry["traits"].items()):
-        # Buttons are never reported, so list them from the catalogue.
-        if catalogue.is_button(meta) and path not in d.traits:
-            traits.append({"path": path, "name": meta.get("name"), "code": meta.get("resource_code"),
-                           "value": None, "writable": True, "button": True})
+    # Buttons are stateless and never reported: list them from the catalogue.
+    buttons = [
+        {"path": path, "name": meta.get("name"), "code": meta.get("resource_code"),
+         "writable": bool(meta.get("writable"))}
+        for path, meta in sorted(entry["traits"].items())
+        if catalogue.is_button(meta) and keep(meta)
+    ]
     hidden = sum(1 for p in d.traits if not catalogue.describe(d.model, p).get("known"))
-    return _out({
+    out = {
         "name": d.name, "did": d.did, "model": d.model, "room": d.room, "online": d.online,
         "firmware": d.firmware, "sensitive": d.sensitive,
         "catalogue": (catalogue.model_entry(d.model) or {}).get("display_name", "not in catalogue"),
         "traits": traits, "hidden_unknown_traits": 0 if show_unknown else hidden,
-    })
+    }
+    if buttons:
+        out["buttons"] = buttons
+    return _out(out)
 
 
 @mcp.tool()
@@ -159,7 +187,9 @@ async def aqara_set_value(device: str, trait: str, value: str = "") -> str:
 
     device: name or DID. trait: path (e.g. 2.132.32920), trait code (OnOff) or name.
     value: the raw value as a string ("1" on, "0" off, a number, or an enum code).
-    For a button (aqara_get_device shows "button": true), leave value empty: every
+    Settings (detection, sensitivity, intervals, volume...) are written the same way;
+    enum values can be given by label (e.g. "High") and switches by on/off. For a button
+    (listed under "buttons" by aqara_get_device), leave value empty: every
     press triggers the action (e.g. "Toggle privacy mode" flips privacy on a G350).
     Refused unless the operator enabled writes. Ask the user before calling this.
     """
@@ -179,8 +209,7 @@ async def aqara_set_value(device: str, trait: str, value: str = "") -> str:
                 value = reverse[str(value).lower()]
             else:
                 return f"{meta.get('name')}: value must be one of {enum}"
-        if meta.get("data_type") == "bool" and str(value).lower() in ("on", "true", "off", "false"):
-            value = "1" if str(value).lower() in ("on", "true") else "0"
+        value = catalogue.to_wire(meta, value)
         await service.write(d, path, meta, str(value))
     except WriteRefused as exc:
         return f"Refused: {exc}"

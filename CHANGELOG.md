@@ -13,9 +13,15 @@ Brings in Aqara LANLink 0.5.4 (absent42, commit `4f972bb`). Only the parts that 
 - Local catalogue overrides: `<model>.json` files in `AQARA_OVERRIDES_DIR` (default `<state dir>/overrides`) rename, add or hide traits and settings, and survive updates. A bad file is skipped and reported in `aqara_status` (`local_overrides`); it never stops the server. JSON only: no code is loaded from the folder.
 - `aqara_status`: `push_confirmed` per hub, true once the current session has delivered a push report (keepalives only prove the session).
 - Silence re-arm: a connected hub that sends no report for 5 minutes gets its push subscriptions armed again, then after 10, 20, 40 minutes and at most every hour while it stays quiet; any report resets the wait. Silence is not treated as a fault.
+- Settings: rid-keyed settings (detection switches and sensitivity, intervals, LED, modes, volume, night vision, recording and notifications...) are read from the cloud and listed by `aqara_get_device` with `kind: "setting"`, and written like traits. They get no push report: `refresh=true` reads them again, and a write keeps the written value. Enum options are shown, switches accept on/off, and `search=` filters the list.
+- `data/overrides.json`: about 500 settings found by querying real devices, added to the catalogue (`name_guessed: true` when the name comes from another model with the same resource id), plus two new models.
+- Destructive one-shot commands (format the SD card, factory reset, reboot, upgrade...) are never writable.
+- `AQARA_WRITE_DENYLIST` (never write these DIDs) and `AQARA_SENSITIVE_ALLOWLIST` (allow one sensitive device without opening all of them).
 - Tests for all of the above; CI also runs on Python 3.14.
 
 ### Changed
+
+- Startup reads traits and settings; reconnect and silence re-arms read traits only.
 
 - Catalogue: rid `14.125.85` is named **Scheduled sleep switch** on the G100, G350 and G400 (it was "Privacy mode" or "Timed sleep switch"). It turns the sleep schedule on or off; with the default all-day schedule, turning it on puts the camera to sleep and turning it off does not wake it.
 - `lanlink/coordinator.py` updated to the 0.5.4 version (`has_received_report`). The other protocol files did not change upstream.
