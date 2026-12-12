@@ -462,7 +462,8 @@ class AqaraLocal:
         async def one(device: DeviceInfo) -> None:
             nonlocal total
             async with sem:
-                total += await self.read_cloud(device, settings=settings)
+                n = await self.read_cloud(device, settings=settings)
+                total += n
 
         devices = self._lan_devices()
         await asyncio.gather(*(one(d) for d in devices), return_exceptions=True)
