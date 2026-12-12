@@ -71,7 +71,7 @@ async def _ready() -> str | None:
 
 @mcp.tool()
 async def aqara_status() -> str:
-    """Connection status: hubs, LANLink ports, last report, seed progress, write mode."""
+    """Connection status: hubs, LANLink ports, last report, push confirmed, seed progress, write mode, local overrides."""
     if err := await _ready():
         return err
     return _out(service.status())
@@ -129,11 +129,21 @@ async def aqara_get_device(device: str, refresh: bool = False, show_unknown: boo
         meta = catalogue.describe(d.model, path)
         if not meta.get("known") and not show_unknown:
             continue
-        traits.append({
+        row = {
             "path": path, "name": meta.get("name"), "code": meta.get("trait_code") or meta.get("resource_code"),
             "value": catalogue.label_value(meta, st.value), "unit": meta.get("unit"),
             "writable": bool(meta.get("writable")), "source": st.source, "updated": _age(st.updated),
-        })
+        }
+        if catalogue.is_button(meta):
+            row["button"] = True
+            row["value"] = None  # stateless action: the value read back means nothing
+        traits.append(row)
+    entry = catalogue.model_entry(d.model) or {"traits": {}}
+    for path, meta in sorted(entry["traits"].items()):
+        # Buttons are never reported, so list them from the catalogue.
+        if catalogue.is_button(meta) and path not in d.traits:
+            traits.append({"path": path, "name": meta.get("name"), "code": meta.get("resource_code"),
+                           "value": None, "writable": True, "button": True})
     hidden = sum(1 for p in d.traits if not catalogue.describe(d.model, p).get("known"))
     return _out({
         "name": d.name, "did": d.did, "model": d.model, "room": d.room, "online": d.online,
@@ -144,11 +154,13 @@ async def aqara_get_device(device: str, refresh: bool = False, show_unknown: boo
 
 
 @mcp.tool()
-async def aqara_set_value(device: str, trait: str, value: str) -> str:
-    """Write one value to a device through the hub, over the LAN.
+async def aqara_set_value(device: str, trait: str, value: str = "") -> str:
+    """Write one value to a device through the hub, over the LAN, or press a button.
 
     device: name or DID. trait: path (e.g. 2.132.32920), trait code (OnOff) or name.
     value: the raw value as a string ("1" on, "0" off, a number, or an enum code).
+    For a button (aqara_get_device shows "button": true), leave value empty: every
+    press triggers the action (e.g. "Toggle privacy mode" flips privacy on a G350).
     Refused unless the operator enabled writes. Ask the user before calling this.
     """
     if err := await _ready():
@@ -156,6 +168,10 @@ async def aqara_set_value(device: str, trait: str, value: str) -> str:
     try:
         d = service.find_device(device)
         path, meta = service.find_trait(d, trait)
+        if catalogue.is_button(meta):
+            value = str(meta.get("press_value") or "1")
+        elif str(value) == "":
+            return f"{meta.get('name')}: a value is required"
         enum = meta.get("enum_values")
         if isinstance(enum, dict) and str(value) not in enum:
             reverse = {str(v).lower(): k for k, v in enum.items()}
@@ -172,6 +188,8 @@ async def aqara_set_value(device: str, trait: str, value: str) -> str:
         return str(exc)
     except Exception as exc:  # noqa: BLE001
         return f"Write failed: {exc}"
+    if catalogue.is_button(meta):
+        return f"OK: {d.name} / {meta.get('name')} ({path}) pressed."
     return f"OK: {d.name} / {meta.get('name')} ({path}) = {value}. The device confirms with a push report (see aqara_recent_events)."
 
 

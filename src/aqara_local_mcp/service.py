@@ -36,6 +36,10 @@ from .lanlink.tunnel import EncryptedTunnel
 
 _LOGGER = logging.getLogger(__name__)
 
+# Silence re-arm backoff, same values as Aqara LANLink 0.5.4.
+SILENCE_REARM_BASE_S = 300.0
+SILENCE_REARM_MAX_S = 3600.0
+
 _SEED_BATCH = 16
 _HUB_DIAGNOSTIC_PATH = "1.176.20009"
 _SENSITIVE_MODEL_WORDS = (".lock.", ".valve.", "garage", "curtain", "airer", ".gateway.", ".camera.", "lumi.models.")
@@ -115,6 +119,10 @@ class AqaraLocal:
         self._tasks: set[asyncio.Task] = set()
         self._token_listeners: list = []
         self._seed_errors = 0
+        # Silence re-arm (Aqara LANLink 0.5.4): per hub, when the last pass ran
+        # and how long to wait before the next one while the hub stays quiet.
+        self._last_rearm: dict[str, float] = {}
+        self._silence_interval: dict[str, float] = {}
 
     # ------------------------------------------------------------------ start
 
@@ -130,6 +138,7 @@ class AqaraLocal:
     async def _start(self) -> None:
         self.s.state_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(self.s.state_dir, 0o700)
+        await asyncio.to_thread(catalogue.apply_local_overrides, self.s.overrides_dir)
         phone_id = self.s.phone_id or self._stored_phone_id()
         self._cloud = AqaraCloudClient(self.s.region, phone_id=phone_id)
         await self._login(use_cache=True)
@@ -332,6 +341,8 @@ class AqaraLocal:
         hub._dispatch_report = self._make_report_handler(hub)  # noqa: SLF001
         hub.on_port_change = self._remember_port
         hub.on_session_up = lambda d=target.did: self._spawn(self._rearm(d), f"rearm-{d}")
+        self._last_rearm[target.did] = time.monotonic()
+        hub.on_keepalive = lambda d=target.did: self._silence_tick(d)
         hub.start()
         self.hubs[target.did] = hub
         self.hub_ports[target.did] = port
@@ -445,13 +456,37 @@ class AqaraLocal:
             f"({time.strftime('%H:%M:%S')})"
         )
 
-    async def _rearm(self, hub_did: str) -> None:
+    async def _rearm(self, hub_did: str, reason: str = "reconnected") -> None:
         """The hub forgets subscriptions on reconnect: arm them again."""
         await asyncio.sleep(3)
         if self.seed_status == "running" or not self._started:
             return
-        _LOGGER.info("hub %s reconnected: arming push subscriptions again", hub_did)
+        self._last_rearm[hub_did] = time.monotonic()
+        _LOGGER.info("hub %s %s: arming push subscriptions again", hub_did, reason)
         await self._seed_all()
+
+    def _silence_tick(self, hub_did: str) -> None:
+        """Re-arm a connected but quiet hub, with backoff (runs on each keepalive, ~10 s).
+
+        Ported from Aqara LANLink 0.5.4. Reports are event-driven, so silence is
+        not treated as a fault: the wait doubles from 5 min up to 1 h while the
+        hub stays quiet, and goes back to 5 min as soon as a report arrives.
+        """
+        hub = self.hubs.get(hub_did)
+        if hub is None or not hub.connected or not hub.lanlink_topology_dids:
+            return
+        if hub.seconds_since_last_report() < SILENCE_REARM_BASE_S:
+            self._silence_interval[hub_did] = SILENCE_REARM_BASE_S
+            return
+        if self.seed_status == "running":
+            return
+        interval = self._silence_interval.get(hub_did, SILENCE_REARM_BASE_S)
+        if time.monotonic() - self._last_rearm.get(hub_did, 0.0) < interval:
+            return
+        self._silence_interval[hub_did] = min(interval * 2, SILENCE_REARM_MAX_S)
+        self._last_rearm[hub_did] = time.monotonic()
+        self._spawn(self._rearm(hub_did, f"quiet for {round(hub.seconds_since_last_report())} s"),
+                    f"silence-rearm-{hub_did}")
 
     # ------------------------------------------------------------------ lookups
 
@@ -558,6 +593,9 @@ class AqaraLocal:
                     "port": hub._port,  # noqa: SLF001
                     "connected": hub.connected,
                     "seconds_since_last_report": round(hub.seconds_since_last_report()),
+                    # True once this session has delivered at least one push report.
+                    # Keepalives only prove the session, not that reports are forwarded.
+                    "push_confirmed": hub.has_received_report,
                     "lan_topology": len(hub.lanlink_topology_dids),
                 }
                 for did, hub in self.hubs.items()
@@ -572,4 +610,5 @@ class AqaraLocal:
             "sensitive_writes": "enabled" if self.s.allow_sensitive else "disabled",
             "write_allowlist": len(self.s.write_allowlist) or "all devices",
             "inventory_age_s": round(time.time() - self.inventory_time) if self.inventory_time else None,
+            "local_overrides": catalogue.overrides_report(),
         }

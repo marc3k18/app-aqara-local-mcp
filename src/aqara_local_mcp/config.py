@@ -74,6 +74,8 @@ class Settings:
     allowed_origins: list[str] = field(default_factory=list)
     audit_log: Path | None = None
     log_level: str = "INFO"
+    # Local catalogue corrections (<model>.json files), applied over the shipped catalogue.
+    overrides_dir: Path | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -98,6 +100,7 @@ class Settings:
             allowed_origins=_list("MCP_ALLOWED_ORIGINS"),
             audit_log=Path(audit) if audit else state_dir / "audit.log",
             log_level=os.environ.get("AQARA_LOG_LEVEL", "INFO").upper(),
+            overrides_dir=Path(os.environ.get("AQARA_OVERRIDES_DIR", "").strip() or state_dir / "overrides"),
         )
 
     def check(self) -> list[str]:
