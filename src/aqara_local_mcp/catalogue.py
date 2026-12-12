@@ -14,8 +14,20 @@ from typing import Any
 
 @lru_cache(maxsize=1)
 def _data() -> dict[str, Any]:
-    with resources.files("aqara_local_mcp.data").joinpath("catalogue.json").open("r", encoding="utf-8") as fh:
-        return json.load(fh)
+    base = resources.files("aqara_local_mcp.data")
+    with base.joinpath("catalogue.json").open("r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    # Local additions (overrides.json): extra settings checked on real devices.
+    try:
+        with base.joinpath("overrides.json").open("r", encoding="utf-8") as fh:
+            extra = json.load(fh)
+    except FileNotFoundError:
+        extra = {}
+    for model, traits in (extra.get("models") or {}).items():
+        entry = data["models"].get(model)
+        if entry is not None:
+            entry["traits"].update(traits)
+    return data
 
 
 def canonical(path: str) -> str:

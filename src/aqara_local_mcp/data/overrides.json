@@ -1,0 +1,9 @@
+{
+  "_note": "Ajouts maison au catalogue genere (catalogue.json). Survivent a une regeneration. Valeurs verifiees sur l'appareil reel.",
+  "models": {
+    "lumi.switch.agl007": {
+      "8.0.2032": {"name": "Turn off indicator light", "resource_code": "turn_off_indicator_light", "on_value": "1", "off_value": "0", "kind": "setting", "writable": true},
+      "8.0.2114": {"name": "Indicator reverse", "resource_code": "indicator_reverse", "on_value": "1", "off_value": "0", "kind": "setting", "writable": true}
+    }
+  }
+}
