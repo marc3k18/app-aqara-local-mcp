@@ -80,6 +80,10 @@ class Settings:
     log_level: str = "INFO"
     # Local catalogue corrections (<model>.json files), applied over the shipped catalogue.
     overrides_dir: Path | None = None
+    # Camera LAN IPs (did -> IP) for PTZ and the speaker, when the cloud does not give one.
+    camera_ips: dict[str, str] = field(default_factory=dict)
+    # Only AAC (ADTS) files under this folder can be played on a camera speaker.
+    sounds_dir: Path | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -107,6 +111,8 @@ class Settings:
             audit_log=Path(audit) if audit else state_dir / "audit.log",
             log_level=os.environ.get("AQARA_LOG_LEVEL", "INFO").upper(),
             overrides_dir=Path(os.environ.get("AQARA_OVERRIDES_DIR", "").strip() or state_dir / "overrides"),
+            camera_ips=_parse_camera_ips(_list("AQARA_CAMERA_IPS")),
+            sounds_dir=Path(os.environ.get("AQARA_SOUNDS_DIR", "").strip() or state_dir / "sounds"),
         )
 
     def check(self) -> list[str]:
@@ -117,3 +123,19 @@ class Settings:
         if not self.hubs:
             problems.append("AQARA_HUBS is required (e.g. lumi1.54ef44xxxxxx=192.168.1.20).")
         return problems
+
+
+def _parse_camera_ips(items: list[str]) -> dict[str, str]:
+    """``did=ip`` pairs; a malformed or non private IP is ignored."""
+    out: dict[str, str] = {}
+    for item in items:
+        did, sep, ip = item.partition("=")
+        if not sep:
+            continue
+        try:
+            addr = ipaddress.ip_address(ip.strip())
+        except ValueError:
+            continue
+        if addr.is_private:
+            out[did.strip()] = str(addr)
+    return out

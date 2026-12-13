@@ -16,6 +16,10 @@ Options found by comparing this server with the other open source Aqara integrat
   - FP2 (`lumi.motion.agl001`): reverse coordinates, AI person detection, on bed. FP300: battery level.
   - Zigbee sensors and remotes (door and window, motion, water leak, vibration, mini switch, Opple): battery level, battery voltage, chip temperature (read-only).
 - Local overrides accept `composite` (one of the codec names).
+- `aqara_camera_ptz`: local PTZ for pan/tilt cameras (G3 and the other models LANLink declares, plus the E1, unverified), ported from upstream `ptz/` (CS2/PPPP P2P on the LAN; the cloud only gives the session key, the signature and the presets). Nudges, timed moves (10 s at most), stop, zoom, presets.
+- `aqara_camera_play_sound`: plays an AAC (ADTS) file on a camera speaker with the upstream LAN talk protocol (`device/camera/talk.py`). Files must sit in `AQARA_SOUNDS_DIR`; nothing is transcoded, so ffmpeg is not needed.
+- `AQARA_CAMERA_IPS` and `AQARA_SOUNDS_DIR` settings. The camera IP otherwise comes from its RTSP URL trait; only the host is kept.
+- Upstream PTZ and talk tests (`tests/upstream/`); tests now use pytest-asyncio.
 
 ### Changed
 
