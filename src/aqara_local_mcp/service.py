@@ -59,6 +59,13 @@ class TraitState:
     source: str  # "cloud" (seed / refresh), "lan" (push report) or "write" (setting, after a write)
 
 
+# "Restart device" in the Aqara app: one resource, value 0 = whole device, 1 = Zigbee
+# coordinator only. Seen on the G2H Pro, G4 and G410 (Darkdragon14/ha-aqara-devices).
+RESTART_RID = "8.0.2108"
+RESTART_VALUES = {"device": "0", "zigbee": "1"}
+RESTART_MODEL_PREFIXES = ("lumi.camera.",)
+
+
 @dataclass
 class DeviceInfo:
     did: str
@@ -600,6 +607,23 @@ class AqaraLocal:
             device.traits[path] = TraitState(value, time.time(), "write")
         self._audit({"action": "write", "did": device.did, "name": device.name, "path": path,
                      "trait": meta.get("name"), "value": value, "via_hub": hub.did})
+
+    async def restart(self, device: DeviceInfo, target: str = "device") -> str:
+        """Restart a camera (or only its Zigbee radio) through the hub, over the LAN.
+
+        Same command as "Restart device" in the Aqara app: resource ``8.0.2108``, value 0
+        restarts the whole device, 1 restarts only the hub part (Zigbee coordinator).
+        Goes through every write safeguard (writes enabled, deny/allow lists, sensitive
+        devices). Returns the path written.
+        """
+        value = RESTART_VALUES.get(target)
+        if value is None:
+            raise LookupError(f"target must be one of {sorted(RESTART_VALUES)}")
+        if not device.model.lower().startswith(RESTART_MODEL_PREFIXES):
+            raise WriteRefused(f"{device.name} ({device.model}): restart is only offered for Aqara cameras")
+        name = "Restart device" if target == "device" else "Restart Zigbee coordinator"
+        await self.write(device, RESTART_RID, {"kind": "setting", "platform": "button", "name": name}, value)
+        return RESTART_RID
 
     def _audit(self, entry: dict[str, Any]) -> None:
         if not self.s.audit_log:

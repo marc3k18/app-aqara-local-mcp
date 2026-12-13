@@ -215,6 +215,7 @@ In HTTP mode the server connects to the hubs at startup and keeps collecting eve
 | `aqara_get_device` | One device's traits (live values) and settings (detection switches and sensitivity, intervals, LED, modes, volume, night vision...) with names, units, options, writable flag, source and age, plus its buttons. `search=` keeps matching entries only (e.g. `detection`). `refresh=true` reads fresh values. |
 | `aqara_recent_events` | Latest changes pushed by the hubs, newest first, optionally for one device |
 | `aqara_set_value` | Writes one value (by path, trait code such as `OnOff`, or name), or presses a button (no value needed). Refused unless writes are enabled. |
+| `aqara_restart_device` | Restarts a camera, like "Restart device" in the Aqara app (`target="device"`), or only its Zigbee hub part (`target="zigbee"`). Nothing is sent without `confirm=true`. Needs writes enabled and the camera allowed as a sensitive device. |
 | `aqara_refresh_inventory` | Reloads the device list from the account and reports LANLink and cloud-only counts |
 
 Example prompts: *"Is anyone in the bathroom?"*, *"What changed in the last ten minutes?"*, *"How much power is the network rack plug drawing?"*, *"Turn off the kitchen ceiling light"* (needs writes enabled).
