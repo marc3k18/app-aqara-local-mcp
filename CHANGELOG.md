@@ -1,6 +1,27 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.5.0 (unreleased)
+
+Options found by comparing this server with the other open source Aqara integrations (Aqara LANLink, Darkdragon14/ha-aqara-devices, XiaomiGateway3, zigbee2mqtt, AqaraPOST and more).
+
+### Added
+
+- Composite settings from Aqara LANLink (82 entries on 9 camera models): motion and person detection schedules, sleep and spotlight schedules, indicator light off window, detection regions, PTZ presets. On this house: G5 Pro PoE (`lumi.camera.acn010`, motion area and period) and G100 (`lumi.camera.agl005`, 8 entries). `aqara_get_device` shows `composite`, the decoded `fields` and `field_help`; `aqara_set_value` takes a JSON object with only the fields to change and keeps the others. When the current value is unknown, every field must be given. Codecs ported from upstream `device/composites/codecs.py`.
+- `aqara_light_effect`: lists and applies the scenes and effects of a light, as upstream `light.py` does (static scenes over the LAN, dynamic effects through the cloud `sequence/run`). All write safeguards apply.
+- Catalogue: 48 settings published by other projects, each with a `source` (shown as `source_project`):
+  - G3 (`lumi.camera.gwpgl1`): alarm bell ringing `14.1.111` and cruise `14.121.85` (writable, camera safeguards apply), last gesture, human, pet and abnormal sound events (read-only).
+  - G4 doorbell (`lumi.camera.agl002`): image flip `14.68.85` (writable), doorbell ring, face, stranger, tamper and temperature alarm events, battery (read-only).
+  - M3 (`lumi.gateway.agl004`): alarm status `14.1.111` (read-only).
+  - Smoke detector (`lumi.sensor_smoke.acn03`): smoke alarm, device fault, smoke density, low battery, link quality, battery voltage (read-only).
+  - FP2 (`lumi.motion.agl001`): reverse coordinates, AI person detection, on bed. FP300: battery level.
+  - Zigbee sensors and remotes (door and window, motion, water leak, vibration, mini switch, Opple): battery level, battery voltage, chip temperature (read-only).
+- Local overrides accept `composite` (one of the codec names).
+
+### Changed
+
+- G100 `14.21.85` is the upstream **Turn off indicator light period** (packed time window), no longer the guessed "Night light configuration".
+
+## 0.4.0 (2026-12-12)
 
 ### Added
 

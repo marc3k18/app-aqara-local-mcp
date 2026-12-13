@@ -214,8 +214,9 @@ In HTTP mode the server connects to the hubs at startup and keeps collecting eve
 | `aqara_list_devices` | Devices with name, room, model, DID, online state, parent hub, `access` and `kind`. Filter by name or room. `only_lan=false` lists the whole account, including entries LANLink cannot reach (groups, Matter devices, IR remotes, virtual sensors): they show `access: "cloud only"` and are listed for reference only, never read or written. |
 | `aqara_get_device` | One device's traits (live values) and settings (detection switches and sensitivity, intervals, LED, modes, volume, night vision...) with names, units, options, writable flag, source and age, plus its buttons. `search=` keeps matching entries only (e.g. `detection`). `refresh=true` reads fresh values. |
 | `aqara_recent_events` | Latest changes pushed by the hubs, newest first, optionally for one device |
-| `aqara_set_value` | Writes one value (by path, trait code such as `OnOff`, or name), or presses a button (no value needed). Refused unless writes are enabled. |
+| `aqara_set_value` | Writes one value (by path, trait code such as `OnOff`, or name), or presses a button (no value needed). For a composite setting (camera schedule, indicator light window, detection region) give only the fields to change as JSON, e.g. `{"start": "22:00"}`. Refused unless writes are enabled. |
 | `aqara_restart_device` | Restarts a camera, like "Restart device" in the Aqara app (`target="device"`), or only its Zigbee hub part (`target="zigbee"`). Nothing is sent without `confirm=true`. Needs writes enabled and the camera allowed as a sensitive device. |
+| `aqara_light_effect` | Lists the scenes and effects the Aqara app offers for a light (T2 bulbs, LED strip...), or turns the light on with one. Static scenes go over the LAN; dynamic effects are run by the Aqara cloud, as in the app. Needs writes enabled to apply. |
 | `aqara_refresh_inventory` | Reloads the device list from the account and reports LANLink and cloud-only counts |
 
 Example prompts: *"Is anyone in the bathroom?"*, *"What changed in the last ten minutes?"*, *"How much power is the network rack plug drawing?"*, *"Turn off the kitchen ceiling light"* (needs writes enabled).
@@ -254,8 +255,9 @@ Run with `AQARA_LOG_LEVEL=DEBUG` to see every frame (secrets stay masked).
 ## Limitations
 
 - Tested only with Hub M3. Other LANLink hubs are untested.
-- Cameras (video, PTZ), scenes and automations are not exposed.
-- Camera detection zones, privacy masks and schedules are JSON settings: shown as read, but write them only if you know the format.
+- Camera video and snapshots, two-way audio, PTZ, scenes and automations are not exposed.
+- Camera schedules, indicator light windows and detection regions known upstream are decoded (`fields` in `aqara_get_device`) and can be changed field by field. A detection region stays a bitmap: copy it from one camera to another, or back it up, rather than draw it by hand. Other JSON settings (privacy masks...) are shown raw.
+- Some settings come from other open source integrations (`source_project` in `aqara_get_device`). Most are read-only here until tested on a real device.
 - Values of devices missing from the catalogue are shown with their raw path (`show_unknown=true`), and are never writable by name.
 - The cloud is still needed at startup (login, device list, initial values).
 

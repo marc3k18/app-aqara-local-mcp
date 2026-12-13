@@ -1,5 +1,5 @@
 {
- "_note": "Settings added to the generated catalogue (catalogue.json), found by querying real devices through the Aqara cloud on 2026-12-06. name_guessed=true: name borrowed from another model that uses the same resource id, to be checked. Destructive commands (format, reset...) are read-only.",
+ "_note": "Settings added to the generated catalogue (catalogue.json), found by querying real devices through the Aqara cloud on 2026-12-06. name_guessed=true: name borrowed from another model that uses the same resource id, to be checked. Destructive commands (format, reset...) are read-only. Entries with a \"source\" field come from another open source Aqara integration (named there), added on 2026-12-13; read-only unless that project writes them.",
  "models": {
   "aqara.feeder.acn001": {
    "8.0.2327": {
@@ -2562,6 +2562,76 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "14.68.85": {
+    "name": "Image flip",
+    "kind": "setting",
+    "writable": true,
+    "source": "Darkdragon14/ha-aqara-devices (G4/G410 Screen Flip)",
+    "enum_values": {
+     "0": "Normal",
+     "1": "Flip horizontally",
+     "2": "Flip vertically",
+     "3": "Flip horizontally and vertically"
+    }
+   },
+   "13.12.85": {
+    "name": "Doorbell ring event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices, sdavides/AqaraPOST-Homeassistant (Aqara app log strings)"
+   },
+   "13.95.85": {
+    "name": "Face recognized event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices, sdavides/AqaraPOST-Homeassistant (Aqara app log strings)"
+   },
+   "13.108.85": {
+    "name": "Stranger face event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices"
+   },
+   "13.9.85": {
+    "name": "Doorbell tamper event",
+    "kind": "setting",
+    "writable": false,
+    "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings): doorbell forcibly dismantled"
+   },
+   "13.10.85": {
+    "name": "High temperature alarm event",
+    "kind": "setting",
+    "writable": false,
+    "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings)"
+   },
+   "13.11.85": {
+    "name": "Low temperature alarm event",
+    "kind": "setting",
+    "writable": false,
+    "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings)"
+   },
+   "8.0.9001": {
+    "name": "Low battery",
+    "kind": "setting",
+    "writable": false,
+    "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings)",
+    "on_value": "1",
+    "off_value": "0"
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices (G410 battery)",
+    "unit": "%"
+   },
+   "8.0.2008": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices (G410 battery)",
+    "unit": "mV"
    }
   },
   "lumi.camera.agl005": {
@@ -3030,14 +3100,6 @@
     "resource_code": "camera_volume",
     "on_value": "1",
     "off_value": "0",
-    "kind": "setting",
-    "name_guessed": true,
-    "name_from": "same family",
-    "writable": true
-   },
-   "14.21.85": {
-    "name": "Night light configuration",
-    "resource_code": "en_nnlight",
     "kind": "setting",
     "name_guessed": true,
     "name_from": "same family",
@@ -3804,6 +3866,46 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "14.1.111": {
+    "name": "Alarm bell ringing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Darkdragon14/ha-aqara-devices (G3 Ring alarm bell: writes 1, then 0 after 10 s)"
+   },
+   "14.121.85": {
+    "name": "Cruise (patrol)",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings): Start cruising / Stop cruising"
+   },
+   "13.96.85": {
+    "name": "Last gesture detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices, sdavides/AqaraPOST-Homeassistant (Aqara app log strings)"
+   },
+   "13.97.85": {
+    "name": "Human detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings)"
+   },
+   "13.98.85": {
+    "name": "Pet detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings)"
+   },
+   "3.22.85": {
+    "name": "Abnormal sound event",
+    "kind": "setting",
+    "writable": false,
+    "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings)"
    }
   },
   "lumi.curtain.acn002": {
@@ -4216,6 +4318,14 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "14.1.111": {
+    "name": "Alarm status",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices (M3 alarm status)",
+    "on_value": "1",
+    "off_value": "0"
    }
   },
   "lumi.light.acn004": {
@@ -4633,6 +4743,28 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "14.51.85": {
+    "name": "Reverse coordinate direction",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices (FP2)"
+   },
+   "4.72.85": {
+    "name": "AI person detection",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices (FP2)",
+    "on_value": "1",
+    "off_value": "0"
+   },
+   "3.52.85": {
+    "name": "On bed",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices (FP2)",
+    "on_value": "1",
+    "off_value": "0"
    }
   },
   "lumi.lock.aus001": {
@@ -4666,6 +4798,13 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "8.0.2006": {
+    "name": "Chip temperature",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "°C"
    }
   },
   "lumi.remote.b1acn01": {
@@ -4677,6 +4816,27 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "%"
+   },
+   "8.0.2008": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "mV"
+   },
+   "8.0.2006": {
+    "name": "Chip temperature",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "°C"
    }
   },
   "lumi.remote.b28ac1": {
@@ -4699,6 +4859,27 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "%"
+   },
+   "8.0.2008": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "mV"
+   },
+   "8.0.2006": {
+    "name": "Chip temperature",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "°C"
    }
   },
   "lumi.remote.b686opcn01": {
@@ -4710,6 +4891,27 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "%"
+   },
+   "8.0.2008": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "mV"
+   },
+   "8.0.2006": {
+    "name": "Chip temperature",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "°C"
    }
   },
   "lumi.remote.cagl02": {
@@ -4759,6 +4961,27 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "%"
+   },
+   "8.0.2008": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "mV"
+   },
+   "8.0.2006": {
+    "name": "Chip temperature",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "°C"
    }
   },
   "lumi.sensor_motion.aq2": {
@@ -4770,6 +4993,20 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "%"
+   },
+   "8.0.2008": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "mV"
    }
   },
   "lumi.sensor_occupy.agl1": {
@@ -4848,6 +5085,13 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices (FP300)",
+    "unit": "%"
    }
   },
   "lumi.sensor_smoke.acn03": {
@@ -4859,6 +5103,57 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "8.0.2232": {
+    "name": "Smoke alarm state",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices, sdavides/AqaraPOST-Homeassistant (Aqara app log strings)",
+    "on_value": "1",
+    "off_value": "0"
+   },
+   "8.0.2234": {
+    "name": "Device fault",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices, sdavides/AqaraPOST-Homeassistant (Aqara app log strings)",
+    "on_value": "1",
+    "off_value": "0"
+   },
+   "0.5.85": {
+    "name": "Smoke density",
+    "kind": "setting",
+    "writable": false,
+    "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings)",
+    "unit": "%"
+   },
+   "13.28.85": {
+    "name": "Smoke density (dB/m)",
+    "kind": "setting",
+    "writable": false,
+    "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings)",
+    "unit": "dB/m"
+   },
+   "8.0.9001": {
+    "name": "Low battery",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices",
+    "on_value": "1",
+    "off_value": "0"
+   },
+   "8.0.2007": {
+    "name": "Zigbee link quality",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices"
+   },
+   "8.0.2008": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "Darkdragon14/ha-aqara-devices",
+    "unit": "mV"
    }
   },
   "lumi.sensor_wleak.aq1": {
@@ -4870,6 +5165,20 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "%"
+   },
+   "8.0.2008": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "mV"
    }
   },
   "lumi.switch.agl007": {
@@ -5210,6 +5519,27 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "%"
+   },
+   "8.0.2008": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "mV"
+   },
+   "8.0.2006": {
+    "name": "Chip temperature",
+    "kind": "setting",
+    "writable": false,
+    "source": "AlexxIT/XiaomiGateway3",
+    "unit": "°C"
    }
   },
   "lumi.vibration.agl002": {

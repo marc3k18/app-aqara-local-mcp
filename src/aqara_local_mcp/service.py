@@ -27,7 +27,8 @@ from typing import Any
 
 from . import catalogue
 from .config import HubTarget, Settings
-from .lanlink.cloud_client import AqaraAuthError, AqaraCloudAuthError, AqaraCloudClient
+from .lanlink._compat import Effect
+from .lanlink.cloud_client import AqaraAuthError, AqaraCloudAuthError, AqaraCloudClient, _parse_effects
 from .lanlink.coordinator import HubCoordinator
 from .lanlink.mdns import discover_hub_by_did
 from .lanlink.protocol import LANReport
@@ -624,6 +625,66 @@ class AqaraLocal:
         name = "Restart device" if target == "device" else "Restart Zigbee coordinator"
         await self.write(device, RESTART_RID, {"kind": "setting", "platform": "button", "name": name}, value)
         return RESTART_RID
+
+    # ------------------------------------------------------------------ light effects
+
+    def _light_paths(self, device: DeviceInfo) -> dict[str, tuple[str, dict[str, Any]]]:
+        entry = catalogue.model_entry(device.model) or {"traits": {}}
+        out: dict[str, tuple[str, dict[str, Any]]] = {}
+        for path, meta in entry["traits"].items():
+            code = meta.get("trait_code")
+            if meta.get("kind") == "trait" and code in ("OnOff", "CurrentLevel", "ColorTemperature") and code not in out:
+                out[code] = (path, catalogue.describe(device.model, path))
+        return out
+
+    async def light_effects(self, device: DeviceInfo) -> tuple[Effect, ...]:
+        """Scenes and effects the Aqara app offers for one light (from the cloud).
+
+        Same two queries as Aqara LANLink: ``new_dynamic_scene_mode`` returns the STATIC
+        scenes (colour temperature + brightness) and ``scene_mode`` the DYNAMIC ones
+        (a ``seq_id`` the cloud runs). The names are reversed upstream, on purpose.
+        """
+        assert self._cloud is not None
+        if "OnOff" not in self._light_paths(device):
+            raise LookupError(f"{device.name} ({device.model}) is not a light")
+        static = await self._custom_actions(device, "new_dynamic_scene_mode")
+        dynamic = await self._custom_actions(device, "scene_mode")
+        return _parse_effects(static, dynamic)
+
+    async def _custom_actions(self, device: DeviceInfo, action_id: str) -> dict[str, Any]:
+        assert self._cloud is not None
+
+        async def call(token: str) -> dict[str, Any]:
+            return await self._cloud.query_custom_actions(
+                token, action_id, device_model=device.model, user_device_id=device.did)
+        return await self._cloud_call(call)
+
+    async def run_light_effect(self, device: DeviceInfo, effect: Effect) -> str:
+        """Turn the light on and apply one effect. Returns how it was sent.
+
+        A static scene is written over the LAN (colour temperature and brightness). A
+        dynamic scene has no LAN form: the light is turned on over the LAN, then the Aqara
+        cloud runs the sequence, as the app does. Every write safeguard applies first.
+        """
+        assert self._cloud is not None
+        paths = self._light_paths(device)
+        on_path, on_meta = paths["OnOff"]
+        self.check_write(device, on_meta)
+        await self.write(device, on_path, on_meta, "1")
+        if effect.seq_id is not None:
+            async def call(token: str) -> None:
+                await self._cloud.run_sequence(token, did=device.did, seq_id=effect.seq_id)
+            await self._cloud_call(call)
+            self._audit({"action": "light_effect", "did": device.did, "name": device.name,
+                         "effect": effect.name, "seq_id": effect.seq_id, "via": "cloud"})
+            return "cloud"
+        if effect.color_temp_kelvin and "ColorTemperature" in paths:
+            ct_path, ct_meta = paths["ColorTemperature"]
+            await self.write(device, ct_path, ct_meta, str(round(1_000_000 / effect.color_temp_kelvin)))
+        if effect.brightness_pct is not None and "CurrentLevel" in paths:
+            lvl_path, lvl_meta = paths["CurrentLevel"]
+            await self.write(device, lvl_path, lvl_meta, str(effect.brightness_pct))
+        return "lan"
 
     def _audit(self, entry: dict[str, Any]) -> None:
         if not self.s.audit_log:
