@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from . import catalogue
+from .camera import Cameras
 from .config import HubTarget, Settings
 from .lanlink._compat import Effect
 from .lanlink.cloud_client import AqaraAuthError, AqaraCloudAuthError, AqaraCloudClient, _parse_effects
@@ -132,6 +133,8 @@ class AqaraLocal:
         # and how long to wait before the next one while the hub stays quiet.
         self._last_rearm: dict[str, float] = {}
         self._silence_interval: dict[str, float] = {}
+        # Camera PTZ and speaker (local, see camera.py).
+        self.cameras = Cameras(self)
 
     # ------------------------------------------------------------------ start
 
@@ -164,6 +167,7 @@ class AqaraLocal:
     async def stop(self) -> None:
         for task in list(self._tasks):
             task.cancel()
+        await self.cameras.shutdown()
         for hub in self.hubs.values():
             await hub.stop()
 

@@ -128,6 +128,8 @@ All settings are environment variables. [.env.example](.env.example) has every o
 | `AQARA_STATE_DIR` | `~/.local/state/aqara-local-mcp` | Session cache, known ports, audit log |
 | `AQARA_AUDIT_LOG` | `<state dir>/audit.log` | One JSON line per write |
 | `AQARA_OVERRIDES_DIR` | `<state dir>/overrides` | Local catalogue corrections, see [Local catalogue overrides](#local-catalogue-overrides) |
+| `AQARA_CAMERA_IPS` | | Camera LAN IPs as `did=ip`, comma separated, for PTZ and the speaker. Without it the IP is taken from the camera RTSP URL trait (host only, never the credentials) |
+| `AQARA_SOUNDS_DIR` | `<state dir>/sounds` | The only folder `aqara_camera_play_sound` reads from |
 | `AQARA_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`... |
 | `MCP_HTTP_HOST` / `MCP_HTTP_PORT` | `127.0.0.1` / `8790` | Listen address in HTTP mode |
 | `MCP_HTTP_TOKEN` | | Bearer token, required in HTTP mode |
@@ -217,6 +219,8 @@ In HTTP mode the server connects to the hubs at startup and keeps collecting eve
 | `aqara_set_value` | Writes one value (by path, trait code such as `OnOff`, or name), or presses a button (no value needed). For a composite setting (camera schedule, indicator light window, detection region) give only the fields to change as JSON, e.g. `{"start": "22:00"}`. Refused unless writes are enabled. |
 | `aqara_restart_device` | Restarts a camera, like "Restart device" in the Aqara app (`target="device"`), or only its Zigbee hub part (`target="zigbee"`). Nothing is sent without `confirm=true`. Needs writes enabled and the camera allowed as a sensitive device. |
 | `aqara_light_effect` | Lists the scenes and effects the Aqara app offers for a light (T2 bulbs, LED strip...), or turns the light on with one. Static scenes go over the LAN; dynamic effects are run by the Aqara cloud, as in the app. Needs writes enabled to apply. |
+| `aqara_camera_ptz` | Moves a pan/tilt camera (G3, E1...): nudges, timed moves, stop, zoom, saved presets. Commands go to the camera over the LAN (P2P); the Aqara cloud only hands out the session key and the presets list. Needs writes enabled and the camera allowed as a sensitive device. |
+| `aqara_camera_play_sound` | Plays an AAC file (ADTS, AAC-LC, 16 kHz, mono) from `AQARA_SOUNDS_DIR` on a camera speaker, over the LAN. Nothing is converted, so no ffmpeg is needed. Needs writes enabled and the camera allowed as a sensitive device. |
 | `aqara_refresh_inventory` | Reloads the device list from the account and reports LANLink and cloud-only counts |
 
 Example prompts: *"Is anyone in the bathroom?"*, *"What changed in the last ten minutes?"*, *"How much power is the network rack plug drawing?"*, *"Turn off the kitchen ceiling light"* (needs writes enabled).
@@ -255,7 +259,8 @@ Run with `AQARA_LOG_LEVEL=DEBUG` to see every frame (secrets stay masked).
 ## Limitations
 
 - Tested only with Hub M3. Other LANLink hubs are untested.
-- Camera video and snapshots, two-way audio, PTZ, scenes and automations are not exposed.
+- Camera video and snapshots, live two-way audio, scenes and automations are not exposed. The speaker plays prepared AAC files only.
+- PTZ on the E1 (`lumi.camera.acn006`) is not declared upstream: it is offered, not verified.
 - Camera schedules, indicator light windows and detection regions known upstream are decoded (`fields` in `aqara_get_device`) and can be changed field by field. A detection region stays a bitmap: copy it from one camera to another, or back it up, rather than draw it by hand. Other JSON settings (privacy masks...) are shown raw.
 - Some settings come from other open source integrations (`source_project` in `aqara_get_device`). Most are read-only here until tested on a real device.
 - Values of devices missing from the catalogue are shown with their raw path (`show_unknown=true`), and are never writable by name.

@@ -13,7 +13,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from . import __version__, catalogue, composites
+from . import __version__, camera, catalogue, composites
 from .config import Settings
 from .security import GuardMiddleware, RedactingFilter, generate_token
 from .service import AqaraLocal, WriteRefused
@@ -312,6 +312,75 @@ async def aqara_light_effect(device: str, effect: str = "") -> str:
     except Exception as exc:  # noqa: BLE001
         return f"Effect failed: {exc}"
     return f"OK: {d.name} on, effect {match[0].name!r} applied ({'Aqara cloud' if via == 'cloud' else 'LAN'})."
+
+
+@mcp.tool()
+async def aqara_camera_ptz(device: str, command: str = "", value: str = "", duration: float = 0) -> str:
+    """Move a pan/tilt camera (G3, E1...) over the LAN, like the arrows in the Aqara app.
+
+    device: name or DID. command: leave empty to see what the camera supports and its
+    saved presets; otherwise one of left, right, up, down (one nudge), stop, zoom_in,
+    zoom_out, zoom (value = 1.0 to 9.0), preset (value = preset name). duration: with a
+    direction, keep moving that many seconds (at most 10), then stop.
+    Commands go straight to the camera (P2P on the LAN); the Aqara cloud only hands out
+    the session key. Moving is a write: writes enabled and the camera allowed as a
+    sensitive device. Ask the user before moving a camera.
+    """
+    if err := await _ready():
+        return err
+    try:
+        d = service.find_device(device)
+    except LookupError as exc:
+        return str(exc)
+    cams = service.cameras
+    features = cams.ptz_features(d)
+    if not features:
+        return f"{d.name} ({d.model}) has no known PTZ."
+    if not command.strip():
+        info: dict[str, Any] = {"device": d.name, "features": sorted(features)}
+        if d.model in camera.UNVERIFIED_PTZ:
+            info["note"] = "PTZ for this model is not verified upstream."
+        try:
+            info["presets"] = [p["name"] for p in await cams.ptz_presets(d)]
+        except Exception as exc:  # noqa: BLE001
+            info["presets_error"] = str(exc)
+        return _out(info)
+    try:
+        detail = await cams.ptz(d, command, value, duration)
+    except WriteRefused as exc:
+        return f"Refused: {exc}"
+    except (LookupError, camera.PtzError) as exc:
+        return str(exc)
+    except Exception as exc:  # noqa: BLE001
+        return f"PTZ failed: {exc}"
+    return f"OK: {d.name}, {detail}."
+
+
+@mcp.tool()
+async def aqara_camera_play_sound(device: str, file: str = "") -> str:
+    """Play a sound file on a camera speaker, over the LAN.
+
+    device: name or DID of a camera. file: leave empty to list the files available;
+    otherwise a file from that list. Only AAC files (ADTS, AAC-LC, 16 kHz, mono) placed in
+    the operator's sounds folder (AQARA_SOUNDS_DIR) can be played: nothing is converted.
+    Playing is a write: writes enabled and the camera allowed as a sensitive device.
+    Ask the user first; people near the camera will hear it.
+    """
+    if err := await _ready():
+        return err
+    cams = service.cameras
+    if not file.strip():
+        return _out({"sounds_dir": str(settings.sounds_dir), "files": cams.list_sounds()})
+    try:
+        d = service.find_device(device)
+        seconds = await cams.play_sound(d, file.strip())
+    except WriteRefused as exc:
+        return f"Refused: {exc}"
+    except (LookupError, PermissionError, ValueError, FileNotFoundError, camera.PtzError) as exc:
+        return str(exc)
+    except Exception as exc:  # noqa: BLE001
+        return f"Playback failed: {exc}"
+    return f"OK: {file} played on {d.name} ({seconds}s)."
 
 
 @mcp.tool()

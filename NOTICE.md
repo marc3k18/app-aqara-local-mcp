@@ -19,6 +19,9 @@ Version used: commit `4f972bb1899e0bf0fd351e7ab3aceea7dc66b016` (integration 0.5
 | `src/aqara_local_mcp/lanlink/coordinator.py` | `hub/coordinator.py` | `HomeAssistantError` imported from `_compat.py` instead of Home Assistant |
 | `src/aqara_local_mcp/lanlink/cloud_client.py` | `hub/cloud_client.py` | `Effect` and `LightDescriptor` imported from `_compat.py`; `Phone-Model` header renamed |
 | `src/aqara_local_mcp/data/catalogue.json` | `device/models/*/data.json` and `device/models/*/overrides.py` | Merged into one file by `scripts/build_catalogue.py` (names, codes, units, values, writable flags, buttons). `overrides.py` is read with `ast`, never executed; `CAPABILITIES` (PTZ) is ignored; the `composites` block (schedules, regions, time windows) is kept as `"composite": "<codec>"` |
+| `src/aqara_local_mcp/ptz/` | `ptz/` (cs2, framing, ioctl, session, commands, bootstrap, controller) | Origin header; `bootstrap.py` makes the X25519 key with `cryptography` instead of PyNaCl; `controller.py` raises `PtzError` instead of `HomeAssistantError` |
+| `src/aqara_local_mcp/talk/` | `device/camera/const.py`, `protocol.py`, `talk.py` | Origin header only |
+| `tests/upstream/` | `tests/ptz/`, `tests/device/camera/test_protocol*.py`, `test_talk*.py` | Imports renamed |
 | `src/aqara_local_mcp/composites.py` | `device/composites/codecs.py` | No Home Assistant; times are `"HH:MM"` strings; merge and validation helpers added |
 
 ## New in this project
