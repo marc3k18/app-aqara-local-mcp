@@ -13,7 +13,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from . import __version__, catalogue
+from . import __version__, catalogue, composites
 from .config import Settings
 from .security import GuardMiddleware, RedactingFilter, generate_token
 from .service import AqaraLocal, WriteRefused
@@ -149,6 +149,13 @@ async def aqara_get_device(device: str, refresh: bool = False, show_unknown: boo
             r["options"] = opts
         if meta.get("name_guessed"):
             r["name_guessed"] = True
+        if meta.get("source"):
+            r["source_project"] = meta["source"]
+        if codec := composites.codec_for(meta):
+            r["composite"] = codec.name
+            r["field_help"] = codec.fields
+            if st and (fields := composites.decode(meta, st.value)) is not None:
+                r["fields"] = fields
         return r
 
     traits = []
@@ -188,7 +195,11 @@ async def aqara_set_value(device: str, trait: str, value: str = "") -> str:
     device: name or DID. trait: path (e.g. 2.132.32920), trait code (OnOff) or name.
     value: the raw value as a string ("1" on, "0" off, a number, or an enum code).
     Settings (detection, sensitivity, intervals, volume...) are written the same way;
-    enum values can be given by label (e.g. "High") and switches by on/off. For a button
+    enum values can be given by label (e.g. "High") and switches by on/off.
+    Composite settings (camera schedules, indicator light windows, detection regions:
+    aqara_get_device shows "composite", "fields" and "field_help") take a JSON object with
+    only the fields to change, e.g. {"start": "22:00", "end": "06:30"} or {"enabled": false};
+    the other fields keep their current value. For a button
     (listed under "buttons" by aqara_get_device), leave value empty: every
     press triggers the action (e.g. "Toggle privacy mode" flips privacy on a G350).
     Refused unless the operator enabled writes. Ask the user before calling this.
@@ -202,6 +213,14 @@ async def aqara_set_value(device: str, trait: str, value: str = "") -> str:
             value = str(meta.get("press_value") or "1")
         elif str(value) == "":
             return f"{meta.get('name')}: a value is required"
+        elif (changes := composites.field_changes(meta, value)) is not None:
+            if path not in d.traits:
+                await service.read_settings(d)
+            current = d.traits[path].value if path in d.traits else None
+            try:
+                value = composites.merge(meta, current, changes)
+            except (ValueError, KeyError, TypeError) as exc:
+                return f"{meta.get('name')}: {exc}"
         enum = meta.get("enum_values")
         if isinstance(enum, dict) and str(value) not in enum:
             reverse = {str(v).lower(): k for k, v in enum.items()}
@@ -255,6 +274,44 @@ async def aqara_restart_device(device: str, target: str = "device", confirm: boo
         return f"Restart failed: {exc}"
     return (f"OK: restart of {what} sent to {d.name} ({path}). It goes offline for a minute or two; "
             "check with aqara_list_devices or aqara_status afterwards.")
+
+
+@mcp.tool()
+async def aqara_light_effect(device: str, effect: str = "") -> str:
+    """List or apply the scenes and effects the Aqara app offers for a light (T2 bulbs, LED strip...).
+
+    device: name or DID of a light. effect: leave empty to list the effects; give a name
+    from the list to turn the light on with it. Static scenes (colour temperature and
+    brightness) are written over the LAN; dynamic effects (colour loops, music...) are run
+    by the Aqara cloud, as in the app. The list itself comes from the cloud.
+    Applying an effect is a write: refused unless writes are enabled. Ask the user first.
+    """
+    if err := await _ready():
+        return err
+    try:
+        d = service.find_device(device)
+        effects = await service.light_effects(d)
+    except LookupError as exc:
+        return str(exc)
+    except Exception as exc:  # noqa: BLE001
+        return f"Could not read the effects from the Aqara cloud: {exc}"
+    if not effect.strip():
+        return _out({"device": d.name, "effects": [
+            {"name": e.name, "kind": "dynamic (cloud)" if e.seq_id is not None else "static (LAN)",
+             **({"color_temp_kelvin": e.color_temp_kelvin} if e.color_temp_kelvin else {}),
+             **({"brightness_pct": e.brightness_pct} if e.brightness_pct is not None else {})}
+            for e in effects]})
+    wanted = effect.strip().lower()
+    match = [e for e in effects if e.name.lower() == wanted]
+    if not match:
+        return f"{d.name}: no effect {effect!r}. Effects: {sorted(e.name for e in effects)}"
+    try:
+        via = await service.run_light_effect(d, match[0])
+    except WriteRefused as exc:
+        return f"Refused: {exc}"
+    except Exception as exc:  # noqa: BLE001
+        return f"Effect failed: {exc}"
+    return f"OK: {d.name} on, effect {match[0].name!r} applied ({'Aqara cloud' if via == 'cloud' else 'LAN'})."
 
 
 @mcp.tool()

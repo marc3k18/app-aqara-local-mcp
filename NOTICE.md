@@ -18,17 +18,19 @@ Version used: commit `4f972bb1899e0bf0fd351e7ab3aceea7dc66b016` (integration 0.5
 | `src/aqara_local_mcp/lanlink/mdns.py` | `hub/mdns.py` | Origin header only (it already works without Home Assistant) |
 | `src/aqara_local_mcp/lanlink/coordinator.py` | `hub/coordinator.py` | `HomeAssistantError` imported from `_compat.py` instead of Home Assistant |
 | `src/aqara_local_mcp/lanlink/cloud_client.py` | `hub/cloud_client.py` | `Effect` and `LightDescriptor` imported from `_compat.py`; `Phone-Model` header renamed |
-| `src/aqara_local_mcp/data/catalogue.json` | `device/models/*/data.json` and `device/models/*/overrides.py` | Merged into one file by `scripts/build_catalogue.py` (names, codes, units, values, writable flags, buttons). `overrides.py` is read with `ast`, never executed; `CAPABILITIES` (PTZ) is ignored |
+| `src/aqara_local_mcp/data/catalogue.json` | `device/models/*/data.json` and `device/models/*/overrides.py` | Merged into one file by `scripts/build_catalogue.py` (names, codes, units, values, writable flags, buttons). `overrides.py` is read with `ast`, never executed; `CAPABILITIES` (PTZ) is ignored; the `composites` block (schedules, regions, time windows) is kept as `"composite": "<codec>"` |
+| `src/aqara_local_mcp/composites.py` | `device/composites/codecs.py` | No Home Assistant; times are `"HH:MM"` strings; merge and validation helpers added |
 
 ## New in this project
 
 - `src/aqara_local_mcp/lanlink/_compat.py`: minimal stand-ins for the Home Assistant classes.
 - `config.py`, `security.py`, `catalogue.py`, `service.py`, `server.py`: the MCP server, sessions with several hubs, port discovery by scanning when mDNS does not cross VLANs, in-memory state, write safeguards, HTTP protection, audit log.
 - `scripts/build_catalogue.py`, `tests/`, documentation and deployment example.
-- `data/overrides.json`: settings found by querying devices through the Aqara cloud, not taken from Aqara LANLink.
+- `data/overrides.json`: settings found by querying devices through the Aqara cloud, not taken from Aqara LANLink. Entries with a `source` field (added in 0.5.0) are resource ids published by other open source projects: [Darkdragon14/ha-aqara-devices](https://github.com/Darkdragon14/ha-aqara-devices), [AlexxIT/XiaomiGateway3](https://github.com/AlexxIT/XiaomiGateway3) and the Aqara app log strings collected in [sdavides/AqaraPOST-Homeassistant](https://github.com/sdavides/AqaraPOST-Homeassistant). Only the numbers and names are used, no code.
+- `aqara_light_effect` (`service.py`, `server.py`): the effect list and the dynamic effects use the cloud calls already in `cloud_client.py`, as `light.py` does upstream.
 - Ideas ported from Aqara LANLink 0.5.4 and written again for this server: the silence re-arm with backoff (`service.py`, from `__init__.py` and `push_health.py`) and the local override folder (`catalogue.py`, from `device/user_overrides.py`), here with JSON files instead of Python.
 
-The rest of the original integration (Home Assistant entities, cameras, PTZ, settings, config flow, repairs) is not included.
+The rest of the original integration (Home Assistant entities, camera streams, two-way audio, PTZ, config flow, repairs) is not included.
 
 ## Original license
 

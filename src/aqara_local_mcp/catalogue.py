@@ -26,13 +26,15 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from .composites import CODECS
+
 _LOGGER = logging.getLogger(__name__)
 
 # Fields a local override may set on a trait or a setting.
 OVERRIDE_FIELDS = frozenset({
     "name", "trait_code", "function_code", "data_type", "unit", "min_value", "max_value", "step",
     "enum_values", "writable", "readable", "on_value", "off_value", "resource_code", "press_value",
-    "platform",
+    "platform", "composite",
 })
 _PATH_RE = re.compile(r"^\d+(\.\d+){2}$")
 _MODEL_RE = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)+$")
@@ -122,6 +124,9 @@ def _validate_entries(section: str, raw: Any) -> dict[str, dict[str, Any] | None
                 raise OverrideError(f"'{section}.{key}.{flag}' must be true or false")
         if "platform" in spec and spec["platform"] not in ("button", None):
             raise OverrideError(f"'{section}.{key}.platform' can only be \"button\"")
+        if spec.get("composite") is not None:
+            if spec["composite"] not in CODECS:
+                raise OverrideError(f"'{section}.{key}.composite' must be one of {sorted(CODECS)}")
         out[key] = {k: v for k, v in spec.items() if v is not None}
     return out
 

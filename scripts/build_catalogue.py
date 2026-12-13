@@ -7,7 +7,10 @@ Each model package holds a generated ``data.json`` and a hand-maintained
 integration does at runtime: an entry set to ``None`` drops a trait or setting,
 a ``TraitSpec(...)`` / ``SettingSpec(...)`` call replaces or adds one.
 overrides.py is read with ``ast`` and never imported or executed.
-``CAPABILITIES`` (PTZ) is ignored: this server has no camera support.
+``CAPABILITIES`` (PTZ) is ignored: this server has no camera streaming or PTZ.
+The ``composites`` block of data.json (settings that pack several fields in one
+value: schedules, time windows, detection regions) is kept: each one becomes a
+setting with ``"composite": "<codec>"`` (see ``aqara_local_mcp/composites.py``).
 """
 import ast
 import collections
@@ -88,6 +91,12 @@ def main() -> None:
                 if kind == "setting":
                     e["writable"] = True
                 tr[key] = e
+        for rid, comp in (d.get("composites") or {}).items():
+            e = dict(tr.get(rid) or {})
+            e.setdefault("name", comp.get("name") or rid)
+            e.update({"kind": "setting", "writable": True, "composite": comp["codec"]})
+            tr[rid] = e
+            applied["composite"] += 1
         entry = {"display_name": d.get("display_name", ""), "device_types": d.get("device_types", []), "traits": tr}
         for m in d.get("models") or [d.get("model")]:
             if m:
