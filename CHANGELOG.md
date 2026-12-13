@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+### Added
+
+- `aqara_restart_device`: restarts an Aqara camera, the same command as "Restart device" in the Aqara app. It writes resource `8.0.2108` over the LAN: `0` restarts the whole camera, `1` (`target="zigbee"`) only its Zigbee hub part. The resource and values come from Darkdragon14/ha-aqara-devices (G2H Pro, G4, G410). Cameras only (`lumi.camera.*`); nothing is sent without `confirm=true`; all write safeguards apply (writes enabled, deny and allow lists, sensitive devices). Restarting loses no data, so it is a dedicated tool rather than a catalogue setting: the guard that keeps reboot settings read-only stays as it is.
+
 ## 0.3.0 (2026-12-12)
 
 Brings in Aqara LANLink 0.5.4 (absent42, commit `4f972bb`). Only the parts that apply to an MCP server are taken; see "Not taken" below.

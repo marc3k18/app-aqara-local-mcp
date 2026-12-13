@@ -123,3 +123,36 @@ def test_destructive_settings_are_read_only():
     meta = catalogue.describe("lumi.camera.agl005", "14.34.85")
     assert meta["known"] and "format" in (meta.get("resource_code") or meta["name"]).lower()
     assert meta["writable"] is False
+
+
+def test_restart_camera():
+    from aqara_local_mcp.service import RESTART_RID
+
+    sent = []
+
+    class _Hub:
+        did = "lumi1.aa"
+        connected = True
+
+        async def async_write(self, did, model, values, parent_did=""):
+            sent.extend((spec.name, spec.resource_id, v) for spec, v in values.items())
+
+    cam = _device(model="lumi.camera.acn010", cats=("Hub", "Camera"))
+    plug = _device()
+    # Writes off, then camera not allowed as a sensitive device: nothing is sent.
+    for svc in (AqaraLocal(_settings()), AqaraLocal(_settings(allow_write=True))):
+        svc.hubs = {"lumi1.aa": _Hub()}
+        with pytest.raises(WriteRefused):
+            asyncio.run(svc.restart(cam))
+    svc = AqaraLocal(_settings(allow_write=True, sensitive_allowlist=["lumi.1"], audit_log=None))
+    svc.hubs = {"lumi1.aa": _Hub()}
+    with pytest.raises(WriteRefused):
+        asyncio.run(svc.restart(plug))
+    with pytest.raises(LookupError):
+        asyncio.run(svc.restart(cam, "everything"))
+    assert sent == []
+    asyncio.run(svc.restart(cam))
+    asyncio.run(svc.restart(cam, "zigbee"))
+    assert sent == [(RESTART_RID, RESTART_RID, "0"), (RESTART_RID, RESTART_RID, "1")]
+    # A button: no value is kept as the device state.
+    assert RESTART_RID not in cam.traits

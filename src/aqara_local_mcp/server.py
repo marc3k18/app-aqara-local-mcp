@@ -223,6 +223,41 @@ async def aqara_set_value(device: str, trait: str, value: str = "") -> str:
 
 
 @mcp.tool()
+async def aqara_restart_device(device: str, target: str = "device", confirm: bool = False) -> str:
+    """Restart an Aqara camera, like "Restart device" in the Aqara app.
+
+    device: name or DID (cameras only: G2H Pro, G3, G4, G5 Pro, G410...).
+    target: "device" restarts the whole camera (video and hub part, about 1 to 2 minutes
+    offline); "zigbee" restarts only its Zigbee hub part.
+    confirm: must be true to send the command. Without it, nothing is sent and the tool
+    says what would happen. Ask the user before calling this with confirm=true.
+    Needs writes enabled, and the camera allowed as a sensitive device
+    (AQARA_ALLOW_SENSITIVE=true or AQARA_SENSITIVE_ALLOWLIST).
+    """
+    if err := await _ready():
+        return err
+    try:
+        d = service.find_device(device)
+    except LookupError as exc:
+        return str(exc)
+    what = "the whole camera" if target == "device" else "its Zigbee hub part"
+    if not confirm:
+        return (f"Not sent. This would restart {what} on {d.name} ({d.model}, {d.did}). "
+                "Recording and the child devices of its hub stop until it is back. "
+                "Call again with confirm=true once the user agrees.")
+    try:
+        path = await service.restart(d, target)
+    except WriteRefused as exc:
+        return f"Refused: {exc}"
+    except LookupError as exc:
+        return str(exc)
+    except Exception as exc:  # noqa: BLE001
+        return f"Restart failed: {exc}"
+    return (f"OK: restart of {what} sent to {d.name} ({path}). It goes offline for a minute or two; "
+            "check with aqara_list_devices or aqara_status afterwards.")
+
+
+@mcp.tool()
 async def aqara_recent_events(limit: int = 30, device: str = "", include_unknown: bool = False) -> str:
     """Latest changes pushed by the hubs over the LAN (newest first).
 
