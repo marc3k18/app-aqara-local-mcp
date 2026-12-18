@@ -866,6 +866,241 @@ async def aqara_ir_press(device: str, key: str) -> str:
     return await _home_call(press())
 
 
+def _hub(query: str):
+    """A hub or a camera hub by name or id; the only configured hub when nothing is given."""
+    if not query.strip():
+        if len(service.hubs) != 1:
+            raise LookupError(f"say which hub: {sorted(service.devices[d].name for d in service.hubs if d in service.devices)}")
+        return service.devices[next(iter(service.hubs))]
+    return service.find_device(query)
+
+
+@mcp.tool()
+async def aqara_run_log(kind: str = "automation", home: str = "", search: str = "", hours: float = 24,
+                        limit: int = 50) -> str:
+    """Execution log of the automations or the scenes of a home, newest first (as in the app's log page).
+
+    kind: "automation" or "scene". home: name or id (needed with several homes when it is not
+    the home of the first hub). search: part of a name, or an id. hours: how far back.
+    Each entry tells when it ran, whether it succeeded, what triggered it and where it ran
+    (hub or cloud), with a "run" id for aqara_run_detail. Read-only.
+    """
+    if err := await _ready():
+        return err
+    if kind not in ("automation", "scene"):
+        return 'kind is "automation" or "scene"'
+
+    async def read() -> dict[str, Any]:
+        h = await service.home.one_home(home)
+        start = int((time.time() - max(0.1, hours) * 3600) * 1000)
+        rows = await service.home.run_log(kind, h["id"], start, None, limit, search)
+        return {"home": h["name"], "kind": kind, "count": len(rows), "runs": rows}
+    result = await _home_call(read())
+    return result if isinstance(result, str) else _out(result)
+
+
+@mcp.tool()
+async def aqara_run_detail(run: str) -> str:
+    """One run of an automation or a scene: the result of each of its actions.
+
+    run: the "run" id of an entry of aqara_run_log. Read-only.
+    """
+    if err := await _ready():
+        return err
+    result = await _home_call(service.home.run_detail(run.strip()))
+    return result if isinstance(result, str) else _out(result)
+
+
+@mcp.tool()
+async def aqara_rooms(home: str = "") -> str:
+    """Rooms of a home with their ids, time zone and order. Read-only."""
+    if err := await _ready():
+        return err
+
+    async def read() -> dict[str, Any]:
+        h = await service.home.one_home(home)
+        return {"home": h["name"], "rooms": await service.home.rooms(h["id"])}
+    result = await _home_call(read())
+    return result if isinstance(result, str) else _out(result)
+
+
+@mcp.tool()
+async def aqara_save_room(name: str, room: str = "", home: str = "") -> str:
+    """Create a room in a home, or rename one.
+
+    name: the new name. room: empty to create; the current name or id of a room to rename it.
+    home: name or id of the home. A write: refused unless writes are enabled. Ask the user first.
+    """
+    if err := await _ready():
+        return err
+
+    async def save() -> str:
+        h = await service.home.one_home(home)
+        out = await service.home.save_room(h, name, room)
+        return (f"OK: room {out['name']!r} created in {h['name']} ({out['id']})." if out["created"]
+                else f"OK: room {out['was']!r} of {h['name']} is now {out['name']!r}.")
+    return await _home_call(save())
+
+
+@mcp.tool()
+async def aqara_delete_room(room: str, home: str = "", confirm: bool = False) -> str:
+    """Delete an empty room of a home. Refused while a device is still in it.
+
+    room: name or id. confirm: must be true to delete; without it nothing is sent.
+    A write: refused unless writes are enabled. Ask the user before calling with confirm=true.
+    """
+    if err := await _ready():
+        return err
+
+    async def delete() -> str:
+        h = await service.home.one_home(home)
+        found = await service.home.find_room(h["id"], room)
+        if not confirm:
+            return (f"Not deleted. This would delete the room {found['name']!r} of {h['name']}. "
+                    "Call again with confirm=true once the user agrees.")
+        await service.home.delete_room(h, found)
+        return f"OK: room {found['name']!r} of {h['name']} deleted."
+    return await _home_call(delete())
+
+
+@mcp.tool()
+async def aqara_ir_catalog(category: str = "") -> str:
+    """Kinds of IR remotes the Aqara app can add (TV, air conditioner, fan...), or the brands of one kind.
+
+    category empty: the kinds. category given (name or id): its brands with their ids. Read-only.
+    """
+    if err := await _ready():
+        return err
+    result = await _home_call(service.home.ir_catalog(category))
+    return result if isinstance(result, str) else _out(result)
+
+
+@mcp.tool()
+async def aqara_ir_manage(device: str, action: str, name: str = "", confirm: bool = False) -> str:
+    """Rename or delete an IR remote.
+
+    device: name or ir.x id. action: "rename" (give name) or "delete" (needs confirm=true; the
+    remote and its learned keys are lost). Rename was checked on a real account; delete was not.
+    A write: refused unless writes are enabled. Ask the user first.
+    """
+    if err := await _ready():
+        return err
+
+    async def run() -> str:
+        d = service.find_device(device, cloud_only=True)
+        if service.cloud_only_kind(d.did, d.model) != "ir remote":
+            raise HomeError(f"{d.name} is not an IR remote")
+        if action == "rename":
+            await service.home.ir_rename(d, name)
+            await service.refresh_inventory()
+            return f"OK: remote {d.name!r} is now {name.strip()!r}."
+        if action == "delete":
+            if not confirm:
+                return (f"Not deleted. This would delete the IR remote {d.name!r} and its keys for good. "
+                        "Call again with confirm=true once the user agrees.")
+            await service.home.ir_delete(d)
+            await service.refresh_inventory()
+            return f"OK: remote {d.name!r} deleted."
+        raise HomeError('action is "rename" or "delete"')
+    return await _home_call(run())
+
+
+@mcp.tool()
+async def aqara_ir_learn(hub: str = "", step: str = "read", seconds: int = 20) -> str:
+    """Make a hub learn an IR key from a real remote control.
+
+    hub: name or id of the hub or camera that holds the remotes (optional with one hub).
+    step: "start" puts the hub in learning mode for `seconds` (5 to 30): point the remote at the hub
+    and press the key; "read" returns what was caught; "cancel" stops.
+    Addresses of the Aqara app with the parameters of the official Open API: not tried on a real hub.
+    To store the code as a key of a remote, use aqara_app_api (irdevice/key/add).
+    "start" and "cancel" are writes: refused unless writes are enabled.
+    """
+    if err := await _ready():
+        return err
+
+    async def run() -> str:
+        result = await service.home.ir_learn(_hub(hub), step.strip().lower(), seconds)
+        return _out({"step": step, "result": result})
+    return await _home_call(run())
+
+
+@mcp.tool()
+async def aqara_pairing(hub: str = "", open: bool = False, confirm: bool = False) -> str:  # noqa: A002
+    """Open or close the window in which a hub accepts a new Zigbee device (as "Add accessory").
+
+    hub: name or id (optional with one hub). open: true to open, false to close.
+    Opening needs confirm=true. Address of the Aqara app with the parameter of the official Open
+    API: not tried on a real hub. A write on a hub: refused unless writes are enabled and the hub
+    is allowed as a sensitive device. Ask the user first.
+    """
+    if err := await _ready():
+        return err
+
+    async def run() -> str:
+        h = _hub(hub)
+        if open and not confirm:
+            return (f"Not sent. This would let {h.name!r} accept a new Zigbee device. "
+                    "Call again with confirm=true once the user agrees.")
+        result = await service.home.pairing(h, open)
+        return f"OK: pairing window of {h.name!r} {'opened' if open else 'closed'}. {_out(result) if result else ''}".strip()
+    return await _home_call(run())
+
+
+@mcp.tool()
+async def aqara_timers(device: str) -> str:
+    """Countdown timers set in the Aqara app on a device or a group (turn off in 30 minutes...). Read-only."""
+    if err := await _ready():
+        return err
+
+    async def read() -> dict[str, Any]:
+        d = service.find_device(device, cloud_only=True)
+        return {"name": d.name, "id": d.did, "timers": await service.home.timers(d.did)}
+    result = await _home_call(read())
+    return result if isinstance(result, str) else _out(result)
+
+
+@mcp.tool()
+async def aqara_app_api_paths(search: str = "") -> str:
+    """The addresses of the Aqara app API (about 600, read from the Android app 6.4.8), to use with aqara_app_api.
+
+    search: words that must all be in the address, e.g. "irdevice key", "countdown", "music", "ptz cruise".
+    Sign-in, account, payment and credential addresses are left out. Only the addresses are known:
+    the parameters of most of them are not documented.
+    """
+    paths = service.home.app_paths(search)
+    return _out({"count": len(paths), "paths": paths[:300]})
+
+
+@mcp.tool()
+async def aqara_app_api(path: str, method: str = "GET", data: str = "", confirm: bool = False) -> str:
+    """Call any address of the Aqara app API, for what no other tool covers.
+
+    path: an address from aqara_app_api_paths, e.g. "irdevice/controller/list".
+    method: "GET" (data = query parameters) or "POST" (data = body). data: a JSON object.
+    How to read the answers: code 302 = the address exists and a parameter is missing or wrong;
+    500 = unknown address or wrong method; 706 = unknown device or no right on it.
+    Usual parameter names: did, subjectId, positionId (home or room id), linkageId, sceneId, size, startIndex.
+    GET is a read. POST may change the account or a device: it is refused unless writes are
+    enabled, refused for a protected device named in the body, and nothing is sent without
+    confirm=true. Tell the user exactly what will be sent and get their go. Addresses for
+    sign-in, account, credentials, removing or transferring a device are always refused, and
+    credentials in an answer are masked.
+    """
+    if err := await _ready():
+        return err
+    try:
+        body = json.loads(data) if data.strip() else {}
+    except ValueError as exc:
+        return f"data is not valid JSON: {exc}"
+    if not isinstance(body, dict):
+        return "data must be a JSON object"
+    result = await _home_call(service.home.app_api(method, path, body, confirm))
+    if isinstance(result, str) and not result.startswith(("{", "[")):
+        return result
+    return _out(result)[:60000]
+
+
 @mcp.tool()
 async def aqara_device_page(device: str, view: str = "both") -> str:
     """What the Aqara app's own page of a device offers: each row of its control and settings

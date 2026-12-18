@@ -40,8 +40,30 @@ bernard3378/AqaraBridge, then checked on a real account (US region, two Hub M3).
 - Safeguards are the same as for scenes: writes must be enabled, and an action or a key aimed at a
   protected device (deny list, allow list, sensitive devices such as curtain groups) is refused.
 
+### Added after a check against the official Aqara API
+
+The functions of the official Open API (aqara/aiot-open-api), of the developer documentation and of
+the official MCP server were listed and compared. The app addresses come from the Aqara Home 6.4.8
+Android app (`data/app_api_paths.txt`, about 600 addresses, sign-in and account ones left out).
+
+- `aqara_run_log`, `aqara_run_detail`: execution log of automations and scenes (time, success, what
+  triggered it, hub or cloud), and the result of each action of one run. Read on a real account.
+- `aqara_rooms`, `aqara_save_room`, `aqara_delete_room`: list, create, rename and delete rooms.
+  Checked on a real account with a test room (created, renamed, deleted).
+- `aqara_ir_catalog`: kinds of IR remotes and their brands. `aqara_ir_manage`: rename (checked on a
+  real remote) or delete (not tried) an IR remote. `aqara_ir_learn`: make a hub learn a key (not tried).
+- `aqara_pairing`: open or close the Zigbee pairing window of a hub (not tried).
+- `aqara_timers`: countdown timers of a device or a group (read).
+- `aqara_app_api_paths`, `aqara_app_api`: the list of the app's addresses, and a call to any of them
+  for what no named tool covers (hub ringtones, PTZ cruises, lock users, automation groups, copies...).
+  GET is a read; POST needs writes enabled and `confirm=true`, is refused for a protected device named
+  in the body, and goes to the audit log. Sign-in, account, credential, removal and transfer addresses
+  are always refused; credentials in answers are masked. The parameters of most addresses are not
+  documented: the tool explains how to read the error codes.
+
 ### Not found
 
+- Renaming a device that is not an IR remote: no address found (`/res/write` refuses it).
 - Sonos speakers linked to the account offer no action and no trigger. Group members, renaming, rooms
   and the automation run log have no working address.
 

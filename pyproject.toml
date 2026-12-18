@@ -36,7 +36,7 @@ aqara-local-mcp = "aqara_local_mcp.server:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"aqara_local_mcp.data" = ["catalogue.json", "overrides.json"]
+"aqara_local_mcp.data" = ["catalogue.json", "overrides.json", "app_api_paths.txt"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

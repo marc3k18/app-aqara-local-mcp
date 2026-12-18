@@ -259,6 +259,22 @@ Groups, Matter devices of other brands, IR remotes and linked speakers are not o
 | `aqara_ir_press` | Sends one key of an IR remote (or a state such as `P1_M0_T26_S0` for an air conditioner remote). Write. |
 | `aqara_device_page` | The rows of the app's control and settings pages of a device: title, resource id, options, range and current value. Shows what the app offers for a model, including settings missing from the catalogue. |
 
+### Run log, rooms, IR management, pairing and the rest of the app API
+
+| Tool | What it does |
+|---|---|
+| `aqara_run_log` | Execution log of the automations or the scenes of a home: when each ran, whether it succeeded, what triggered it, hub or cloud |
+| `aqara_run_detail` | One run: the result of each of its actions |
+| `aqara_rooms` | Rooms of a home with ids, time zone and order |
+| `aqara_save_room`, `aqara_delete_room` | Create, rename or delete a room (a room must be empty to be deleted). Write. |
+| `aqara_ir_catalog` | Kinds of IR remotes the app can add, and the brands of one kind |
+| `aqara_ir_manage` | Rename or delete an IR remote. Write. |
+| `aqara_ir_learn` | Put a hub in IR learning mode, read what it caught, or cancel. Not tried on a real hub. |
+| `aqara_pairing` | Open or close the Zigbee pairing window of a hub. Not tried on a real hub. Write on a sensitive device. |
+| `aqara_timers` | Countdown timers set on a device or a group |
+| `aqara_app_api_paths` | Search the list of the Aqara app's addresses (about 600) |
+| `aqara_app_api` | Call any of these addresses. GET reads; POST needs writes enabled and `confirm=true`. Sign-in, account, credential, removal and transfer addresses are refused. |
+
 ### History, statistics and diagnostics
 
 | Tool | What it does |
@@ -317,7 +333,7 @@ Run with `AQARA_LOG_LEVEL=DEBUG` to see every frame (secrets stay masked).
 - Tested only with Hub M3. Other LANLink hubs are untested.
 - Camera video and snapshots and live two-way audio are not exposed. The speaker plays prepared AAC files only.
 - Automations, scenes, history, statistics, firmware, camera events, presence zones, locks and Matter exports go through the Aqara cloud (the app API), not the LAN. They were checked on a US account with two Hub M3.
-- Running an automation on demand runs its actions without looking at its conditions. Groups, Matter devices and IR remotes were checked on one light group and one TV remote only. A changed automation may leave its group (the tool warns), and the hub keeps no log of its own: `aqara_device_history` reads the cloud log, one resource id at a time.
+- Running an automation on demand runs its actions without looking at its conditions. Groups, Matter devices and IR remotes were checked on one light group and one TV remote only. A changed automation may leave its group (the tool warns), and `aqara_device_history` reads the cloud log one resource id at a time. A device other than an IR remote cannot be renamed.
 - Presence zones and lock users are read-only. Device names, rooms, pairing, firmware installation, learning IR keys and unlocking are not exposed. Linked Sonos speakers offer no action.
 - PTZ on the E1 (`lumi.camera.acn006`) is not declared upstream: it is offered, not verified.
 - Camera schedules, indicator light windows and detection regions known upstream are decoded (`fields` in `aqara_get_device`) and can be changed field by field. A detection region stays a bitmap: copy it from one camera to another, or back it up, rather than draw it by hand. Other JSON settings (privacy masks...) are shown raw.

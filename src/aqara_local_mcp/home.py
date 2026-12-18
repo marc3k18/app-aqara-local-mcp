@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import copy
 import json
+import pathlib
 import re
 import time
 from typing import TYPE_CHECKING, Any
@@ -105,6 +106,33 @@ def describe_item(item: dict[str, Any]) -> str:
         unit = {"0": "ms", "1": "s", "2": "min", "3": "h"}.get(str(item.get("delayTimeUnit")), "")
         line += f" after {item['delayTime']} {unit}".rstrip()
     return line
+
+
+_RAW_BLOCKED_ROOTS = ("/user/", "/account/", "/pay/", "/vas/", "/oss/", "/manager/", "/term/")
+_RAW_BLOCKED_WORDS = ("unbind", "/replace", "break/binding", "transfer", "matter/remove", "passw", "pwd", "cert",
+                      "authcode", "bindkey", "installcode", "dev/key/", "p2p", "/close", "magicpair", "bluetooth",
+                      "all/delete", "bind/user", "/share/", "logout", "login", "register")
+_SECRET_KEY = re.compile(r"secret|token|passw|pwd|private|accesskey|encrykey|^key$|^sts|awssts", re.I)
+
+
+def _mask(node: Any) -> Any:
+    """Copy of an app API answer with credentials replaced by ``***``."""
+    if isinstance(node, dict):
+        return {k: ("***" if _SECRET_KEY.search(str(k)) and v not in (None, "", 0) else _mask(v)) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_mask(v) for v in node]
+    return node
+
+
+def _walk_values(node: Any):
+    if isinstance(node, dict):
+        for v in node.values():
+            yield from _walk_values(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _walk_values(v)
+    elif isinstance(node, str):
+        yield node
 
 
 def _param(param: dict[str, Any]) -> dict[str, Any]:
@@ -892,6 +920,201 @@ class Home:
                     e["value"] = values[e["resource"]]
                 e.pop("source", None)
         return {"rows": entries, "pages_without_layout": missing}
+
+    # ------------------------------------------------------------------ run log
+
+    async def run_log(self, kind: str, home_id: str, start_ms: int | None, end_ms: int | None,
+                      size: int = 50, match: str = "") -> list[dict[str, Any]]:
+        """Runs of automations ("automation") or scenes ("scene") of a home, newest first.
+
+        The cloud filters by home and by time only; ``match`` (a name part or an id) is applied here.
+        """
+        path = "/ifttt/scene/query/log" if kind == "scene" else "/ifttt/linkage/query/log"
+        q = match.strip().lower()
+        out: list[dict[str, Any]] = []
+        index = 0
+        size = max(1, min(size, 500))
+        while len(out) < size and index < 2000:
+            body: dict[str, Any] = {"positionId": home_id, "size": 100, "startIndex": index}
+            if start_ms is not None:
+                body["startTime"] = int(start_ms)
+                body["endTime"] = int(end_ms if end_ms is not None else time.time() * 1000)
+            page = [e for e in ((await self.post(path, body)) or {}).get("resultList") or [] if isinstance(e, dict)]
+            for e in page:
+                name = str(e.get("configName") or e.get("linkageName") or e.get("sceneName") or "")
+                if q and q not in name.lower() and q != str(e.get("configId") or "").lower():
+                    continue
+                out.append({
+                    "time_ms": int(e.get("timeStamp") or 0) or (e.get("triggerTime") or 0) * 1000,
+                    "name": name, "id": e.get("configId"), "run": e.get("executeCode"),
+                    "ok": e.get("executeResult") == 0, "result_code": e.get("executeResult"),
+                    "ran": e.get("executeTypeDesc") or e.get("executeType"),
+                    "triggered_by": e.get("triggerSubjectName") or e.get("triggerSubjectId") or "",
+                    "trigger": e.get("triggerDefinitionIdDesc") or e.get("triggerDefinitionName") or "",
+                    "room": e.get("triggerPositionName") or "", "actions": e.get("actionSize")})
+            if len(page) < 100:
+                break
+            index += 100
+        return out[:size]
+
+    async def run_detail(self, run: str) -> dict[str, Any]:
+        """One run of an automation or a scene, with the result of each action."""
+        d = await self.post("/ifttt/execute/query/detail", {"executeCode": run}) or {}
+        return {"name": d.get("configName"), "id": d.get("configId"), "run": d.get("executeCode"),
+                "time_ms": (d.get("triggerTime") or 0) * 1000,
+                "triggered_by": d.get("triggerSubjectName") or d.get("triggerSubjectId") or "",
+                "actions": [{k: v for k, v in a.items() if v not in (None, "") and k != "userId"}
+                            for a in d.get("actionExecuteHistoryList") or [] if isinstance(a, dict)]}
+
+    # ------------------------------------------------------------------ rooms
+
+    async def rooms(self, home_id: str) -> list[dict[str, Any]]:
+        result = await self.get("/position/query/list", positionId=home_id) or {}
+        return [{"id": p.get("positionId"), "name": p.get("positionName"), "time_zone": p.get("gmtTimeZone"),
+                 "order": p.get("sortNo")} for p in result.get("positions") or [] if isinstance(p, dict)]
+
+    async def find_room(self, home_id: str, room: str) -> dict[str, Any]:
+        rooms = await self.rooms(home_id)
+        q = room.strip().lower()
+        found = [r for r in rooms if q in (str(r["id"]).lower(), str(r["name"]).lower())]
+        if len(found) != 1:
+            raise LookupError(f"{'no' if not found else len(found)} room matches {room!r}. "
+                              f"Rooms: {sorted(str(r['name']) for r in rooms)}")
+        return found[0]
+
+    async def save_room(self, home: dict[str, Any], name: str, room: str = "") -> dict[str, Any]:
+        """Create a room in a home, or rename one (``room`` given). Checked on a real account."""
+        self._check_account_write()
+        name = name.strip()
+        if not name:
+            raise HomeError("a room needs a name")
+        if room.strip():
+            found = await self.find_room(home["id"], room)
+            await self.post("/app/position/update/info", {"positionId": found["id"], "positionName": name})
+            out = {"id": found["id"], "name": name, "was": found["name"], "created": False}
+        else:
+            if any(str(r["name"]).lower() == name.lower() for r in await self.rooms(home["id"])):
+                raise HomeError(f"{home['name']} already has a room named {name!r}")
+            result = await self.post("/app/position/create", {"positionName": name, "parentPositionId": home["id"]})
+            out = {"id": (result or {}).get("roomId") if isinstance(result, dict) else result, "name": name, "created": True}
+        self._homes = []
+        self.svc._audit({"action": "room_save", "home": home["id"], **out})  # noqa: SLF001
+        return out
+
+    async def delete_room(self, home: dict[str, Any], room: dict[str, Any]) -> None:
+        self._check_account_write()
+        inside = sorted(d.name for d in [*self.svc.devices.values(), *self.svc.cloud_only.values()]
+                        if d.room == room["name"])
+        if inside:
+            raise HomeError(f"{room['name']} still holds {len(inside)} device(s) ({', '.join(inside[:5])}...): "
+                            "move them in the app first")
+        await self.post("/app/position/delete", {"positionId": room["id"]})
+        self._homes = []
+        self.svc._audit({"action": "room_delete", "home": home["id"], "id": room["id"], "name": room["name"]})  # noqa: SLF001
+
+    # ------------------------------------------------------------------ IR remotes: catalogue, rename, learn, delete
+
+    async def ir_catalog(self, category: str = "") -> dict[str, Any]:
+        """Kinds of IR remotes the app can add, or the brands of one kind."""
+        cats = [{"id": c.get("categoryId"), "name": str(c.get("enName") or c.get("name") or "").strip(),
+                 "model": c.get("subjectModel")} for c in await self.get("/irdevice/categories") or []]
+        q = category.strip().lower()
+        if not q:
+            return {"categories": cats}
+        found = [c for c in cats if q in (str(c["id"]), c["name"].lower(), str(c["model"]).lower())]
+        if len(found) != 1:
+            raise LookupError(f"no IR category matches {category!r}. Categories: {[c['name'] for c in cats]}")
+        brands = await self.get("/irdevice/categories/brands", categoryId=found[0]["id"]) or []
+        return {"category": found[0], "brands": [{"id": b.get("brandId"), "name": b.get("enName") or b.get("name")}
+                                                 for b in brands if isinstance(b, dict)]}
+
+    async def ir_rename(self, device: DeviceInfo, name: str) -> None:
+        """Rename an IR remote (checked on a real account)."""
+        self._check_account_write()
+        self.svc.check_write(device, {})
+        if not name.strip():
+            raise HomeError("a remote needs a name")
+        await self.post("/irdevice/controller/update", {"did": device.did, "name": name.strip()})
+        self.svc._audit({"action": "ir_rename", "did": device.did, "was": device.name, "name": name.strip()})  # noqa: SLF001
+
+    async def ir_delete(self, device: DeviceInfo) -> None:
+        """Delete an IR remote. Address from the app; not tried on a real account."""
+        self._check_account_write()
+        self.svc.check_write(device, {})
+        await self.get("/irdevice/controller/del", did=device.did)
+        self.svc._audit({"action": "ir_delete", "did": device.did, "name": device.name})  # noqa: SLF001
+
+    async def ir_learn(self, hub: DeviceInfo, step: str, seconds: int = 20, key_id: str = "") -> Any:
+        """Learning of an IR key by a hub: "start", "read" (the code caught, if any) or "cancel".
+
+        Addresses from the app, parameters from the official Open API (write.ir.startLearn); not tried.
+        """
+        if step == "read":
+            return await self.get("/irdevice/irlearn/read", did=hub.did)
+        self._check_account_write()
+        self.svc.check_write(hub, {})
+        if step == "start":
+            result = await self.post("/dev/ircode/learn/start", {"did": hub.did, "timeLength": max(5, min(int(seconds), 30))})
+        elif step == "cancel":
+            result = await self.post("/dev/ircode/learn/cancel", {"did": hub.did, **({"keyId": key_id} if key_id else {})})
+        else:
+            raise HomeError('step is "start", "read" or "cancel"')
+        self.svc._audit({"action": f"ir_learn_{step}", "did": hub.did, "name": hub.name})  # noqa: SLF001
+        return result
+
+    # ------------------------------------------------------------------ pairing, timers
+
+    async def pairing(self, hub: DeviceInfo, open_window: bool) -> Any:
+        """Open or close the window in which a hub accepts a new Zigbee device.
+
+        Address from the app, parameter from the official Open API (write.device.openConnect); not tried.
+        """
+        self._check_account_write()
+        self.svc.check_write(hub, {})
+        result = await self.post(f"/dev/connect/subdevice/{'start' if open_window else 'stop'}", {"did": hub.did})
+        self.svc._audit({"action": "pairing_open" if open_window else "pairing_close", "did": hub.did, "name": hub.name})  # noqa: SLF001
+        return result
+
+    async def timers(self, did: str) -> list[dict[str, Any]]:
+        """Countdown tasks the app has set on a device or a group."""
+        return [t for t in await self.get("/devex/countdown/task/query", subjectId=did) or [] if isinstance(t, dict)]
+
+    # ------------------------------------------------------------------ any address of the app API
+
+    def app_paths(self, search: str = "") -> list[str]:
+        text = (pathlib.Path(__file__).parent / "data" / "app_api_paths.txt").read_text()
+        words = search.lower().split()
+        return [p for p in text.split() if all(w in p.lower() for w in words)]
+
+    async def app_api(self, method: str, path: str, data: dict[str, Any], confirm: bool) -> Any:
+        """Call one address of the app API. GET is a read; POST needs writes enabled and ``confirm``.
+
+        Addresses that leak secrets or cannot be undone on the account are refused.
+        """
+        from .service import WriteRefused
+        method = method.strip().upper()
+        clean = "/" + path.strip().removeprefix(APP).strip("/")
+        low = clean.lower()
+        if method not in ("GET", "POST") or not re.fullmatch(r"/[A-Za-z0-9_\-./{}]+", clean) or ".." in clean:
+            raise HomeError("method is GET or POST and path looks like /irdevice/categories")
+        if low.startswith(_RAW_BLOCKED_ROOTS) or any(w in low for w in _RAW_BLOCKED_WORDS):
+            raise WriteRefused(f"{clean} is not served by this tool (account, sign-in, secrets, removal or transfer)")
+        if method == "POST":
+            self._check_account_write()
+            for value in _walk_values(data):
+                device = self.svc.devices.get(value) or self.svc.cloud_only.get(value)
+                if device is not None:
+                    self.svc.check_write(device, {})
+            if not confirm:
+                raise HomeError(f"Not sent. POST {clean} may change the account or a device; body: "
+                                f"{json.dumps(data, ensure_ascii=False)[:400]}. Call again with confirm=true "
+                                "once the user agrees.")
+            result = await self.post(clean, data)
+            self.svc._audit({"action": "app_api", "path": clean, "body": json.dumps(data, ensure_ascii=False)[:500]})  # noqa: SLF001
+        else:
+            result = await self.get(clean, **{k: (json.dumps(v) if isinstance(v, (list, dict)) else v)
+                                              for k, v in data.items()})
+        return _mask(result)
 
     # ------------------------------------------------------------------ history and statistics
 
