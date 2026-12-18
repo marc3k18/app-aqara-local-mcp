@@ -1,0 +1,334 @@
+"""Offline tests: automations, scenes, history, diagnostics and the other account-level tools."""
+
+import json
+import pathlib
+import types
+
+import pytest
+
+from aqara_local_mcp import server
+from aqara_local_mcp.config import Settings, _parse_hubs
+from aqara_local_mcp.home import HomeError, _query, describe_item
+from aqara_local_mcp.service import AqaraLocal, DeviceInfo, TraitState, WriteRefused
+
+HOME = "real1.1"
+PREFIX = "/app/v1.0/lumi"
+
+
+def _settings(**over):
+    base = dict(
+        email="a@b.c", password="secret-pass", region="US", hubs=_parse_hubs(["lumi1.aa=10.0.0.2"]),
+        state_dir=pathlib.Path("/tmp/aqara-test"), phone_id="X",
+        allow_write=True, allow_sensitive=False, write_allowlist=[], port_scan=False,
+        http_host="127.0.0.1", http_port=8790, http_token="t" * 43, audit_log=None,
+    )
+    base.update(over)
+    return Settings(**base)
+
+
+def _device(did, name, model="lumi.plug.maus01", parent="lumi1.aa", online=True):
+    return DeviceInfo(did=did, name=name, model=model, room="Office", categories=[], parent=parent,
+                      online=online, firmware="1.0")
+
+
+class FakeCloud:
+    """Stands in for AqaraCloudClient: records each signed request and answers from a table."""
+
+    def __init__(self):
+        self._area = types.SimpleNamespace(server="https://cloud.test")
+        self.calls = []
+        self.answers = {}
+        self.automation = {
+            "linkageId": "LP.1", "name": "Night", "enable": 0, "positionId": HOME, "groupName": "Bedroom",
+            "iconInfo": "x", "executeOnce": False, "isPush2Local": 1, "downGateways": [{"deviceName": "Hub"}],
+            "whenConfig": {"content": [{"conditionId": "C1", "subjectId": "lumi.sw", "triggerName": "Single press",
+                                        "subjectName": "Button"}], "duration": 0, "relation": 0},
+            "ifConfig": {"content": [], "duration": 0, "relation": 0},
+            "thenConfig": {"content": [{"actionId": "A1", "subjectId": "lumi.plug", "actionName": "Turn on",
+                                        "subjectName": "Plug"}], "duration": 0, "relation": 0},
+        }
+
+    def posts(self, path):
+        return [json.loads(body) for method, p, _sign, body in self.calls if method == "POST" and p == path]
+
+    async def _signed_request(self, method, url, *, sign_source, token, body=None):
+        path, _, query = url.removeprefix(self._area.server + PREFIX).partition("?")
+        self.calls.append((method, path, sign_source, body))
+        if method == "GET":
+            assert sign_source == query
+        else:
+            assert sign_source == body
+        if path in self.answers:
+            answer = self.answers[path]
+            return answer(json.loads(body) if body else query) if callable(answer) else answer
+        result = {
+            "/app/position/query/home/list": {"homes": [{"homeId": HOME, "homeName": "House", "owner": True,
+                                                         "rooms": [{"roomId": "real2.1", "roomName": "Office"}]}]},
+            "/app/position/linkage/query": {"ifttts": [
+                {"linkageId": "LP.1", "name": "Night", "enable": 0, "groupName": "Bedroom"},
+                {"linkageId": "LP.2", "name": "Night light", "enable": 1}]},
+            "/ifttt/linkage/pro/wit/detail": self.automation,
+            "/ifttt/linkage/pro/wit/set": {"linkageId": "LP.1"},
+            "/app/position/scene/query": {"scenes": [{"sceneId": "AL.1", "name": "Movie"}]},
+            "/ifttt/scene/query/detail": {"sceneId": "AL.1", "name": "Movie", "positionId": HOME,
+                                          "iconId": "ctrl_scene_default",
+                                          "content": [{"actionId": "A9", "subjectId": "lumi.plug", "actionName": "Turn off"}]},
+            "/ifttt/scene/create": {"sceneId": "AL.2"},
+        }.get(path, {})
+        return {"code": 0, "result": result}
+
+
+@pytest.fixture
+def svc(monkeypatch):
+    service = AqaraLocal(_settings())
+    service._cloud = FakeCloud()
+    service._token = "tok"
+    service.devices = {
+        "lumi1.aa": _device("lumi1.aa", "Hub", "lumi.gateway.agl004", parent=""),
+        "lumi.plug": _device("lumi.plug", "Plug"),
+        "lumi.sw": _device("lumi.sw", "Button", "lumi.remote.b1acn01"),
+        "lumi.lock": _device("lumi.lock", "Front door", "aqara.lock.acn10"),
+    }
+
+    async def ready():
+        return None
+    monkeypatch.setattr(server, "service", service)
+    monkeypatch.setattr(server, "_ready", ready)
+    return service
+
+
+def test_query_is_sorted_and_not_encoded():
+    assert _query({"size": 3, "positionId": "real1.1", "aiTagList": "[]"}) == "aiTagList=[]&positionId=real1.1&size=3"
+
+
+def test_describe_item():
+    item = {"subjectName": "Lamp", "actionName": "Set brightness", "delayTime": "5", "delayTimeUnit": "1",
+            "params": [{"paramName": "Brightness", "value": "40", "paramUnit": "%"}, {"paramId": "PD.x", "value": ""}]}
+    assert describe_item(item) == "Lamp: Set brightness (Brightness=40%) after 5 s"
+
+
+async def test_list_and_find_automation(svc):
+    listed = json.loads(await server.aqara_list_automations(search="night"))
+    assert listed["count"] == 2 and listed["automations"][0]["group"] == "Bedroom"
+    assert (await svc.home.find_automation("Night"))["id"] == "LP.1"   # exact name wins over partial
+    assert (await svc.home.find_automation("LP.2"))["name"] == "Night light"
+    with pytest.raises(LookupError):
+        await svc.home.find_automation("nigh")
+
+
+async def test_get_automation_summary_and_raw(svc):
+    out = json.loads(await server.aqara_get_automation("LP.1", raw=True))
+    assert out["when"] == {"all_of": ["Button: Single press"]} and out["then"] == ["Plug: Turn on"]
+    assert out["enabled"] is False and set(out["definition"]) >= {"whenConfig", "ifConfig", "thenConfig"}
+
+
+async def test_create_automation_drops_copied_ids_and_can_start_disabled(svc):
+    cloud = svc._cloud
+    definition = {"name": "New", "whenConfig": cloud.automation["whenConfig"]["content"],
+                  "thenConfig": cloud.automation["thenConfig"]}
+    cloud.answers["/ifttt/linkage/pro/wit/set"] = {"code": 0, "result": {"linkageId": "LP.9"}}
+    out = await svc.home.save_automation(definition, enabled=False)
+    body = cloud.posts("/ifttt/linkage/pro/wit/set")[0]
+    assert body["linkageId"] is None and body["positionId"] == HOME and body["name"] == "New"
+    assert "conditionId" not in body["whenConfig"]["content"][0]
+    assert "actionId" not in body["thenConfig"]["content"][0]
+    assert body["ifConfig"] == {"content": [], "duration": 0, "relation": 0}
+    assert cloud.posts("/ifttt/enable") == [{"enable": 0, "linkageId": "LP.9"}]
+    assert out["created"] is True and out["id"] == "LP.9"
+
+
+async def test_update_automation_keeps_the_rest_and_the_disabled_state(svc):
+    cloud = svc._cloud
+    out = await svc.home.save_automation({"name": "Night 2"}, automation="LP.1")
+    body = cloud.posts("/ifttt/linkage/pro/wit/set")[0]
+    assert body["linkageId"] == "LP.1" and body["name"] == "Night 2"
+    assert body["whenConfig"]["content"][0]["conditionId"] == "C1"   # stored items keep their ids
+    assert body["thenConfig"]["content"][0]["actionId"] == "A1"
+    # The cloud turns an automation on when it is saved: it was off, so it is turned off again.
+    assert cloud.posts("/ifttt/enable") == [{"enable": 0, "linkageId": "LP.1"}]
+    assert out["created"] is False and "warning" not in out
+
+
+async def test_update_warns_when_the_group_is_lost(svc):
+    cloud = svc._cloud
+    first = dict(cloud.automation)
+    answers = iter([first, {**first, "groupName": ""}])
+    cloud.answers["/ifttt/linkage/pro/wit/detail"] = lambda _q: {"code": 0, "result": next(answers)}
+    out = await svc.home.save_automation({"name": "Night"}, automation="LP.1")
+    assert "Bedroom" in out["warning"]
+
+
+async def test_account_writes_follow_the_write_switches(svc):
+    svc.s = _settings(allow_write=False)
+    assert (await server.aqara_enable_automation("LP.1", True)).startswith("Refused")
+    assert (await server.aqara_run_scene("Movie")).startswith("Refused")
+    assert (await server.aqara_delete_scene("Movie", confirm=True)).startswith("Refused")
+    assert not [c for c in svc._cloud.calls if c[0] == "POST"]
+
+
+async def test_actions_on_protected_devices_are_refused(svc):
+    lock_action = [{"subjectId": "lumi.lock", "actionName": "Unlock"}]
+    with pytest.raises(WriteRefused, match="sensitive"):
+        await svc.home.save_scene({"name": "Open", "content": lock_action})
+    with pytest.raises(WriteRefused):
+        await svc.home.save_automation({"thenConfig": lock_action}, automation="LP.1")
+    svc.s = _settings(write_denylist=["lumi.plug"])
+    assert (await server.aqara_run_scene("Movie")).startswith("Refused")   # the scene turns the plug off
+    assert not [c for c in svc._cloud.calls if c[0] == "POST"]
+
+
+async def test_delete_needs_confirm(svc):
+    cloud = svc._cloud
+    assert "Not deleted" in await server.aqara_delete_automation("LP.1")
+    assert "Not deleted" in await server.aqara_delete_scene("Movie")
+    assert not [c for c in cloud.calls if c[0] == "POST"]
+    assert (await server.aqara_delete_automation("LP.1", confirm=True)).startswith("OK")
+    assert (await server.aqara_delete_scene("AL.1", confirm=True)).startswith("OK")
+    assert cloud.posts("/ifttt/batch/delete") == [{"linkageIds": ["LP.1"]}]
+    assert cloud.posts("/ifttt/scene/delete") == [{"sceneId": "AL.1"}]
+
+
+async def test_scene_create_update_and_run(svc):
+    cloud = svc._cloud
+    created = json.loads(await server.aqara_save_scene(json.dumps(
+        {"name": "Off", "content": [{"actionId": "A9", "subjectId": "lumi.plug", "actionName": "Turn off"}]})))
+    assert created == {"id": "AL.2", "name": "Off", "created": True, "actions": 1}
+    assert "actionId" not in cloud.posts("/ifttt/scene/create")[0]["content"][0]
+    await svc.home.save_scene({"name": "Cinema"}, scene="Movie")
+    update = cloud.posts("/ifttt/scene/update")[0]
+    assert update["sceneId"] == "AL.1" and update["name"] == "Cinema" and update["content"][0]["actionId"] == "A9"
+    assert (await server.aqara_run_scene("Movie")).startswith("OK")
+    assert cloud.posts("/ifttt/scene/run") == [{"sceneId": "AL.1"}]
+
+
+async def test_bad_definitions(svc):
+    assert "not valid JSON" in await server.aqara_save_scene("{nope")
+    assert "needs 'whenConfig'" in await server.aqara_save_automation(json.dumps({"name": "x"}))
+    assert "enabled must be" in await server.aqara_save_automation("{}", enabled="maybe")
+    with pytest.raises(HomeError):
+        await svc.home.save_scene({"name": "Empty", "content": []})
+
+
+async def test_cloud_error_is_reported(svc):
+    svc._cloud.answers["/app/position/scene/query"] = {"code": 708, "message": "nope"}
+    assert "code 708" in await server.aqara_list_scenes()
+
+
+async def test_history_pages_and_labels(svc):
+    cloud = svc._cloud
+    pages = iter([{"data": [{"resourceId": "4.1.85", "value": "1", "timeStamp": 1797560501760, "sourceType": 10,
+                             "triggerSource": "10,,1,lumi.x.trg=0,,"}] * 300, "scanId": "next"},
+                  {"data": [{"resourceId": "4.1.85", "value": "0", "timeStamp": 1797560501000}], "scanId": ""}])
+    cloud.answers["/res/history/log"] = lambda _b: {"code": 0, "result": next(pages)}
+    out = json.loads(await server.aqara_device_history("Plug", "4.1.85, ", hours=2, limit=400))
+    assert out["count"] == 301 and out["entries"][0]["trigger"] == "10,,1,lumi.x.trg=0,,"
+    first, second = cloud.posts("/res/history/log")
+    assert first["scanId"] == "" and first["size"] == "300" and first["resourceIds"] == ["4.1.85"]
+    assert second["scanId"] == "next" and second["size"] == "100"
+    assert "give at least one" in await server.aqara_device_history("Plug", " ")
+
+
+async def test_statistics_keys(svc):
+    cloud = svc._cloud
+    cloud.answers["/app/view/data/query/new"] = {"code": 0, "result": {"data": [
+        {"dataKey": "1d_0_0.13.85", "value": "5016.25"}]}}
+    out = json.loads(await server.aqara_device_statistics("Plug", "0.13.85,0.12.85", period="day"))
+    assert out["values"] == {"0.13.85": {"value": "5016.25"}, "0.12.85": "no value from the cloud"}
+    bean = cloud.posts("/app/view/data/query/new")[0]["dataInfoBeans"][0]
+    assert bean == {"processMethod": "statisticsMethod", "readKeys": ["1d_0_0.13.85", "1d_0_0.12.85"]}
+    assert "period must be" in await server.aqara_device_statistics("Plug", "0.13.85", period="year")
+
+
+async def test_camera_events_never_return_storage_credentials(svc):
+    svc.devices["lumi1.cam"] = _device("lumi1.cam", "Cam", "lumi.camera.acn010", parent="")
+    svc._cloud.answers["/devex/camera/video/intelligent/query"] = {"code": 0, "result": {
+        "awsSecretKey": "SECRET-1", "sessionToken": "SECRET-2",
+        "cameraFileList": [{"triggerTime": 1797560869068, "deviceId": "lumi1.cam", "deviceName": "Cam",
+                            "videoName": "camera_1.mp4", "awsStsFile": {"awsSecretKey": "SECRET-3"},
+                            "typeListInfo": [{"videoType": 6}]}]}}
+    text = await server.aqara_camera_events("Cam", hours=1)
+    assert "SECRET" not in text
+    event = json.loads(text)["events"][0]
+    assert event["camera"] == "Cam" and event["video_types"] == [6]
+    query = svc._cloud.calls[-1][2]
+    assert query.startswith('aiDataType=0&aiSortType=0&aiTagList=[]&deviceIds=["lumi1.cam"]&endTime=')
+
+
+async def test_firmware_updates(svc):
+    svc._cloud.answers["/ota/query/firmware"] = lambda q: {"code": 0, "result": [
+        {"firmwareType": "main", "firmwareVersion": "4.5.90",
+         "upgradeFirmware": {"firmwareVersion": "4.6.0", "releaseDate": 1797560869068, "updateLog": "Fixes\n bugs"}},
+        {"firmwareType": "mcu", "firmwareVersion": "1", "upgradeFirmware": {}}] if q == "did=lumi1.aa" else []}
+    out = json.loads(await server.aqara_firmware_updates())
+    assert out["checked"] == 1   # only the hub: children are asked by name
+    assert out["devices"][0]["updates"][0]["available"] == "4.6.0"
+    assert json.loads(await server.aqara_firmware_updates("Plug"))["devices"][0]["updates"] == "up to date"
+
+
+async def test_zigbee_map(svc):
+    now = 0.0
+    svc.devices["lumi.sw"].traits = {"1.205.20100": TraitState("lumi.plug", now, "lan"),
+                                     "1.205.33107": TraitState("82", now, "lan")}
+    svc.devices["lumi.plug"].traits = {"1.205.20100": TraitState("lumi1.aa", now, "lan"),
+                                       "1.205.33107": TraitState(201, now, "lan")}
+    svc.devices["lumi.lock"].online = False
+    hub_map = json.loads(await server.aqara_zigbee_map())[0]
+    rows = {r["name"]: r for r in hub_map["devices"]}
+    assert rows["Button"]["via"] == "Plug" and rows["Button"]["lqi"] == 82
+    assert rows["Plug"]["via"] == "Hub" and rows["Plug"]["routes_for"] == 1
+    assert rows["Front door"]["via"] == "unknown" and rows["Front door"]["lqi"] is None
+    assert hub_map["summary"] == {"devices": 3, "direct": 1, "through_a_router": 1, "route_unknown": 1,
+                                  "weak_under_100": 1, "offline": 1, "routers": [["Plug", 1]]}
+    weak = json.loads(await server.aqara_zigbee_map("Hub", weak_below=100))[0]["devices"]
+    assert [r["name"] for r in weak] == ["Button"]
+
+
+async def test_hub_diagnostics(svc):
+    cloud = svc._cloud
+    cloud.answers["/app/dev/query/detail"] = {"code": 0, "result": [
+        {"state": 1, "firmwareVersion": "4.5.90", "mac": "AA", "timeZoneId": "America/Toronto", "subDeviceCount": 3}]}
+    cloud.answers["/res/query/by/resourceId"] = {"code": 0, "result": [
+        {"resourceId": "13.202.85", "value": "0"},
+        {"resourceId": "13.201.700", "value": json.dumps({"list": [{"manufacturer": "HA", "vendor_id": 4939,
+                                                                    "fabric_index": 5, "node_id": "35"}]})}]}
+    svc.devices["lumi.lock"].online = False
+    diag = json.loads(await server.aqara_hub_diagnostics("Hub"))[0]
+    assert diag["firmware"] == "4.5.90" and diag["children"] == 3 and diag["children_offline"] == ["Front door"]
+    assert diag["matter"] == {"pairing_window_open": False,
+                              "controllers": [{"manufacturer": "HA", "vendor_id": 4939, "fabric_index": 5}]}
+    assert diag["lan"] == "not a configured LANLink hub" and diag["firmware_updates"] == []
+
+
+async def test_lock_info_and_presence_zones(svc):
+    cloud = svc._cloud
+    cloud.answers["/dev/lock/user/group/info"] = {"code": 0, "result": [{"typeGroupId": "g1", "typeGroupName": "Marc"}]}
+    cloud.answers["/dev/lock/query"] = {"code": 0, "result": [
+        {"typeGroupId": "g1", "type": 1, "typeName": "Right thumb", "typeValue": 2147549186}]}
+    cloud.answers["/app/lock/res/history/query"] = {"code": 0, "result": {"resultList": [
+        {"timeStamp": 1797558441654, "value": "0b0009a1"}]}}
+    info = json.loads(await server.aqara_lock_info("Front door", history_hours=1))
+    assert info["users"] == [{"user": "Marc", "credentials": [
+        {"type": "fingerprint", "name": "Right thumb", "id": 2147549186}]}]
+    assert info["log"][0]["raw"] == "0b0009a1"
+    cloud.answers["/devex/radar/range/list"] = {"code": 0, "result": [
+        {"rangeId": 1, "regionType": 0, "name": "Shower", "sensitivity": 2, "blockList": [88, 89]}]}
+    zones = json.loads(await server.aqara_presence_zones("Plug"))["zones"]
+    assert zones == [{"id": 1, "name": "Shower", "type": "detection zone", "sensitivity": 2, "cells": [88, 89]}]
+
+
+async def test_catalogue_and_matter_exports(svc):
+    cloud = svc._cloud
+    cloud.answers["/ifttt/subject/trigger/query"] = {"code": 0, "result": {"": [], "lumi.plug": [
+        {"triggerDefinitionId": "TD.on", "triggerName": "Turn on", "rids": ["4.1.85"], "eventType": 0},
+        {"triggerDefinitionId": "TD.is_on", "triggerName": "Is on", "rids": ["4.1.85"], "eventType": 2}]}}
+    cloud.answers["/ifttt/subject/action/query"] = {"code": 0, "result": {"lumi.plug.maus01": [
+        {"actionDefinitionId": "AD.open", "actionName": "Turn on", "rids": ["4.1.85"]}]}}
+    out = json.loads(await server.aqara_automation_catalog("Plug"))
+    assert out["triggers"][1] == {"id": "TD.is_on", "name": "Is on", "rids": ["4.1.85"], "state_condition": True}
+    assert out["actions"] == [{"id": "AD.open", "name": "Turn on", "rids": ["4.1.85"]}]
+    cloud.answers["/dev/signals/detail/list/query"] = {"code": 0, "result": {
+        "scenes": [{"id": "AL.1", "name": "Movie", "icon": "x"}], "sceneLimit": 15, "eventLimit": 15}}
+    cloud.answers["/ifttt/event/list"] = {"code": 0, "result": [{"id": "CL.1", "name": "test"}]}
+    exports = json.loads(await server.aqara_matter_exports())
+    assert exports["home"] == "House" and exports["exported_scenes"] == [{"id": "AL.1", "name": "Movie"}]
+    assert exports["custom_events"] == [{"id": "CL.1", "name": "test"}]

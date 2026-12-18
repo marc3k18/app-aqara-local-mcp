@@ -28,6 +28,7 @@ from typing import Any
 from . import catalogue
 from .camera import Cameras
 from .config import HubTarget, Settings
+from .home import Home
 from .lanlink._compat import Effect
 from .lanlink.cloud_client import AqaraAuthError, AqaraCloudAuthError, AqaraCloudClient, _parse_effects
 from .lanlink.coordinator import HubCoordinator
@@ -135,6 +136,8 @@ class AqaraLocal:
         self._silence_interval: dict[str, float] = {}
         # Camera PTZ and speaker (local, see camera.py).
         self.cameras = Cameras(self)
+        # Automations, scenes, history and the other account-level calls (see home.py).
+        self.home = Home(self)
 
     # ------------------------------------------------------------------ start
 

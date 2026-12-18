@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.6.0 (unreleased)
+
+Account-level features of the Aqara app API, found by reading the other open source Aqara projects (home-assistant-plugins/aquara-local, noodlemctwoodle/Aqara-CloudLink, absent42/Aqara-Firmware-Query, kkrankall/aqara-fp2-sleep, nxm/aqara-doorbell, charles-d-burton/lumicore) and checked on a real account (US region, two Hub M3). All of it is in the new `home.py`.
+
+### Added
+
+- Automations: `aqara_list_automations`, `aqara_get_automation`, `aqara_save_automation` (create or change), `aqara_enable_automation`, `aqara_delete_automation`. Saving keeps the on/off state, which the cloud otherwise resets to on.
+- Scenes: `aqara_list_scenes`, `aqara_get_scene`, `aqara_save_scene`, `aqara_run_scene`, `aqara_delete_scene`.
+- `aqara_automation_catalog`: triggers, conditions and actions each device offers, with ids, parameters and resource ids.
+- `aqara_list_homes`: homes and rooms.
+- `aqara_device_history`: the cloud log of a resource (value, time, trigger source), paged up to 1000 entries.
+- `aqara_device_statistics`: current values and day, week or month totals of the app's device page.
+- `aqara_firmware_updates`: updates offered by the cloud (read-only).
+- `aqara_hub_diagnostics`: hub state, firmware, offline children, weak Zigbee links, LANLink session, Matter controllers.
+- `aqara_zigbee_map`: next hop (`1.205.20100`) and link quality (`1.205.33107`) of every child, from the LAN reports.
+- `aqara_camera_events`, `aqara_presence_zones` (FP2), `aqara_lock_info`, `aqara_matter_exports`: read-only.
+- Safeguards: every account write needs `AQARA_ALLOW_WRITE=true`; deletions need `confirm=true`; an action on a device a direct write would refuse (deny list, allow list, sensitive devices) is refused when saving an automation or a scene and when running a scene. Every account write goes to the audit log.
+
+### Not added
+
+- Running an automation on demand: no call found in the app API. Put the actions in a scene and run it.
+- Hub logs: the hub exposes none; the cloud log per resource is `aqara_device_history`.
+- Writes for presence zones, lock users, Matter signals, device names and rooms, pairing mode, firmware installation, IR remotes: not exposed until each is tested on a real device.
+
 ## 0.5.0 (unreleased)
 
 Options found by comparing this server with the other open source Aqara integrations (Aqara LANLink, Darkdragon14/ha-aqara-devices, XiaomiGateway3, zigbee2mqtt, AqaraPOST and more).
