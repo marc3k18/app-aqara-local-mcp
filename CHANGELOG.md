@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.6.0 (unreleased)
+
+Account-level features of the Aqara app API, found by reading the other open source Aqara projects (home-assistant-plugins/aquara-local, noodlemctwoodle/Aqara-CloudLink, absent42/Aqara-Firmware-Query, kkrankall/aqara-fp2-sleep, nxm/aqara-doorbell, charles-d-burton/lumicore) and checked on a real account (US region, two Hub M3). All of it is in the new `home.py`.
+
+### Added
+
+- Automations: `aqara_list_automations`, `aqara_get_automation`, `aqara_save_automation` (create or change), `aqara_enable_automation`, `aqara_delete_automation`. Saving keeps the on/off state, which the cloud otherwise resets to on.
+- Scenes: `aqara_list_scenes`, `aqara_get_scene`, `aqara_save_scene`, `aqara_run_scene`, `aqara_delete_scene`.
+- `aqara_automation_catalog`: triggers, conditions and actions each device offers, with ids, parameters and resource ids.
+- `aqara_list_homes`: homes and rooms.
+- `aqara_device_history`: the cloud log of a resource (value, time, trigger source), paged up to 1000 entries.
+- `aqara_device_statistics`: current values and day, week or month totals of the app's device page.
+- `aqara_firmware_updates`: updates offered by the cloud (read-only).
+- `aqara_hub_diagnostics`: hub state, firmware, offline children, weak Zigbee links, LANLink session, Matter controllers.
+- `aqara_zigbee_map`: next hop (`1.205.20100`) and link quality (`1.205.33107`) of every child, from the LAN reports.
+- `aqara_camera_events`, `aqara_presence_zones` (FP2), `aqara_lock_info`, `aqara_matter_exports`: read-only.
+- 232 catalogue entries taken from the Aqara app's own list of triggers and actions, for 46 models
+  (`scripts/build_app_options.py`): feeder portions, lock Away and Do Not Disturb modes, alarm and
+  ringtone playback on hubs and cameras, G5 Pro spotlight brightness, thermostat fan mode and presets,
+  speaker controls, and the event resources of every sensor. Triggers are read-only; actions are
+  writable under the usual safeguards, and the value to write is not tested for all of them.
+- `aqara_save_presence_zone`, `aqara_delete_presence_zone`: edit the zones of a Presence Sensor FP2
+  (addresses from sfortis/fp2-companion, MIT). Not tried on a real sensor yet.
+- `aqara_security`: lists the guard modes of the alarm system and their state (checked on a real
+  account), arms or disarms one with `confirm=true` (write not tried yet).
+- `aqara_security_settings`: reads the Security pages of the app (`/app/security/*`, found by a
+  read-only sweep and checked on a real account): entry and exit delays, trigger sensors and sounding
+  devices of each guard mode, siren, alarm lighting, camera privacy and recording, SOS and duress
+  settings, notifications (numbers and addresses masked) and automatic arming. The guard modes
+  are now listed from `/app/security/list/query`.
+- `aqara_set_security_settings`: changes the alarm notifications or the camera privacy and recording
+  rules (read, replace the given values, write the page back; `confirm=true`). The write format was
+  checked on a real account by writing back the values already in place; a real change is not tried.
+  The other Security pages have write addresses too, but the format they expect is not known.
+- Camera privacy masks (`14.127.85` on Doorbell G4, G5 Pro and G100) are a composite setting:
+  `{"masks": [[x, y, width, height], ...]}` replaces the rectangles.
+- Safeguards: every account write needs `AQARA_ALLOW_WRITE=true`; deletions need `confirm=true`; an action on a device a direct write would refuse (deny list, allow list, sensitive devices) is refused when saving an automation or a scene and when running a scene. Every account write goes to the audit log.
+
+### Not added
+
+- Running an automation on demand: no call found in the app API. Put the actions in a scene and run it.
+- Hub logs: the hub exposes none; the cloud log per resource is `aqara_device_history`.
+- Writes for presence zones, lock users, Matter signals, device names and rooms, pairing mode, firmware installation, IR remotes: not exposed until each is tested on a real device.
+
 ## 0.5.0 (unreleased)
 
 Options found by comparing this server with the other open source Aqara integrations (Aqara LANLink, Darkdragon14/ha-aqara-devices, XiaomiGateway3, zigbee2mqtt, AqaraPOST and more).

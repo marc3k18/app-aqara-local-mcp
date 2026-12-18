@@ -27,6 +27,7 @@ Version used: commit `4f972bb1899e0bf0fd351e7ab3aceea7dc66b016` (integration 0.5
 ## New in this project
 
 - `src/aqara_local_mcp/lanlink/_compat.py`: minimal stand-ins for the Home Assistant classes.
+- `home.py`: automations, scenes, history, statistics, firmware, camera events, presence zones, locks and Matter exports through the Aqara app API. No code is copied; the endpoints and payloads were documented by home-assistant-plugins/aquara-local, noodlemctwoodle/Aqara-CloudLink, absent42/Aqara-Firmware-Query, kkrankall/aqara-fp2-sleep, sfortis/fp2-companion (FP2 zone writes), nxm/aqara-doorbell and charles-d-burton/lumicore.
 - `config.py`, `security.py`, `catalogue.py`, `service.py`, `server.py`: the MCP server, sessions with several hubs, port discovery by scanning when mDNS does not cross VLANs, in-memory state, write safeguards, HTTP protection, audit log.
 - `scripts/build_catalogue.py`, `tests/`, documentation and deployment example.
 - `data/overrides.json`: settings found by querying devices through the Aqara cloud, not taken from Aqara LANLink. Entries with a `source` field (added in 0.5.0) are resource ids published by other open source projects: [Darkdragon14/ha-aqara-devices](https://github.com/Darkdragon14/ha-aqara-devices), [AlexxIT/XiaomiGateway3](https://github.com/AlexxIT/XiaomiGateway3) and the Aqara app log strings collected in [sdavides/AqaraPOST-Homeassistant](https://github.com/sdavides/AqaraPOST-Homeassistant). Only the numbers and names are used, no code.

@@ -222,3 +222,25 @@ def test_effect_refused_when_writes_disabled():
     with pytest.raises(WriteRefused):
         asyncio.run(svc.run_light_effect(_device("lumi.light.agl005"), Effect(name="Rainbow", seq_id="12")))
     assert hub.sent == [] and svc._cloud.runs == []  # noqa: SLF001
+
+
+def test_mask_regions_json():
+    meta = {"composite": "mask_regions_json"}
+    wire = '{"regions":[{"color":-16777216,"rect":[1680,360,120,120]}],"visible":1}'
+    assert composites.decode(meta, wire) == {"masks": [[1680, 360, 120, 120]], "visible": True}
+    out = json.loads(composites.merge(meta, wire, {"masks": [[0, 0, 100, 50], [10, 20, 30, 40]]}))
+    assert out == {"regions": [{"color": -16777216, "rect": [0, 0, 100, 50]},
+                               {"color": -16777216, "rect": [10, 20, 30, 40]}], "visible": 1}
+    assert json.loads(composites.merge(meta, wire, {"visible": False}))["visible"] == 0
+    assert json.loads(composites.merge(meta, wire, {"masks": []}))["regions"] == []
+    with pytest.raises(ValueError):
+        composites.merge(meta, wire, {"masks": [[0, 0, 0, 10]]})
+    with pytest.raises(ValueError):
+        composites.merge(meta, wire, {"masks": [[0, 0, 10]]})
+    assert composites.field_changes(meta, '{"masks": []}') == {"masks": []}
+    # A whole value is still written as is.
+    assert composites.field_changes(meta, wire) is None
+    from aqara_local_mcp import catalogue
+    models = catalogue._shipped()["models"]
+    for model in ("lumi.camera.acn010", "lumi.camera.agl002", "lumi.camera.agl005"):
+        assert models[model]["traits"]["14.127.85"]["composite"] == "mask_regions_json"

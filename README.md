@@ -55,6 +55,8 @@ Why not read everything locally? On current M3 firmware, direct LANLink reads of
 
 **Finding the hub.** The LANLink port changes every time the hub reboots. The server finds it by mDNS (`_aqara-setup._tcp`). If the hub is on another VLAN and mDNS does not cross over, it scans the hub's TCP ports and keeps the one that accepts a LANLink handshake. The last known port is cached, so restarts are instant.
 
+**Account features.** Automations, scenes, history, statistics, firmware checks and the other account-level tools call the Aqara cloud on demand, with the same signed requests as the app. Nothing of this is polled in the background.
+
 **Names.** Device values are addressed by numeric paths such as `2.132.32920`. The catalogue inherited from Aqara LANLink (about 380 models) turns them into readable names (`On off`, `Current power`), units, allowed values and whether they are writable.
 
 ## Requirements
@@ -223,7 +225,46 @@ In HTTP mode the server connects to the hubs at startup and keeps collecting eve
 | `aqara_camera_play_sound` | Plays an AAC file (ADTS, AAC-LC, 16 kHz, mono) from `AQARA_SOUNDS_DIR` on a camera speaker, over the LAN. Nothing is converted, so no ffmpeg is needed. Needs writes enabled and the camera allowed as a sensitive device. |
 | `aqara_refresh_inventory` | Reloads the device list from the account and reports LANLink and cloud-only counts |
 
-Example prompts: *"Is anyone in the bathroom?"*, *"What changed in the last ten minutes?"*, *"How much power is the network rack plug drawing?"*, *"Turn off the kitchen ceiling light"* (needs writes enabled).
+### Automations and scenes
+
+These tools use the Aqara app API (the cloud): automations and scenes are stored by the cloud, which pushes them to the hub, and the hub then runs them locally.
+
+| Tool | What it does |
+|---|---|
+| `aqara_list_homes` | Homes of the account and their rooms |
+| `aqara_list_automations` | Automations with name, id, on/off state, group and home. Filter by home, name or group. |
+| `aqara_get_automation` | One automation in plain words: triggers (when), conditions (if), actions (then), the hub that runs it. `raw=true` adds the full definition to edit. |
+| `aqara_save_automation` | Creates an automation, or changes one (only the fields given are replaced). The on/off state is kept: the cloud switches an automation on at every save, so the tool puts it back. Write. |
+| `aqara_enable_automation` | Turns one automation on or off. Write. |
+| `aqara_delete_automation` | Deletes one automation. Nothing is sent without `confirm=true`. Write. |
+| `aqara_list_scenes`, `aqara_get_scene` | Same as above for scenes |
+| `aqara_save_scene` | Creates or changes a scene. Write. |
+| `aqara_run_scene` | Runs a scene now. Write: it acts on real devices. |
+| `aqara_delete_scene` | Deletes one scene. Nothing is sent without `confirm=true`. Write. |
+| `aqara_automation_catalog` | The triggers, conditions and actions a device offers to automations, with their ids, parameters and resource ids. `raw=true` gives the items ready to place in a definition. |
+
+To build an automation, read a similar one with `aqara_get_automation(raw=true)`, take the items of the other devices from `aqara_automation_catalog(raw=true)`, then save. The app API has no call to run an automation on demand: put its actions in a scene and run the scene.
+
+### History, statistics and diagnostics
+
+| Tool | What it does |
+|---|---|
+| `aqara_device_history` | Past values of a device from the cloud log, newest first, with what triggered each change. Takes legacy resource ids (`0.1.85` temperature, `3.1.85` motion or contact, `4.1.85` switch...). |
+| `aqara_device_statistics` | The values of the app's device page: current value, or the cloud's total for the day, the last 7 days or the month (energy). Reaches values the hub does not serve over the LAN. |
+| `aqara_firmware_updates` | Firmware updates offered by the cloud for one device, or for every hub and camera. Read-only: nothing is installed. |
+| `aqara_hub_diagnostics` | Per hub: online state, firmware and offered updates, offline children, weak Zigbee links, LANLink session, Matter controllers paired with the hub and whether its pairing window is open |
+| `aqara_zigbee_map` | Per hub: the router each child goes through and its link quality (LQI), from the hub's LAN reports. `weak_below=100` lists the weak links only. |
+| `aqara_camera_events` | Video events recorded by the cameras (time, camera, type). No image or video is fetched and the storage credentials of the cloud are never returned. |
+| `aqara_presence_zones` | Zones drawn in the app for a presence sensor FP2 (name, type, sensitivity, cells). |
+| `aqara_save_presence_zone` | Create a detection zone on an FP2, or change the name, sensitivity or cells of a zone. |
+| `aqara_delete_presence_zone` | Delete one FP2 zone. Needs `confirm=true`. |
+| `aqara_security` | Guard modes of the alarm system (Basic Guard, Home, Away, Night): state of each, arm or disarm one (`confirm=true`). |
+| `aqara_security_settings` | The Security pages of the app, read-only: entry and exit delays, trigger sensors and sounding devices of each guard mode, siren, alarm lighting, camera privacy and recording, SOS and duress settings, notifications, automatic arming. |
+| `aqara_set_security_settings` | Change the alarm notifications (SMS, e-mail, delay) or the camera privacy and recording rules of the Security pages (`confirm=true`). |
+| `aqara_lock_info` | Users of a door lock and their credentials by name, and the lock's raw event log. Read-only: it cannot lock, unlock or change a user. |
+| `aqara_matter_exports` | What the hub exposes to other Matter controllers: bridge hub, exported scenes and events, custom events |
+
+Example prompts: *"Is anyone in the bathroom?"*, *"What changed in the last ten minutes?"*, *"How much power is the network rack plug drawing?"*, *"Turn off the kitchen ceiling light"* (needs writes enabled), *"Which automations use the veranda button?"*, *"Which Zigbee devices have a weak link?"*, *"When did the garage door open yesterday?"*.
 
 ## Security
 
@@ -235,7 +276,8 @@ Secure by default. Details in [SECURITY.md](SECURITY.md).
 - **Sensitive devices need a second switch:** locks, water valves, hubs, cameras, security stations, garage doors and curtains also require `AQARA_ALLOW_SENSITIVE=true`.
 - **Optional allow and deny lists:** `AQARA_WRITE_ALLOWLIST` limits writes to specific DIDs, `AQARA_WRITE_DENYLIST` blocks some for good, `AQARA_SENSITIVE_ALLOWLIST` opens one sensitive device at a time.
 - **Destructive commands stay read-only:** settings that format, reset, reboot, delete or upgrade are never writable, whatever the catalogue or a local override says.
-- **Audit log:** every write is recorded (time, device, value, hub).
+- **Automations and scenes follow the same switches:** creating, changing, enabling, running and deleting them needs `AQARA_ALLOW_WRITE=true`; a deletion needs `confirm=true`; a scene or automation whose action targets a device that a direct write would refuse (deny list, allow list, sensitive device) is refused too. A scene run by another scene is not inspected.
+- **Audit log:** every write is recorded (time, device, value, hub), and so is every automation or scene saved, enabled, run or deleted.
 - **Secrets stay secret:** the password, the Aqara token and the HTTP token are masked in logs; state files are created with mode 600.
 
 Tip: create a secondary Aqara account, share your home with it, and use that account here.
@@ -259,7 +301,10 @@ Run with `AQARA_LOG_LEVEL=DEBUG` to see every frame (secrets stay masked).
 ## Limitations
 
 - Tested only with Hub M3. Other LANLink hubs are untested.
-- Camera video and snapshots, live two-way audio, scenes and automations are not exposed. The speaker plays prepared AAC files only.
+- Camera video and snapshots and live two-way audio are not exposed. The speaker plays prepared AAC files only.
+- Automations, scenes, history, statistics, firmware, camera events, presence zones, locks and Matter exports go through the Aqara cloud (the app API), not the LAN. They were checked on a US account with two Hub M3.
+- An automation cannot be run on demand (the app API has no such call), a changed automation may leave its group (the tool warns), and the hub keeps no log of its own: `aqara_device_history` reads the cloud log, one resource id at a time.
+- Presence zones and lock users are read-only. Device names, rooms, pairing, firmware installation, IR remotes and unlocking are not exposed.
 - PTZ on the E1 (`lumi.camera.acn006`) is not declared upstream: it is offered, not verified.
 - Camera schedules, indicator light windows and detection regions known upstream are decoded (`fields` in `aqara_get_device`) and can be changed field by field. A detection region stays a bitmap: copy it from one camera to another, or back it up, rather than draw it by hand. Other JSON settings (privacy masks...) are shown raw.
 - Some settings come from other open source integrations (`source_project` in `aqara_get_device`). Most are read-only here until tested on a real device.
