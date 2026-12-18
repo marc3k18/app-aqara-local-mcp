@@ -257,6 +257,21 @@ To build an automation, read a similar one with `aqara_get_automation(raw=true)`
 | `aqara_firmware_updates` | Firmware updates offered by the cloud for one device, or for every hub and camera. Read-only: nothing is installed. |
 | `aqara_hub_diagnostics` | Per hub: online state, firmware and offered updates, offline children, weak Zigbee links, LANLink session, Matter controllers paired with the hub and whether its pairing window is open |
 | `aqara_zigbee_map` | Per hub: the router each child goes through and its link quality (LQI), from the hub's LAN reports. `weak_below=100` lists the weak links only. |
+| `aqara_home_overview` | Per home: time zone and automatic daylight saving, the people it is shared with (account masked), devices the cloud reports offline or with a low battery, models running mixed firmware versions |
+| `aqara_account` | Region, server and kind of account, phones signed in, feature flags, and the number of devices, automations and scenes per home. Nothing that identifies the owner. |
+| `aqara_energy` | The Energy page of the app, one `view` at a time: `overview` (kWh and bill of the month), `trend` per day or month, `rooms`, `types`, `devices`, `hours`, `savings`, `load_power`, `bound_devices`, `settings` |
+| `aqara_energy_price` | The electricity price of the Energy page: currency, kind of rate and its prices |
+| `aqara_set_energy_price` | Changes the electricity price (currency, type, rate). Nothing is sent without `confirm=true`. Write. |
+| `aqara_set_energy_settings` | Changes Energy settings: reminder limits, management switches, dynamic price, power per switch channel, main and bound devices, which devices are counted. Nothing is sent without `confirm=true`. Write. |
+| `aqara_firmware_auto_update` | Every update waiting on the account and the automatic update switch with its time window; with `enabled`, `start` or `end`, changes it (`confirm=true`). |
+| `aqara_upgrade_firmware` | Starts the update the cloud offers for one device, as the Update button of the app. Nothing is sent without `confirm=true`; hubs, cameras and locks follow the sensitive-device safeguard. Write. |
+| `aqara_messages` | The message centre: unread counts per tab and per home, latest entries |
+| `aqara_notification_settings` | The notification switches of the account (general, alarm, per home, per device); with `code` and `on`, changes a general switch (`confirm=true`). |
+| `aqara_device_network` | The network a hub or camera is on: LAN address, MAC, Wi-Fi name, access point, router, public address |
+| `aqara_offline_reason` | Why the cloud thinks a device is offline and what the app advises |
+| `aqara_thread_network` | The Thread networks of the home (name, PAN id). The credentials are never returned. |
+| `aqara_weather` | The hourly forecast the app shows for the city of the home |
+| `aqara_model_info` | What the cloud says a model can do: Matter, Thread border router, HomeKit, access mode, offline delay |
 | `aqara_camera_events` | Video events recorded by the cameras (time, camera, type, clip name and length). The storage credentials of the cloud are never returned. |
 | `aqara_camera_event_image` | The picture of a recorded event, fetched from the Aqara cloud storage and decrypted by this server. Returned as an image; `save=true` also keeps the JPEG in `AQARA_MEDIA_DIR`. |
 | `aqara_camera_event_clip` | The video clip of a recorded event (MP4, H.264 and AAC), decrypted and saved in `AQARA_MEDIA_DIR`. With the `video` extra it also returns a few pictures spread over the clip. |
@@ -342,6 +357,8 @@ src/aqara_local_mcp/
   catalogue.py    catalogue lookups and local overrides
   config.py       environment settings
   service.py      login, hub sessions, state, events, writes
+  energy.py       the Energy page of the app (consumption, price, settings)
+  account.py      home, account, messages, notifications, network, firmware pages
   media.py        camera event pictures and clips (cloud storage), live RTSP picture
   server.py       MCP tools and transports
   security.py     HTTP bearer token, IP allow list, log masking
