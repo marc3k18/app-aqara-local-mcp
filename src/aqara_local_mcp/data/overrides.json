@@ -1663,7 +1663,8 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "same family",
-    "writable": true
+    "writable": true,
+    "composite": "mask_regions_json"
    },
    "14.149.85": {
     "name": "PIR detection time interval",
@@ -2678,7 +2679,8 @@
     "kind": "setting",
     "name_guessed": true,
     "name_from": "same family",
-    "writable": true
+    "writable": true,
+    "composite": "mask_regions_json"
    },
    "14.149.85": {
     "name": "PIR detection time interval",
@@ -3840,6 +3842,13 @@
     "kind": "setting",
     "writable": true,
     "source": "Aqara app automation catalogue (AD.set_ir_cut_on, AD.set_ir_cut_on_off, AD.set_full_color_on); value to write not given by the app, write not tested"
+   },
+   "14.127.85": {
+    "name": "Privacy Mask Area",
+    "resource_code": "Privacy Mask Area",
+    "kind": "setting",
+    "writable": true,
+    "composite": "mask_regions_json"
    }
   },
   "lumi.camera.gwpgl1": {

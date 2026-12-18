@@ -16,6 +16,17 @@ Account-level features of the Aqara app API, found by reading the other open sou
 - `aqara_hub_diagnostics`: hub state, firmware, offline children, weak Zigbee links, LANLink session, Matter controllers.
 - `aqara_zigbee_map`: next hop (`1.205.20100`) and link quality (`1.205.33107`) of every child, from the LAN reports.
 - `aqara_camera_events`, `aqara_presence_zones` (FP2), `aqara_lock_info`, `aqara_matter_exports`: read-only.
+- 232 catalogue entries taken from the Aqara app's own list of triggers and actions, for 46 models
+  (`scripts/build_app_options.py`): feeder portions, lock Away and Do Not Disturb modes, alarm and
+  ringtone playback on hubs and cameras, G5 Pro spotlight brightness, thermostat fan mode and presets,
+  speaker controls, and the event resources of every sensor. Triggers are read-only; actions are
+  writable under the usual safeguards, and the value to write is not tested for all of them.
+- `aqara_save_presence_zone`, `aqara_delete_presence_zone`: edit the zones of a Presence Sensor FP2
+  (addresses from sfortis/fp2-companion, MIT). Not tried on a real sensor yet.
+- `aqara_security`: lists the guard modes of the alarm system and their state (checked on a real
+  account), arms or disarms one with `confirm=true` (write not tried yet).
+- Camera privacy masks (`14.127.85` on Doorbell G4, G5 Pro and G100) are a composite setting:
+  `{"masks": [[x, y, width, height], ...]}` replaces the rectangles.
 - Safeguards: every account write needs `AQARA_ALLOW_WRITE=true`; deletions need `confirm=true`; an action on a device a direct write would refuse (deny list, allow list, sensitive devices) is refused when saving an automation or a scene and when running a scene. Every account write goes to the audit log.
 
 ### Not added

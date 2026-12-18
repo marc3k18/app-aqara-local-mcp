@@ -416,3 +416,42 @@ def test_build_app_options_script():
     assert out["4.9.85"]["on_value"] == "1" and "not tested" in out["4.9.85"]["source"]
     assert out["14.164.85"]["enum_values"] == {"0": "Auto", "1": "On"}
     assert "enum_values" not in out["14.3.85"]
+
+
+def _guard_cloud(svc):
+    cloud = svc._cloud
+    cloud.automation = dict(cloud.automation, whenConfig={"content": [
+        {"subjectId": "L.102", "subjectModel": "app.ifttt.position_user_alert", "subjectName": "Away Mode"}]})
+    cloud.answers["/ifttt/subject/action/query"] = lambda q: (
+        {"code": 0, "result": {"x": [{"actionDefinitionId": "AD.app.ifttt.open"}]}}
+        if any(f"subjectId=L.{n}" in q for n in (100, 101, 102, 103)) else {"code": 755, "message": "no permission"})
+    cloud.answers["/res/query/by/resourceId"] = lambda body: {"code": 0, "result": [
+        {"resourceId": "130.0.85", "value": "1" if body["data"][0]["subjectId"] == "L.100" else "0"},
+        {"resourceId": "130.2.85", "value": "0"}]}
+    return cloud
+
+
+async def test_security_modes_are_found_next_to_one_seen_in_an_automation(svc):
+    cloud = _guard_cloud(svc)
+    out = json.loads(await server.aqara_security())
+    assert [(m["id"], m["name"], m["armed"]) for m in out["modes"]] == [
+        ("L.100", "Basic Guard (24/7)", True), ("L.101", "Home Mode", False),
+        ("L.102", "Away Mode", False), ("L.103", "Night Mode", False)]
+    assert out["modes"][0]["alarm_sounding"] is False
+    # The second call does not read the automations again.
+    before = len(cloud.calls)
+    await server.aqara_security()
+    assert not [c for c in cloud.calls[before:] if c[1] == "/ifttt/linkage/pro/wit/detail"]
+
+
+async def test_security_arm_needs_confirm_and_writes(svc):
+    cloud = _guard_cloud(svc)
+    msg = await server.aqara_security("night", arm=True)
+    assert msg.startswith("Nothing sent") and not [c for c in cloud.calls if c[0] == "POST" and c[1] == "/res/write"]
+    out = json.loads(await server.aqara_security("night", arm=True, confirm=True))
+    write = next(c for c in cloud.calls if c[1] == "/res/write")
+    assert json.loads(write[3]) == {"subjectId": "L.103", "data": {"130.0.85": "1"}}
+    assert out["sent"] == "arm" and out["mode"] == "Night Mode"
+    svc.s = _settings(allow_write=False)
+    assert (await server.aqara_security("away", arm=False, confirm=True)).startswith("Refused")
+    assert "Give the guard mode" in await server.aqara_security(arm=True, confirm=True)

@@ -255,7 +255,10 @@ To build an automation, read a similar one with `aqara_get_automation(raw=true)`
 | `aqara_hub_diagnostics` | Per hub: online state, firmware and offered updates, offline children, weak Zigbee links, LANLink session, Matter controllers paired with the hub and whether its pairing window is open |
 | `aqara_zigbee_map` | Per hub: the router each child goes through and its link quality (LQI), from the hub's LAN reports. `weak_below=100` lists the weak links only. |
 | `aqara_camera_events` | Video events recorded by the cameras (time, camera, type). No image or video is fetched and the storage credentials of the cloud are never returned. |
-| `aqara_presence_zones` | Zones drawn in the app for a presence sensor FP2 (name, type, sensitivity, cells). Read-only. |
+| `aqara_presence_zones` | Zones drawn in the app for a presence sensor FP2 (name, type, sensitivity, cells). |
+| `aqara_save_presence_zone` | Create a detection zone on an FP2, or change the name, sensitivity or cells of a zone. |
+| `aqara_delete_presence_zone` | Delete one FP2 zone. Needs `confirm=true`. |
+| `aqara_security` | Guard modes of the alarm system (Basic Guard, Home, Away, Night): state of each, arm or disarm one (`confirm=true`). |
 | `aqara_lock_info` | Users of a door lock and their credentials by name, and the lock's raw event log. Read-only: it cannot lock, unlock or change a user. |
 | `aqara_matter_exports` | What the hub exposes to other Matter controllers: bridge hub, exported scenes and events, custom events |
 

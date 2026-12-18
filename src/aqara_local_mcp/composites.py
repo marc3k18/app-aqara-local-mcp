@@ -198,8 +198,46 @@ class PtzPresetJson(Codec):
         return {"mode": 0, "x": 999, "y": 999}
 
 
+class MaskRegionsJson(Codec):
+    """Privacy masks: ``{"regions": [{"color": <int>, "rect": [x, y, width, height]}], "visible": 0|1}``.
+
+    Rectangles are in pixels of the camera picture (seen on a Doorbell G4: 1920 x 1080).
+    ``masks`` replaces the whole list; an empty list removes every mask.
+    """
+
+    name = "mask_regions_json"
+    fields = {"masks": "list of [x, y, width, height] in picture pixels; replaces all masks, [] removes them",
+              "visible": "true or false: masks applied to the picture"}
+    _BLACK = -16777216
+    _MAX = 10
+
+    def decode(self, wire: str) -> dict[str, Any]:
+        d = json.loads(wire)
+        return {"masks": [[int(n) for n in r["rect"]] for r in d.get("regions") or []],
+                "visible": bool(int(d.get("visible", 1)))}
+
+    def encode(self, f: dict[str, Any]) -> str:
+        masks = f["masks"]
+        if isinstance(masks, str):
+            masks = json.loads(masks)
+        if not isinstance(masks, list) or len(masks) > self._MAX:
+            raise ValueError(f"masks must be a list of at most {self._MAX} rectangles")
+        regions = []
+        for rect in masks:
+            if not isinstance(rect, (list, tuple)) or len(rect) != 4:
+                raise ValueError("each mask is [x, y, width, height]")
+            x, y = _int(rect[0], 0, 8192, "x"), _int(rect[1], 0, 8192, "y")
+            w, h = _int(rect[2], 1, 8192, "width"), _int(rect[3], 1, 8192, "height")
+            regions.append({"color": self._BLACK, "rect": [x, y, w, h]})
+        return json.dumps({"regions": regions, "visible": 1 if _bool(f.get("visible", True)) else 0},
+                          separators=(",", ":"))
+
+    def defaults(self) -> dict[str, Any]:
+        return {"masks": [], "visible": True}
+
+
 CODECS: dict[str, Codec] = {c.name: c for c in (PackedPeriod(), Brightness(), ScheduleJson(), RegionJson(),
-                                                 BboxRegionJson(), PtzPresetJson())}
+                                                 BboxRegionJson(), PtzPresetJson(), MaskRegionsJson())}
 
 
 def codec_for(meta: dict[str, Any]) -> Codec | None:

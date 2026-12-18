@@ -816,6 +816,41 @@ def _hubs_for(hub: str) -> list:
 
 
 @mcp.tool()
+async def aqara_security(mode: str = "", arm: bool | None = None, home: str = "", confirm: bool = False) -> str:
+    """The alarm system of the Aqara app: guard modes (Basic Guard, Home, Away, Night) and their state.
+
+    Without arm: lists the guard modes of each home, whether each is armed and whether its
+    alarm is sounding. The first call reads the automations to find the modes and can take
+    20 seconds; a home where no automation uses a guard mode shows none.
+    mode + arm=true/false: arms or disarms that mode (name or id). confirm must be true,
+    otherwise nothing is sent. Arming can set off sirens and notifications and disarming
+    turns protection off: ask the user first.
+    What each mode watches, the entry and exit delays and the notifications are set in the
+    Aqara app; the alarm sound of a hub is in its own settings (aqara_get_device).
+    """
+    if err := await _ready():
+        return err
+    if arm is None:
+        modes = await _home_call(service.home.security_modes(home))
+        return modes if isinstance(modes, str) else _out({"count": len(modes), "modes": modes})
+    if not mode.strip():
+        return "Give the guard mode to arm or disarm (name or id)."
+    row = await _home_call(service.home.find_guard_mode(mode, home))
+    if isinstance(row, str):
+        return row
+    verb = "arm" if arm else "disarm"
+    if not confirm:
+        return (f"Nothing sent. This would {verb} {row['name']!r} ({row['id']}, home {row['home']}). "
+                "Call again with confirm=true once the user agrees.")
+    done = await _home_call(service.home.arm_guard_mode(row, arm))
+    if isinstance(done, str):
+        return done
+    after = await _home_call(service.home.security_modes(row["home_id"]))
+    state = next((m["armed"] for m in after if m["id"] == row["id"]), None) if isinstance(after, list) else None
+    return _out({"sent": verb, "mode": row["name"], "id": row["id"], "armed_now": state})
+
+
+@mcp.tool()
 async def aqara_hub_diagnostics(hub: str = "") -> str:
     """Health of the hubs: online state, firmware and offered updates, child devices that are
     offline, weak Zigbee links, LANLink session, Matter controllers paired with the hub.

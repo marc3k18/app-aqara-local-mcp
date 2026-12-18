@@ -41,6 +41,13 @@ PRESENCE_REGION_TYPES = {0: "detection zone", 1: "interference source", 2: "entr
 _CONFIGS = ("whenConfig", "ifConfig", "thenConfig")
 
 
+GUARD_MODEL = "app.ifttt.position_user_alert"
+GUARD_ARMED = "130.0.85"
+GUARD_ALARM = "130.2.85"
+# Order of the four modes of a home, by subject number (checked on one account: the third is Away, the fourth Night).
+GUARD_NAMES = ("Basic Guard (24/7)", "Home Mode", "Away Mode", "Night Mode")
+
+
 class HomeError(Exception):
     """The Aqara cloud refused a request, or the request made no sense."""
 
@@ -99,6 +106,7 @@ class Home:
         self.svc = service
         self._homes: list[dict[str, Any]] = []
         self._homes_time = 0.0
+        self._guard_ids: dict[str, list[tuple[str, str]]] = {}
 
     # ------------------------------------------------------------------ transport
 
@@ -383,6 +391,74 @@ class Home:
         self._check_account_write()
         await self.post("/ifttt/scene/delete", {"sceneId": row["id"]})
         self.svc._audit({"action": "scene_delete", "id": row["id"], "name": row["name"]})  # noqa: SLF001
+
+    # ------------------------------------------------------------------ security (guard modes)
+
+    async def security_modes(self, home: str = "", refresh: bool = False) -> list[dict[str, Any]]:
+        """Guard modes of the alarm system, with their state.
+
+        The app has no known address that lists them. Each mode is a subject ``L.<number>`` of
+        model ``app.ifttt.position_user_alert``; the four modes of a home have consecutive
+        numbers. One is found in an automation that uses a guard mode, the others next to it.
+        Resource ``130.0.85`` is 1 while the mode is armed, ``130.2.85`` 1 while the alarm sounds.
+        """
+        out = []
+        for h in await self.pick_homes(home):
+            ids = None if refresh else self._guard_ids.get(h["id"])
+            if ids is None:
+                ids = await self._find_guard_ids(h)
+                self._guard_ids[h["id"]] = ids
+            for sid, name in ids:
+                try:
+                    values = await self.resources(sid, [GUARD_ARMED, GUARD_ALARM])
+                except HomeError:
+                    values = {}
+                out.append({"id": sid, "name": name, "home": h["name"], "home_id": h["id"],
+                            "armed": str(values.get(GUARD_ARMED)) == "1" if GUARD_ARMED in values else None,
+                            "alarm_sounding": str(values.get(GUARD_ALARM)) == "1" if GUARD_ALARM in values else None})
+        return out
+
+    async def _find_guard_ids(self, home: dict[str, Any]) -> list[tuple[str, str]]:
+        names: dict[str, str] = {}
+        for row in await self.automations(home["id"]):
+            detail = await self.get("/ifttt/linkage/pro/wit/detail", linkageId=row["id"]) or {}
+            for part in ("whenConfig", "ifConfig", "thenConfig"):
+                for item in (detail.get(part) or {}).get("content") or []:
+                    if item.get("subjectModel") == GUARD_MODEL and item.get("subjectId"):
+                        names.setdefault(str(item["subjectId"]), str(item.get("subjectName") or ""))
+            if names:
+                break
+        if not names:
+            return []
+        seed = next(iter(names))
+        try:
+            number = int(seed.removeprefix("L."))
+        except ValueError:
+            return [(seed, names[seed])]
+        found = {number}
+        for step in (-1, 1):
+            n = number + step
+            while abs(n - number) < 4:
+                try:
+                    if not await self.catalogue(f"L.{n}", "action"):
+                        break
+                except HomeError:
+                    break
+                found.add(n)
+                n += step
+        ordered = sorted(found)
+        defaults = GUARD_NAMES if len(ordered) == len(GUARD_NAMES) else ()
+        return [(f"L.{n}", names.get(f"L.{n}") or (defaults[i] if defaults else f"Guard mode {i + 1}"))
+                for i, n in enumerate(ordered)]
+
+    async def find_guard_mode(self, mode: str, home: str = "") -> dict[str, Any]:
+        return self._pick(await self.security_modes(home), mode, "guard mode")
+
+    async def arm_guard_mode(self, row: dict[str, Any], armed: bool) -> None:
+        """Arm or disarm one guard mode by writing its ``130.0.85`` resource."""
+        self._check_account_write()
+        await self.post("/res/write", {"subjectId": row["id"], "data": {GUARD_ARMED: "1" if armed else "0"}})
+        self.svc._audit({"action": "guard_mode", "id": row["id"], "name": row["name"], "armed": armed})  # noqa: SLF001
 
     # ------------------------------------------------------------------ catalogue
 
