@@ -1378,6 +1378,43 @@ class Home:
                            "summary": item.get("videoAITitle") or "", "has_sub_events": bool(item.get("hasSubEvent"))})
         return events
 
+    async def camera_ai_overview(self, home_id: str) -> dict[str, Any]:
+        """What the account knows for its cameras: AI switches per camera, known faces (names only), search tags."""
+        cameras = await self.get("/devex/camera/video/position/devices", positionId=home_id) or []
+        faces = await self.get("/app/face/info", positionId=home_id) or []
+        limit = await self.get("/app/face/limit", positionId=home_id) or {}
+        tags = (await self.get("/devex/camera/video/intelligent/tags", positionId=home_id) or {}).get("tagList") or []
+        return {
+            "cameras": [{"name": c.get("deviceName"), "did": c.get("deviceId"), "model": c.get("model"),
+                         "room": c.get("roomName"), "online": bool(c.get("onlineState")),
+                         "ai_search": bool(c.get("searchSwitchState")), "ai_summary": bool(c.get("summarySwitchState"))}
+                        for c in cameras if isinstance(c, dict)],
+            # Only the name and the id: the picture links and their keys stay in the cloud answer.
+            "known_faces": [{"id": str(f.get("faceId")), "name": f.get("faceName")} for f in faces if isinstance(f, dict)],
+            "known_faces_limit": limit.get("markLimitNumber"),
+            "search_tags": [{"group": g.get("tagGroupName"),
+                             "tags": [t.get("tagName") for t in g.get("subTags") or [] if isinstance(t, dict)]}
+                            for g in tags if isinstance(g, dict)],
+        }
+
+    async def camera_detections(self, did: str) -> list[dict[str, Any]]:
+        """The AI detections the app offers for one camera, each with the resource that switches it."""
+        result = await self.get("/devex/camera/video/cloud/type", deviceId=did) or []
+        return [{"name": t.get("name"), "resource": t.get("attr"), "on": bool(t.get("value")), "video_type": t.get("videoType")}
+                for t in result if isinstance(t, dict)]
+
+    async def camera_cruises(self, did: str) -> list[dict[str, Any]]:
+        """Cruise paths of a pan/tilt camera.
+
+        Only call it for a camera that pans: on a first read the cloud CREATES a "Default" cruise and the five
+        factory positions for the camera (seen on a doorbell, 2026-12-18).
+        """
+        result = await self.get("/devex/camera/ptz/cruise/list", did=did) or []
+        return [{"id": c.get("id"), "name": c.get("name"), "selected": bool(c.get("choose")),
+                 "stops": [{"position": p.get("name"), "seconds": p.get("duration")}
+                           for p in c.get("positionList") or [] if isinstance(p, dict)]}
+                for c in result if isinstance(c, dict)]
+
     async def presence_zones(self, did: str) -> list[dict[str, Any]]:
         result = await self.get("/devex/radar/range/list", deviceId=did)
         return [{"id": z.get("rangeId"), "name": z.get("name"),
