@@ -13,7 +13,7 @@ from typing import Any
 from mcp.server.mcpserver import Image, MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from . import __version__, camera, catalogue, composites, media
+from . import __version__, account, camera, catalogue, composites, energy, media
 from .camera import is_camera as _is_camera
 from .config import Settings
 from .home import STAT_PERIODS, HomeError, describe_item
@@ -921,6 +921,341 @@ async def aqara_hub_diagnostics(hub: str = "") -> str:
             diag["state_changed"] = _when(diag.pop("state_changed_ms", None))
         out.append(diag if isinstance(diag, dict) else {"name": h.name, "error": diag})
     return _out(out)
+
+
+@mcp.tool()
+async def aqara_home_overview(home: str = "") -> str:
+    """The home as the Aqara account sees it: time zone, the people it is shared with, and the
+    devices that need attention.
+
+    Per home: time zone and automatic daylight saving, number of rooms, members (name, masked
+    account, permission, state), the devices the cloud reports offline or with a low battery,
+    and the models whose devices run different firmware versions. Counts every device of the
+    app, the cloud-only ones included. home: name or id (every home when empty). Read-only.
+    """
+    if err := await _ready():
+        return err
+    rows = await _home_call(account.home_overview(service.home, home))
+    if isinstance(rows, str):
+        return rows
+    for row in rows:
+        row["created"] = _when(row.pop("created_ms", None))
+        for member in row["members"]:
+            member["since"] = _when(member.pop("since_ms", None))
+    return _out(rows)
+
+
+@mcp.tool()
+async def aqara_energy(view: str = "overview", home: str = "", start: str = "", end: str = "",
+                       period: str = "day", cost: bool = False, device: str = "") -> str:
+    """The Energy page of the Aqara app (Entire-Home Energy Consumption). Read-only.
+
+    view:
+    - "overview": kWh and bill of the month, the last days, energy saved, reminder limits.
+    - "trend": kWh and cost per day (period="day") or per month ("month") from start to end.
+    - "rooms": consumption per room from start to end (cost=true for money instead of kWh).
+    - "types": consumption per kind of device (lights and switches, other).
+    - "devices": every device for one day or month (end, default today) with its change since
+      another one (start, default the day or month before); cost=true for money.
+    - "hours": hour by hour for one day (end, default yesterday), with the price applied.
+    - "savings": energy saved: trend, rooms, devices and the automations that saved it.
+    - "load_power": Power Settings: the watts declared for each switch channel.
+    - "bound_devices": Main & Bound Devices; with device=<did of a main device>, the devices
+      that can be bound to it and which are.
+    - "settings": reminder limits, management switches, dynamic price, saving preferences.
+    start, end: YYYY-MM-DD (default the last 7 days). home: needed with several homes.
+    The price itself is in aqara_energy_price.
+    """
+    if err := await _ready():
+        return err
+    out = await _home_call(energy.report(service.home, view, home, start, end, period, cost, device))
+    return out if isinstance(out, str) else _out(out)
+
+
+@mcp.tool()
+async def aqara_energy_price(home: str = "") -> str:
+    """The electricity price set on the energy page of the Aqara app (Electricity Price
+    Management): currency, kind of rate (fixed, tiered, time of use) and its prices, as the
+    app stores them. home: name or id (every home when empty). Read-only.
+    """
+    if err := await _ready():
+        return err
+    rows = await _home_call(energy.price(service.home, home))
+    return rows if isinstance(rows, str) else _out(rows)
+
+
+@mcp.tool()
+async def aqara_set_energy_price(price: dict[str, Any], home: str = "", confirm: bool = False) -> str:
+    """Change the electricity price of the energy page of the app.
+
+    price: the parts to replace, with the names aqara_energy_price returns: "currency"
+    ({"isCustom": false, "content": "CAD"}), "type" ("TIERED"...), "detail" (the rate itself:
+    give it whole, it replaces the stored one). The rest is written back as read.
+    home: needed when the account has several homes. Without confirm=true nothing is sent and
+    the answer shows what would change. The request is the one the page of the app sends; it
+    was not tried on a real account, so the answer reads the price back after a change.
+    """
+    if err := await _ready():
+        return err
+    out = await _home_call(energy.set_price(service.home, price, home, send=confirm))
+    if isinstance(out, str):
+        return out
+    if not out["changes"]:
+        return f"Nothing to change: the price of {out['home']} already has these values."
+    if not out["sent"]:
+        return _out({**out, "note": "Nothing sent. Call again with confirm=true once the user agrees."})
+    return _out(out)
+
+
+@mcp.tool()
+async def aqara_set_energy_settings(settings: dict[str, Any], home: str = "", confirm: bool = False) -> str:
+    """Change settings of the energy page of the app (Energy Consumption Settings).
+
+    settings, any of:
+    - "daily_limit_kwh", "monthly_limit_kwh": Energy Consumption Reminder (0 = off).
+    - "statistics_flags": 0 to 3, the two switches of Energy Consumption Management (one bit
+      each; aqara_energy view="settings" shows the current value).
+    - "dynamic_price": true or false.
+    - "load_power": Power Settings, [{"deviceId", "loadSlots": [{"loadId", "loadPower"}]}]
+      with the ids of aqara_energy view="load_power" (watts).
+    - "bound_devices": [{"deviceId": <main device>, "slaveDeviceIds": [...]}] (at most 20;
+      the list replaces the bound devices of that main device).
+    - "device_statistics": [{"deviceId", "deviceClassification": "LIGHT_AND_SWITCH" or
+      "OTHER", "statEnabled": true or false}] to count a device or not.
+    home: needed with several homes. Without confirm=true nothing is sent and the answer
+    shows what would change. The requests are the ones the page of the app sends; none was
+    tried on a real account, so check with aqara_energy after a change.
+    """
+    if err := await _ready():
+        return err
+    out = await _home_call(energy.set_settings(service.home, settings, home, send=confirm))
+    if isinstance(out, str):
+        return out
+    if not out["changes"]:
+        return f"Nothing to change: the energy settings of {out['home']} already have these values."
+    if not out["sent"]:
+        return _out({**out, "note": "Nothing sent. Call again with confirm=true once the user agrees."})
+    return _out(out)
+
+
+@mcp.tool()
+async def aqara_device_network(device: str = "") -> str:
+    """The network a hub or a camera is on, as the Aqara cloud sees it: LAN address, MAC
+    address, Wi-Fi name, access point (BSSID), router and public address.
+
+    device: name or DID. Empty lists every device with its own connection (hubs, cameras).
+    Zigbee children have no network of their own: see aqara_zigbee_map. Read-only.
+    """
+    if err := await _ready():
+        return err
+    if device.strip():
+        try:
+            targets = [service.find_device(device)]
+        except LookupError as exc:
+            return str(exc)
+    else:
+        targets = [d for d in service.devices.values() if not d.parent or d.did in service.hubs]
+    rows = []
+    for d in sorted(targets, key=lambda x: x.name):
+        net = await _home_call(account.device_network(service.home, d.did))
+        row: dict[str, Any] = {"name": d.name, "model": d.model, "online": d.online}
+        if isinstance(net, str):
+            row["error"] = net
+        elif net:
+            row.update(net)
+        else:
+            row["network"] = "nothing reported (not a device with its own connection)"
+        rows.append(row)
+    return _out(rows)
+
+
+@mcp.tool()
+async def aqara_model_info(device: str) -> str:
+    """What the Aqara cloud says a model can do: Matter bridge or controller, Thread border
+    router, HomeKit, how it joins (access mode), after how long it is shown offline, its
+    commercial name and reference.
+
+    device: a device name or DID, or a model name such as lumi.gateway.acn012. Read-only.
+    """
+    if err := await _ready():
+        return err
+    try:
+        model = service.find_device(device).model
+    except LookupError:
+        model = device.strip()
+    rows = await _home_call(account.model_info(service.home, [model]))
+    if isinstance(rows, str):
+        return rows
+    return _out(rows[0]) if rows else f"The cloud knows no model named {model!r}."
+
+
+@mcp.tool()
+async def aqara_upgrade_firmware(device: str, confirm: bool = False) -> str:
+    """Start the firmware update the Aqara cloud offers for one device.
+
+    device: name or DID. Without confirm=true nothing is sent: the answer lists the offered
+    update (version, notes). With confirm=true the update starts, as the Update button of the
+    app does; the device restarts and is unreachable for a few minutes, and a hub takes its
+    children with it. Follows the write safeguards (hubs, cameras and locks are sensitive
+    devices). Check the result later with aqara_firmware_updates. Ask the user first.
+    Not tried on a real device yet: no update was on offer when this was written.
+    """
+    if err := await _ready():
+        return err
+    try:
+        d = service.find_device(device)
+    except LookupError as exc:
+        return str(exc)
+    out = await _home_call(account.upgrade_firmware(service.home, d, send=confirm))
+    if isinstance(out, str):
+        return out
+    for offer in out["updates"]:
+        offer["released"] = _when(offer.pop("released_ms", None))
+    if not out["updates"]:
+        return f"{d.name} is up to date ({d.firmware}): the cloud offers no update."
+    if not out["sent"]:
+        return _out({**out, "note": "Nothing sent. Call again with confirm=true once the user agrees."})
+    return _out(out)
+
+
+@mcp.tool()
+async def aqara_firmware_auto_update(enabled: bool | None = None, start: str = "", end: str = "",
+                                     confirm: bool = False) -> str:
+    """Automatic firmware updates of the account, and every update waiting on it.
+
+    With no argument: the updates the cloud offers on the whole account (what the Firmware
+    update page of the app lists) and the automatic update switch with its time window.
+    enabled, start, end (HH:MM): change the switch or the window; without confirm=true
+    nothing is sent. The change request sends the fields the read returns; it was not tried
+    on a real account, so the answer reads the setting back.
+    """
+    if err := await _ready():
+        return err
+    if enabled is None and not start and not end:
+        out = await _home_call(account.firmware_overview(service.home))
+        return out if isinstance(out, str) else _out(out)
+    out = await _home_call(account.set_auto_upgrade(service.home, enabled, start, end, send=confirm))
+    if isinstance(out, str):
+        return out
+    if not out["changes"]:
+        return "Nothing to change: automatic updates already have these values."
+    if not out["sent"]:
+        return _out({**out, "note": "Nothing sent. Call again with confirm=true once the user agrees."})
+    return _out(out)
+
+
+@mcp.tool()
+async def aqara_messages() -> str:
+    """The message centre of the Aqara app: unread counts per tab (System, Invite, Push) and
+    per home, and the latest entry of each kind of message. Read-only."""
+    if err := await _ready():
+        return err
+    out = await _home_call(account.messages(service.home))
+    if isinstance(out, str):
+        return out
+    names = {h["id"]: h["name"] for h in await service.home.homes()}
+    for row in out["homes"]:
+        row["home"] = names.get(row.pop("home_id"), "?")
+    for row in out["latest"]:
+        row["time"] = _when(row.pop("time_ms", None))
+    return _out(out)
+
+
+@mcp.tool()
+async def aqara_notification_settings(code: int | None = None, on: bool | None = None, confirm: bool = False) -> str:
+    """The notification switches of the Aqara account, and turning a general one on or off.
+
+    With no argument: the general switches (system, device messages, automation pushes,
+    energy reminders...) and the alarm ones, each with its code, then the push switch of each
+    home and the devices whose push is off or paused. code + on: change one general switch; without
+    confirm=true nothing is sent. The change request is deduced from the read (code and
+    status) and was not tried on a real account: the answer reads the switch back.
+    """
+    if err := await _ready():
+        return err
+    if code is None or on is None:
+        out = await _home_call(account.push_settings(service.home))
+        if isinstance(out, str):
+            return out
+        for row in out["devices_off_or_paused"]:
+            row["paused_until"] = _when(row.pop("paused_until_ms", None))
+        return _out(out)
+    out = await _home_call(account.set_push_switch(service.home, code, on, send=confirm))
+    if isinstance(out, str):
+        return out
+    if out["from"] == out["to"]:
+        return f"Nothing to change: {out['switch']} is already {'on' if on else 'off'}."
+    if not out["sent"]:
+        return _out({**out, "note": "Nothing sent. Call again with confirm=true once the user agrees."})
+    return _out(out)
+
+
+@mcp.tool()
+async def aqara_account() -> str:
+    """The Aqara account: region, server, kind of account, the phones signed in, the feature
+    flags of the account (beta firmware and others) and the number of devices, automations
+    and scenes of each home. Nothing that identifies the owner is returned. Read-only."""
+    if err := await _ready():
+        return err
+    out = await _home_call(account.account_info(service.home))
+    return out if isinstance(out, str) else _out(out)
+
+
+@mcp.tool()
+async def aqara_offline_reason(device: str) -> str:
+    """Why the Aqara cloud thinks a device is offline, and what the app advises to try.
+
+    device: name or DID. Read-only. For the network of a hub or a camera see
+    aqara_device_network; for the Zigbee side see aqara_zigbee_map.
+    """
+    if err := await _ready():
+        return err
+    try:
+        d = service.find_device(device)
+    except LookupError as exc:
+        return str(exc)
+    out = await _home_call(account.offline_reason(service.home, d.did))
+    if isinstance(out, str):
+        return out
+    return _out({"name": d.name, "model": d.model, "online": d.online, **(out or {"cause": "nothing reported"})})
+
+
+@mcp.tool()
+async def aqara_thread_network(home: str = "") -> str:
+    """The Thread networks of the home (name, PAN id, creation date). The credentials of the
+    network are never returned. home: name or id (every home when empty). Read-only."""
+    if err := await _ready():
+        return err
+
+    async def read() -> list[dict[str, Any]]:
+        rows = []
+        for h in await service.home.pick_homes(home):
+            nets = await account.thread_networks(service.home, h["id"])
+            for net in nets:
+                net["created"] = _when(net.pop("created_ms", None))
+            rows.append({"home": h["name"], "networks": nets})
+        return rows
+
+    out = await _home_call(read())
+    return out if isinstance(out, str) else _out(out)
+
+
+@mcp.tool()
+async def aqara_weather(home: str = "") -> str:
+    """The hourly weather forecast the Aqara app shows for the city of the home (text,
+    temperature, humidity). home: needed with several homes. Read-only."""
+    if err := await _ready():
+        return err
+
+    async def read() -> dict[str, Any]:
+        h = await service.home.one_home(home)
+        out = await account.weather(service.home, h["id"])
+        for hour in out["hours"]:
+            hour["time"] = _when(int(hour["time"]) * 1000) if hour.get("time") else None
+        return {"home": h["name"], **out}
+
+    out = await _home_call(read())
+    return out if isinstance(out, str) else _out(out)
 
 
 @mcp.tool()
