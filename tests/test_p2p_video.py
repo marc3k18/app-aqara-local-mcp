@@ -42,8 +42,8 @@ def _payload(nals: list[bytes], nonce: bytes = b"\x01\x02\x03\x04\x05\x06\x07\x0
     return nonce + bytes([len(nals)]) + table + tail
 
 
-def _frame(payload: bytes, codec: int = video.CODEC_H264, key_frame: bool = True) -> bytes:
-    head = struct.pack("<HH4xII", codec, 1 if key_frame else 0, 123, 456) + struct.pack("<H2xH6xI", 1920, 1080, len(payload))
+def _frame(payload: bytes, codec: int = video.CODEC_H264, key_frame: bool = True, size=(1920, 1080)) -> bytes:
+    head = struct.pack("<HH4xII", codec, 1 if key_frame else 0, 123, 456) + struct.pack("<H2xH6xI", *size, len(payload))
     assert len(head) == 32
     return head + payload
 
@@ -79,8 +79,10 @@ def test_reassembler_reorders_and_skips_audio_and_junk():
 class _FakeTransport:
     """Plays the camera: answers AUTH, the stream start and the key frame request."""
 
-    def __init__(self, queue, key, accept=True, asleep=False):
+    def __init__(self, queue, key, accept=True, asleep=False, small=None):
         self.queue, self.key, self.accept, self.asleep = queue, key, accept, asleep
+        self.size = (640, 360) if small else (1920, 1080)
+        self.small = small
         self.sent, self.acks, self.seq = [], [], 0
 
     def _reply(self, channel, data):
@@ -105,19 +107,21 @@ class _FakeTransport:
                 self.queue.put_nowait((video.drw_packet(CIPHER, 3, n, parts[n]), ("10.0.0.9", 1)))
         elif kind == 0x1002:
             self._reply(0, lumi.build(0x1003, {"code": -2, "message": "device is sleep"} if self.asleep else {"code": 0}, id=2))
+        elif kind == 0x100E and self.small == "switches":
+            self.size = (1920, 1080)
         elif kind == 0x1018:
-            frame = _frame(video.decrypt_video_payload(_payload([b"\x67sps", b"\x65" + bytes(500)]), self.key))
+            frame = _frame(video.decrypt_video_payload(_payload([b"\x67sps", b"\x65" + bytes(500)]), self.key), size=self.size)
             for i in range(0, len(frame), 200):
                 self._reply(1, frame[i:i + 200])
 
 
-def _session(accept=True, asleep=False):
+def _session(accept=True, asleep=False, small=None):
     app, cam = X25519PrivateKey.generate(), X25519PrivateKey.generate()
     cam_pub = cam.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
     creds = Creds(cipher_key=CIPHER, p2p_id="A-1-B", did_blob=b"", app_priv=app, app_pub_hex="aa", sign="SIGN",
                   time="1", dev_pub_hex=cam_pub)
     queue = asyncio.Queue()
-    transport = _FakeTransport(queue, video.frame_key(app, cam_pub), accept, asleep)
+    transport = _FakeTransport(queue, video.frame_key(app, cam_pub), accept, asleep, small)
 
     class Session:
         key, peer = CIPHER, ("10.0.0.9", 1)
@@ -134,6 +138,21 @@ async def test_grab_key_frame_runs_the_whole_exchange():
     assert kinds == [(0, 0x1000), (3, 0x101C), (0, 0x1002), (0, 0x1018), (0, 0x1004)]
     assert transport.sent[0][2] == {"app_public_key": "aa", "app_sign": "SIGN", "device_id": "lumi1.cam", "timestamp": "1"}
     assert len(transport.acks) >= 5 and transport.acks[0][:4] == bytes([0xD1, 0, 0, 1])
+
+
+async def test_small_first_picture_asks_for_the_full_one(monkeypatch):
+    session, creds, transport = _session(small="switches")
+    frame = await video.grab_key_frame(session, creds, "lumi1.cam", timeout=3)
+    assert (frame.width, frame.height) == (1920, 1080)
+    kinds = [kind for _channel, kind, _body in transport.sent]
+    assert kinds == [0x1000, 0x101C, 0x1002, 0x1018, 0x100E, 0x1018, 0x1004]
+    assert transport.sent[4][2] == {"channel": 0}
+
+    monkeypatch.setattr(video, "UPGRADE_WAIT", 0.3)
+    session, creds, transport = _session(small="stays")       # the camera keeps the small stream
+    frame = await video.grab_key_frame(session, creds, "lumi1.cam", timeout=3)
+    assert (frame.width, frame.height) == (640, 360)
+    assert [kind for _channel, kind, _body in transport.sent].count(0x100E) == 1
 
 
 async def test_grab_key_frame_refused_or_silent():

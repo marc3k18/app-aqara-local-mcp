@@ -46,6 +46,9 @@ SESSION_START = 0x1002
 SESSION_READY = 0x1003
 SESSION_STOP = 0x1004
 KEYFRAME_REQ = 0x1018
+SET_QUALITY = 0x100E
+LOW_HEIGHT = 700            # a first picture under this height is the small stream: ask for the full one
+UPGRADE_WAIT = 4.0
 STREAM_START = 0x101C
 RECORD_LIST = 0x101D
 MAX_RECORD_LIST = 8 * 1024 * 1024
@@ -351,10 +354,26 @@ async def _run(session, creds, did: str, timeout: float, *, want_records: bool):
     frames = Reassembler(key)
     state = "auth"
     last_request = 0.0
+    small: KeyFrame | None = None
     try:
-        while frames.key_frame is None:
+        while True:
+            found = frames.key_frame
+            if found is not None:
+                if found.height >= LOW_HEIGHT:
+                    return found
+                # The stream opens on the small picture (640x360 on an E1). Ask once for the full one
+                # and keep the small picture in case the camera does not switch.
+                if small is None:
+                    send(SET_QUALITY, b'{"channel":0}')
+                    deadline = min(deadline, loop.time() + UPGRADE_WAIT)
+                small = found
+                frames = Reassembler(key)
+                last_request = loop.time()
+                send(KEYFRAME_REQ)
             remaining = deadline - loop.time()
             if remaining <= 0:
+                if small is not None:
+                    return small
                 if want_records:
                     raise VideoError("the camera did not send its recording index (no SD card?)")
                 raise VideoError({"auth": "the camera did not accept the session",
@@ -386,7 +405,8 @@ async def _run(session, creds, did: str, timeout: float, *, want_records: bool):
                         if not want_records:
                             send(SESSION_START)
                     elif kind == SESSION_READY and state == "start":
-                        if b'"code":0' not in body.replace(b" ", b""):
+                        # The E1 answers with an empty body; the G3 with a JSON code.
+                        if body.strip() and b'"code":0' not in body.replace(b" ", b""):
                             if b"sleep" in body:
                                 raise VideoError("the camera is asleep (switched off in the app, or in privacy mode): "
                                                  "it gives no live picture until it is switched on")
@@ -408,7 +428,6 @@ async def _run(session, creds, did: str, timeout: float, *, want_records: bool):
                 if state != "auth":
                     state = "video"
                 frames.push(channel, seq, data)
-        return frames.key_frame
     finally:
         if state != "auth" and not want_records:
             with contextlib.suppress(Exception):
