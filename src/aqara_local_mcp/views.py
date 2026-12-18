@@ -26,9 +26,11 @@ _READ_ONLY_PAGES = ("device_zigbee", "push_device_chart", "page_current_power", 
                     "push_", "create_curtain", "show_light_linkage", "curtain_direct_setting", "RNEntrance",
                     "dialog_confirm", "push_doorbell")
 # Titles the layout leaves empty, or words badly on its own.
-NAMES = {"8.0.9002": "Zigbee signal strength", "8.0.9001": "Battery level", "8.0.2001": "Battery level",
+NAMES = {"8.0.9002": "Zigbee signal strength", "8.0.9001": "Battery state", "8.0.2001": "Battery level",
          "8.1.2001": "Battery level", "8.0.2007": "Zigbee signal strength", "0.12.85": "Current power",
-         "0.3.85": "Illuminance"}
+         "8.0.9006": "Doorbell signal strength"}
+# Rows that show a state the device reports, whatever the layout says about them.
+DISPLAY_ONLY = frozenset(NAMES)
 
 
 def clean(text) -> str:
@@ -82,14 +84,15 @@ def rows(layout) -> list[dict]:
 
 
 def entry(rid: str, items: list[dict]) -> dict | None:
-    title = next((t for t in (clean(i.get("title")) for i in items) if t), "") or NAMES.get(rid, "")
-    if rid in NAMES and (not title or title.lower() in ("signal strength", "battery level")):
-        title = NAMES[rid]
+    options: dict[str, str] = {}
+    chosen = None
+    for item in items:
+        if not options and (options := _options(item)):
+            chosen = item
+    titles = [clean(i.get("title")) for i in ([chosen] if chosen else []) + items]
+    title = NAMES.get(rid) or next((t for t in titles if t), "")
     if not title:
         return None
-    options: dict[str, str] = {}
-    for item in items:
-        options = options or _options(item)
     pages = [p for p in (_page(i) for i in items) if p]
     blocked = next((p for p in pages if any(word in p for word in _READ_ONLY_PAGES)), "")
     low = next((i["minValue"] for i in items if isinstance(i.get("minValue"), (int, float))), None)
@@ -105,7 +108,8 @@ def entry(rid: str, items: list[dict]) -> dict | None:
         unit = next((clean(i.get("unit")) for i in items if i.get("unit")), "")
         if unit:
             out["unit"] = unit
-    out["writable"] = bool(not blocked and (options or (low is not None and high is not None)))
+    out["writable"] = bool(not blocked and rid not in DISPLAY_ONLY
+                           and (options or (low is not None and high is not None)))
     out["source"] = SOURCE + (f" (opens {blocked.strip('{}')[:60]}; not a plain value)" if blocked else "")
     return out
 
