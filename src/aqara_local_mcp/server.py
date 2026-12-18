@@ -759,8 +759,8 @@ async def aqara_run_action(device: str, action: str, params: str = "", home: str
     of other brands, IR remotes, speakers, and Aqara devices (alarm sound on a hub, feeding...).
     device: name or id. action: its id (AD...) or name, from aqara_cloud_device or
     aqara_automation_catalog. params: JSON object of parameter values by id or name, e.g.
-    {"PD.brightness": 40}; empty when the action takes none. home: only needed with several
-    homes when the device is not in the home of the first hub.
+    {"PD.brightness": 40}; empty when the action takes none. home: only needed when the
+    home of the device cannot be told from its room.
     This acts on a real device: refused unless writes are enabled, and refused for a protected
     device (deny list, allow list, sensitive devices). Tell the user what will happen and get their go.
     """
@@ -770,7 +770,7 @@ async def aqara_run_action(device: str, action: str, params: str = "", home: str
     async def run() -> str:
         d = service.find_device(device, cloud_only=True)
         item = await service.home.build_action(d, action, _parse_params(params))
-        h = await service.home.one_home(home)
+        h = await service.home.home_of(d, home)
         code = await service.home.run_actions([item], h["id"], {"did": d.did, "name": d.name,
                                                                 "what": item.get("actionDefinitionId")})
         return f"OK: {describe_item({**item, 'subjectName': d.name})} sent (run {code or 'accepted'})."

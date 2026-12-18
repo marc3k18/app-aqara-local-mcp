@@ -1,5 +1,5 @@
 {
- "_note": "Settings added to the generated catalogue (catalogue.json), found by querying real devices through the Aqara cloud on 2026-12-06. name_guessed=true: name borrowed from another model that uses the same resource id, to be checked. Destructive commands (format, reset...) are read-only. Entries with a \"source\" field come from another open source Aqara integration (named there), added on 2026-12-13; read-only unless that project writes them. Entries whose \"source\" starts with \"Aqara app automation catalogue\" were added on 2026-12-18 with scripts/build_app_options.py from the triggers and actions the Aqara app offers for each model; triggers are read-only, actions are writable and their values are not all tested.",
+ "_note": "Settings added to the generated catalogue (catalogue.json), found by querying real devices through the Aqara cloud on 2026-12-06. name_guessed=true: name borrowed from another model that uses the same resource id, to be checked. Destructive commands (format, reset...) are read-only. Entries with a \"source\" field come from another open source Aqara integration (named there), added on 2026-12-13; read-only unless that project writes them. Entries whose \"source\" starts with \"Aqara app automation catalogue\" were added on 2026-12-18 with scripts/build_app_options.py from the triggers and actions the Aqara app offers for each model; triggers are read-only, actions are writable and their values are not all tested. Entries whose \"source\" starts with \"Aqara app device page\" were added on 2026-12-18 with scripts/build_view_options.py from the layout of the app's own control and settings pages (titles and accepted values as the app shows them); rows that open another screen of the app are read-only. Entries from niceboygithub/AqaraGateway and bernard3378/AqaraBridge were added the same day: read-only unless that project exposes a switch or a select.",
  "models": {
   "aqara.feeder.acn001": {
    "8.0.2327": {
@@ -28,6 +28,76 @@
     "kind": "setting",
     "writable": true,
     "source": "Aqara app automation catalogue (AD.set_position3); value to write not given by the app, write not tested"
+   },
+   "14.92.85": {
+    "name": "One-time feeding amount (portions)",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "1": "1",
+     "2": "2",
+     "3": "3",
+     "4": "4",
+     "5": "5",
+     "6": "6",
+     "7": "7",
+     "8": "8",
+     "9": "9",
+     "10": "10"
+    },
+    "source": "Aqara app device page"
+   },
+   "14.95.85": {
+    "name": "Portion weight (for statistics)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page"
+   },
+   "4.22.85": {
+    "name": "Child lock",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.23.85": {
+    "name": "Turn off the indicator light",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.2248": {
+    "name": "Automatic feeding plan",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app device page; plan format from zigbee2mqtt (lumi feeder schedule); write not tested",
+    "composite": "feeder_plan"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.1.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page"
+   },
+   "13.104.85": {
+    "name": "Portions served (counter)",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "aqara.lock.acn10": {
@@ -161,6 +231,134 @@
     "on_value": "1",
     "off_value": "0",
     "source": "Aqara app automation catalogue (AD.guardon, AD.guardoff); on=1 off=0 assumed, write not tested"
+   },
+   "13.33.85": {
+    "name": "Latch state",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway",
+    "enum_values": {
+     "0": "Remove the locking from inside",
+     "1": "Reverse locked"
+    }
+   },
+   "13.37.85": {
+    "name": "Verification failed (code)",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway",
+    "enum_values": {
+     "3235774464": "Frequent door opening failures due to incorrect passwords",
+     "3235774465": "Frequent door opening failures due to incorrect fingerprints",
+     "3235774469": "Frequent door openings with abnormal keys",
+     "3235774470": "Foreign objects in the keyhole",
+     "3235774471": "Keys not removed",
+     "3235774472": "Frequent door opening failures with incorrect NFC",
+     "3235774473": "Door unlocked after timeout",
+     "3235774474": "Multiple verification failures (advanced protection)",
+     "3235778564": "Automatic lock body abnormal"
+    }
+   },
+   "13.41.85": {
+    "name": "Unlocked from inside",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.45.85": {
+    "name": "Unlocked by HomeKit",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.55.85": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.56.85": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.57.85": {
+    "name": "Low battery notification",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway",
+    "enum_values": {
+     "0": "Battery is dead",
+     "1": "Battery level is low",
+     "2": "Battery level is middle",
+     "3": "Battery level is full"
+    }
+   },
+   "13.62.85": {
+    "name": "Event timestamp",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.63.85": {
+    "name": "User added",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.64.85": {
+    "name": "User removed",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.65.85": {
+    "name": "All users removed",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.66.85": {
+    "name": "NFC card added",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.67.85": {
+    "name": "NFC card removed",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.68.85": {
+    "name": "HomeKit reset",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.88.85": {
+    "name": "Door state",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway",
+    "enum_values": {
+     "0": "Unknown",
+     "1": "The door cannot be locked",
+     "2": "The door is not closed",
+     "3": "The door is not locked",
+     "4": "The door is locked",
+     "5": "The door is anti-locked",
+     "6": "The door is unlocked",
+     "7": "The door is locked and anti-locked",
+     "8": "The door is left unlocked"
+    }
+   },
+   "14.83.85": {
+    "name": "Bluetooth",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.airrtc.aus002": {
@@ -1561,6 +1759,80 @@
     "on_value": "1",
     "off_value": "0",
     "source": "Aqara app automation catalogue (AD.open_mouth_detection, AD.close_mouth_detection); on=1 off=0 assumed, write not tested"
+   },
+   "14.106.85": {
+    "name": "Detection region",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_detect_region; not a plain value)"
+   },
+   "14.107.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.109.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.115.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.127.85": {
+    "name": "Privacy masked area",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_privacy_masked_area; not a plain value)"
+   },
+   "14.38.85": {
+    "name": "Privacy schedule",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.67.85": {
+    "name": "Network information",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen next_widget_page; not a plain value)"
+   },
+   "4.194.85": {
+    "name": "Notifications",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.195.85": {
+    "name": "Cloud video recording",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.2108": {
+    "name": "Restart your device",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen dialog_confirm; not a plain value)"
+   },
+   "8.0.2245": {
+    "name": "Networking type",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "0": "Wi-Fi (wireless)",
+     "1": "Ethernet (wired)"
+    },
+    "source": "Aqara app device page"
    }
   },
   "lumi.camera.acn010": {
@@ -2563,6 +2835,191 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.detect_package_event, TD.detect_package_event2)"
+   },
+   "14.109.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.115.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.38.85": {
+    "name": "Privacy schedule",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "8.0.2108": {
+    "name": "Restart your device",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen dialog_confirm; not a plain value)"
+   },
+   "13.201.85": {
+    "name": "Third-party Matter ecosystems",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Not bound",
+     "1": "Bound"
+    },
+    "source": "Aqara app device page (opens the app screen show_matter_pairing_code_page; not a plain value)"
+   },
+   "14.111.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.117.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.139.85": {
+    "name": "Detection region",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_detect_region_v2; not a plain value)"
+   },
+   "14.157.85": {
+    "name": "Detection sensitivity",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "0": "Low",
+     "1": "Fair",
+     "2": "High"
+    },
+    "source": "Aqara app device page"
+   },
+   "14.159.701": {
+    "name": "Detection region",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_detect_region_v2; not a plain value)"
+   },
+   "14.162.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.34.85": {
+    "name": "Format",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen dialog_confirm; not a plain value)"
+   },
+   "14.72.700": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.75.701": {
+    "name": "Detection region",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_detect_region_v2; not a plain value)"
+   },
+   "14.77.701": {
+    "name": "Detection region",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_detect_region_v2; not a plain value)"
+   },
+   "14.90.700": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.90.701": {
+    "name": "Detection region",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_detect_region_v2; not a plain value)"
+   },
+   "4.21.85": {
+    "name": "Turn off the indicator light",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.85.702": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "4.95.85": {
+    "name": "Cloud video recording",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.96.85": {
+    "name": "Notifications",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.2161": {
+    "name": "Unlock smart locks via automations",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.2012": {
+    "name": "Zigbee transmit power",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2024": {
+    "name": "Zigbee channel",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2092": {
+    "name": "IR code sent",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2157": {
+    "name": "Zigbee PAN id",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2155": {
+    "name": "Cloud link",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.3.85": {
+    "name": "Illuminance",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.camera.agl002": {
@@ -3256,6 +3713,70 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.pir_event)"
+   },
+   "14.67.85": {
+    "name": "Network information",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen next_widget_page; not a plain value)"
+   },
+   "8.0.2108": {
+    "name": "Restart your device",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen dialog_confirm; not a plain value)"
+   },
+   "14.111.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "4.85.702": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.52.85": {
+    "name": "Working mode",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "0": "Normal Mode",
+     "1": "Power Saving Mode",
+     "2": "External Power Supply Mode"
+    },
+    "source": "Aqara app device page"
+   },
+   "4.91.85": {
+    "name": "Notifications",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.92.85": {
+    "name": "DND mode",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.9006": {
+    "name": "Doorbell signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Weak",
+     "3": "Medium",
+     "4": "Medium-high",
+     "5": "Very good"
+    },
+    "source": "Aqara app device page (opens the app screen push_doorbell_signal; not a plain value)"
    }
   },
   "lumi.camera.agl005": {
@@ -3849,6 +4370,36 @@
     "kind": "setting",
     "writable": true,
     "composite": "mask_regions_json"
+   },
+   "14.106.85": {
+    "name": "Detection region",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_detect_region; not a plain value)"
+   },
+   "8.0.2108": {
+    "name": "Restart your device",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen dialog_confirm; not a plain value)"
+   },
+   "13.201.85": {
+    "name": "Third-party Matter ecosystems",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Not bound",
+     "1": "Bound"
+    },
+    "source": "Aqara app device page (opens the app screen show_matter_pairing_code_page; not a plain value)"
+   },
+   "4.21.85": {
+    "name": "Turn off the indicator light",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
    }
   },
   "lumi.camera.gwpgl1": {
@@ -4675,6 +5226,158 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.paid_detect_package_event)"
+   },
+   "14.106.85": {
+    "name": "Detection region",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_detect_region; not a plain value)"
+   },
+   "14.107.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.109.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.115.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.38.85": {
+    "name": "Privacy schedule",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.67.85": {
+    "name": "Network information",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen next_widget_page; not a plain value)"
+   },
+   "4.194.85": {
+    "name": "Notifications",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.195.85": {
+    "name": "Cloud video recording",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.2108": {
+    "name": "Restart your device",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen dialog_confirm; not a plain value)"
+   },
+   "13.201.85": {
+    "name": "Third-party Matter ecosystems",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Not bound",
+     "1": "Bound"
+    },
+    "source": "Aqara app device page (opens the app screen show_matter_pairing_code_page; not a plain value)"
+   },
+   "14.111.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "14.117.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "8.0.2161": {
+    "name": "Unlock smart locks via automations",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "14.112.85": {
+    "name": "Gesture detection region",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_gesture_area; not a plain value)"
+   },
+   "14.113.85": {
+    "name": "Detection period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen setting_camera_period; not a plain value)"
+   },
+   "4.21.85": {
+    "name": "Do Not Disturb mode",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.63.85": {
+    "name": "Disable audio recording",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.2012": {
+    "name": "Zigbee transmit power",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2024": {
+    "name": "Zigbee channel",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2092": {
+    "name": "IR code sent",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2157": {
+    "name": "Zigbee PAN id",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2155": {
+    "name": "Cloud link",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.3.85": {
+    "name": "Illuminance",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.curtain.acn002": {
@@ -4692,6 +5395,65 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.low_charging_temperature, TD.high_charging_temperature, TD.high_discharge_temperature, TD.low_discharge_temperature)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page"
+   },
+   "8.0.8112": {
+    "name": "Curtain type",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen push_device_single_select; not a plain value)"
+   },
+   "0.1.85": {
+    "name": "Working time",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.55.85": {
+    "name": "Position",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.1.85": {
+    "name": "Charging status",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway",
+    "enum_values": {
+     "0": "Not Charging",
+     "1": "Charging",
+     "2": "Stop Charging",
+     "3": "Charging Failure"
+    }
+   },
+   "14.2.85": {
+    "name": "Mode",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.3.85": {
+    "name": "Motor speed",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.curtain.agl001": {
@@ -4819,6 +5581,95 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.curtain_manually_close, TD.curtain_manually_open)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page"
+   },
+   "13.10.85": {
+    "name": "Locking setting",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "0": "Release locking",
+     "1": "Locking",
+     "2": "Locking…",
+     "3": "Releasing…"
+    },
+    "source": "Aqara app device page"
+   },
+   "4.70.85": {
+    "name": "Manual opening / closing of curtains",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.2096": {
+    "name": "Identify",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app device page"
+   },
+   "8.0.8112": {
+    "name": "Curtain pattern",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Open from left to right",
+     "2": "Open from right to left"
+    },
+    "source": "Aqara app device page (opens the app screen curtain_direct_setting; not a plain value)"
+   },
+   "0.1.85": {
+    "name": "Working time",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "4.2.85": {
+    "name": "Reverse direction",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.1.85": {
+    "name": "Charging status",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway",
+    "enum_values": {
+     "0": "Not Charging",
+     "1": "Charging",
+     "2": "Stop Charging",
+     "3": "Charging Failure"
+    }
+   },
+   "14.2.85": {
+    "name": "Mode",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.3.85": {
+    "name": "Motor speed",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.gateway.aeu01": {
@@ -4902,6 +5753,76 @@
     "kind": "setting",
     "writable": true,
     "source": "Aqara app automation catalogue (AD.stop_delay_action); value to write not given by the app, write not tested"
+   },
+   "13.201.85": {
+    "name": "Third-party Matter ecosystems",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Not bound",
+     "1": "Bound"
+    },
+    "source": "Aqara app device page (opens the app screen show_matter_pairing_code_page; not a plain value)"
+   },
+   "8.0.2161": {
+    "name": "Unlock smart locks via automations",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.21.85": {
+    "name": "Do Not Disturb mode",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.89.85": {
+    "name": "Device offline notification",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.2158": {
+    "name": "Accidental deletion protection settings",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen push_prevent_mistake_delete; not a plain value)"
+   },
+   "8.0.2012": {
+    "name": "Zigbee transmit power",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2024": {
+    "name": "Zigbee channel",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2092": {
+    "name": "IR code sent",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2157": {
+    "name": "Zigbee PAN id",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2155": {
+    "name": "Cloud link",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.gateway.agl001": {
@@ -4998,6 +5919,82 @@
     "kind": "setting",
     "writable": true,
     "source": "Aqara app automation catalogue (AD.stop_delay_action); value to write not given by the app, write not tested"
+   },
+   "13.201.85": {
+    "name": "Third-party Matter ecosystems",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Not bound",
+     "1": "Bound"
+    },
+    "source": "Aqara app device page (opens the app screen show_matter_pairing_code_page; not a plain value)"
+   },
+   "8.0.2161": {
+    "name": "Unlock smart locks via automations",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.21.85": {
+    "name": "Do Not Disturb mode",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.89.85": {
+    "name": "Device offline notification",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.2158": {
+    "name": "Accidental deletion protection settings",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen push_prevent_mistake_delete; not a plain value)"
+   },
+   "8.0.2012": {
+    "name": "Zigbee transmit power",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2024": {
+    "name": "Zigbee channel",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2092": {
+    "name": "IR code sent",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2157": {
+    "name": "Zigbee PAN id",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2155": {
+    "name": "Cloud link",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.3.85": {
+    "name": "Illuminance",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.gateway.agl002": {
@@ -5138,6 +6135,76 @@
     "kind": "setting",
     "writable": true,
     "source": "Aqara app automation catalogue (AD.stop_delay_action); value to write not given by the app, write not tested"
+   },
+   "13.201.85": {
+    "name": "Third-party Matter ecosystems",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Not bound",
+     "1": "Bound"
+    },
+    "source": "Aqara app device page (opens the app screen show_matter_pairing_code_page; not a plain value)"
+   },
+   "8.0.2161": {
+    "name": "Unlock smart locks via automations",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.21.85": {
+    "name": "Do Not Disturb mode",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.89.85": {
+    "name": "Device offline notification",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "8.0.2158": {
+    "name": "Accidental deletion protection settings",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen push_prevent_mistake_delete; not a plain value)"
+   },
+   "8.0.2012": {
+    "name": "Zigbee transmit power",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2024": {
+    "name": "Zigbee channel",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2092": {
+    "name": "IR code sent",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2157": {
+    "name": "Zigbee PAN id",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2155": {
+    "name": "Cloud link",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.gateway.agl004": {
@@ -5271,6 +6338,42 @@
     "kind": "setting",
     "writable": true,
     "source": "Aqara app automation catalogue (AD.stop_delay_action); value to write not given by the app, write not tested"
+   },
+   "8.0.2012": {
+    "name": "Zigbee transmit power",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2024": {
+    "name": "Zigbee channel",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2092": {
+    "name": "IR code sent",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2157": {
+    "name": "Zigbee PAN id",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2155": {
+    "name": "Cloud link",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.3.85": {
+    "name": "Illuminance",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.light.acn004": {
@@ -5330,6 +6433,17 @@
     "kind": "setting",
     "writable": true,
     "source": "Aqara app automation catalogue (AD.set_color_temp, AD.set_color_brightness, AD.lumi.light.decrease_colour_temp, AD.lumi.light.increase_colour_temp)"
+   },
+   "8.0.2007": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
    }
   },
   "lumi.light.acn132": {
@@ -5411,6 +6525,95 @@
     "on_value": "1",
     "off_value": "0",
     "source": "Aqara app automation catalogue (AD.lumi.light.acn132, AD.lumi.light.acn132off); on=1 off=0 assumed, write not tested"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "1.10.85": {
+    "name": "Preset mode",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.12.85": {
+    "name": "Power",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.1.85": {
+    "name": "Brightness",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.2.85": {
+    "name": "Color temperature",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.5.85": {
+    "name": "RGB color",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.12.85": {
+    "name": "Brightness",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.16.85": {
+    "name": "Color temperature",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "4.2.85": {
+    "name": "Sub light",
+    "kind": "setting",
+    "writable": true,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.46.85": {
+    "name": "Dual color temperature mode",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2022": {
+    "name": "Ambilight",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2150": {
+    "name": "Dynamic effect",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.163.85": {
+    "name": "Music mode",
+    "kind": "setting",
+    "writable": true,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2007": {
+    "name": "Zigbee link quality",
+    "kind": "setting",
+    "writable": false,
+    "source": "bernard3378/AqaraBridge"
    }
   },
   "lumi.light.agl001": {
@@ -5815,6 +7018,16 @@
     "kind": "setting",
     "writable": true,
     "source": "Aqara app automation catalogue (AD.ctrl_ch66_status1); value to write not given by the app, write not tested"
+   },
+   "4.73.85": {
+    "name": "Homepage view display",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Full",
+     "1": "Adaptive"
+    },
+    "source": "Aqara app device page (opens the app screen pushToH5Page; not a plain value)"
    }
   },
   "lumi.lock.aus001": {
@@ -5923,6 +7136,44 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.lumi.motion.agl04.motion)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.0.2115": {
+    "name": "Detection time interval",
+    "kind": "setting",
+    "writable": true,
+    "min_value": 2,
+    "max_value": 180,
+    "unit": "s",
+    "source": "Aqara app device page"
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2007": {
+    "name": "Zigbee link quality",
+    "kind": "setting",
+    "writable": false,
+    "source": "bernard3378/AqaraBridge"
+   },
+   "8.0.2008": {
+    "name": "Battery voltage",
+    "kind": "setting",
+    "writable": false,
+    "source": "bernard3378/AqaraBridge"
    }
   },
   "lumi.plug.maus01": {
@@ -5941,6 +7192,29 @@
     "writable": false,
     "source": "AlexxIT/XiaomiGateway3",
     "unit": "°C"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "0.12.85": {
+    "name": "Current power",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen page_current_power; not a plain value)"
+   },
+   "0.13.85": {
+    "name": "Energy consumed",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.remote.b1acn01": {
@@ -5979,6 +7253,27 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.lumi.sensor_switch.click, TD.lumi.sensor_switch.double_click, TD.lumi.sensor_switch.long_click)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.0.9001": {
+    "name": "Battery state",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Normal",
+     "1": "Low battery"
+    },
+    "source": "Aqara app device page"
    }
   },
   "lumi.remote.b28ac1": {
@@ -6008,6 +7303,49 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.ch7_value1)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.0.9001": {
+    "name": "Battery state",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Normal",
+     "1": "Low battery"
+    },
+    "source": "Aqara app device page"
+   },
+   "4.13.85": {
+    "name": "Current mode",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "1": "Rapid click mode",
+     "2": "Custom Press Mode"
+    },
+    "source": "Aqara app device page"
+   },
+   "13.5.85": {
+    "name": "Both buttons event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.remote.b486opcn01": {
@@ -6040,6 +7378,59 @@
     "writable": false,
     "source": "AlexxIT/XiaomiGateway3",
     "unit": "°C"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "13.1.85": {
+    "name": "Button 1 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.2.85": {
+    "name": "Button 2 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.3.85": {
+    "name": "Button 3 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.4.85": {
+    "name": "Button 4 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.6.85": {
+    "name": "Button 5 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.7.85": {
+    "name": "Button 6 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.5.85": {
+    "name": "Both buttons event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.remote.b686opcn01": {
@@ -6072,6 +7463,59 @@
     "writable": false,
     "source": "AlexxIT/XiaomiGateway3",
     "unit": "°C"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "13.1.85": {
+    "name": "Button 1 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.2.85": {
+    "name": "Button 2 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.3.85": {
+    "name": "Button 3 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.4.85": {
+    "name": "Button 4 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.6.85": {
+    "name": "Button 5 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.7.85": {
+    "name": "Button 6 event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.5.85": {
+    "name": "Both buttons event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.remote.cagl02": {
@@ -6123,6 +7567,51 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.rotate_side_status0, TD.rotate_side_status1, TD.rotate_side_status2, TD.rotate_side_status3)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "14.35.85": {
+    "name": "Current mode",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "0": "Action Mode",
+     "1": "Scene Mode"
+    },
+    "source": "Aqara app device page"
+   },
+   "0.2.85": {
+    "name": "Rotation angle",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.3.85": {
+    "name": "Duration",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.30.85": {
+    "name": "Duration",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.sen_ill.agl01": {
@@ -6141,6 +7630,41 @@
     "writable": false,
     "unit": "Lux",
     "source": "Aqara app automation catalogue (TD.lumi.sen_ill.agl01.illumination_higher, TD.lumi.sen_ill.agl01.illumination_below, TD.lumi.sen_ill.illumination_more_than, TD.lumi.sen_ill.illumination_less_than)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.0.9001": {
+    "name": "Battery state",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Normal",
+     "1": "Low battery"
+    },
+    "source": "Aqara app device page"
+   },
+   "8.0.2097": {
+    "name": "Detection time interval",
+    "kind": "setting",
+    "writable": true,
+    "min_value": 1,
+    "max_value": 59,
+    "source": "Aqara app device page"
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.sensor_magnet.aq2": {
@@ -6186,6 +7710,29 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.lumi.sensor_magnet.open, TD.lumi.sensor_magnet.close, TD.lumi.sensor_magnet.opening, TD.lumi.sensor_magnet.closing)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "14.35.85": {
+    "name": "Mode",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2007": {
+    "name": "Zigbee link quality",
+    "kind": "setting",
+    "writable": false,
+    "source": "bernard3378/AqaraBridge"
    }
   },
   "lumi.sensor_motion.aq2": {
@@ -6230,6 +7777,29 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.lumi.sensor_motion.motion, TD.report_interval)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "0.3.85": {
+    "name": "Illuminance (lux)",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "8.0.2007": {
+    "name": "Zigbee link quality",
+    "kind": "setting",
+    "writable": false,
+    "source": "bernard3378/AqaraBridge"
    }
   },
   "lumi.sensor_occupy.agl1": {
@@ -6283,6 +7853,86 @@
     "kind": "setting",
     "writable": true,
     "source": "Aqara app automation catalogue (AD.restart_radar); value to write not given by the app, write not tested"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.0.2096": {
+    "name": "Identify",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app device page"
+   },
+   "8.0.2115": {
+    "name": "Detection interval",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.92.85": {
+    "name": "Edge region",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.93.85": {
+    "name": "Exit and entrance region",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.94.85": {
+    "name": "Interference region",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "14.56.85": {
+    "name": "Detection region",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.21.85": {
+    "name": "Occupancy region",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.27.85": {
+    "name": "Movement event",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "4.2.85": {
+    "name": "Reversed mode",
+    "kind": "setting",
+    "writable": true,
+    "source": "niceboygithub/AqaraGateway",
+    "enum_values": {
+     "0": "Disable",
+     "1": "Enable"
+    }
+   },
+   "14.47.85": {
+    "name": "Approaching distance",
+    "kind": "setting",
+    "writable": true,
+    "source": "niceboygithub/AqaraGateway",
+    "enum_values": {
+     "0": "Near",
+     "1": "Middle",
+     "2": "Far"
+    }
    }
   },
   "lumi.sensor_occupy.agl8": {
@@ -6446,6 +8096,29 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.linkage_alarm)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "13.1.85": {
+    "name": "Smoke detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "bernard3378/AqaraBridge"
    }
   },
   "lumi.sensor_wleak.aq1": {
@@ -6477,6 +8150,33 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.lumi.sensor_wleak.leak, TD.lumi.sensor_wleak.unleak)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.0.9001": {
+    "name": "Battery state",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "0": "Normal",
+     "1": "Low battery"
+    },
+    "source": "Aqara app device page"
+   },
+   "8.0.2007": {
+    "name": "Zigbee link quality",
+    "kind": "setting",
+    "writable": false,
+    "source": "bernard3378/AqaraBridge"
    }
   },
   "lumi.switch.agl007": {
@@ -6652,6 +8352,17 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.single_press)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
    }
   },
   "lumi.switch.b1naus01": {
@@ -6699,6 +8410,29 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.ch1_value1)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "0.12.85": {
+    "name": "Current power",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen page_current_power; not a plain value)"
+   },
+   "0.13.85": {
+    "name": "Energy consumed",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.switch.b2laus01": {
@@ -6756,6 +8490,17 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.both_single_click)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
    }
   },
   "lumi.switch.b2naus01": {
@@ -6825,6 +8570,35 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.both_single_click)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "0.12.85": {
+    "name": "Current power",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app device page (opens the app screen page_current_power; not a plain value)"
+   },
+   "0.11.85": {
+    "name": "Power",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.13.85": {
+    "name": "Energy consumed",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.switch.n0agl1": {
@@ -6863,6 +8637,34 @@
     "writable": false,
     "unit": "W",
     "source": "Aqara app automation catalogue (TD.lumi.relay.power_more_than_instant, TD.lumi.relay.power_less_than_instant, TD.lumi.relay.power_more_than, TD.lumi.relay.power_less_than)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "14.5.85": {
+    "name": "Switch type",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "1": "Rocker type",
+     "2": "Button type",
+     "3": "Disabled"
+    },
+    "source": "Aqara app device page"
+   },
+   "0.13.85": {
+    "name": "Energy consumed",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.valve.agl001": {
@@ -6882,6 +8684,23 @@
     "on_value": "1",
     "off_value": "0",
     "source": "Aqara app automation catalogue (TD.switch1_turn_on, TD.switch1_turn_off, TD.switch1_open, TD.switch1_closed); on=1 off=0 assumed, write not tested"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "8.0.2001": {
+    "name": "Battery level",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.vibration.aq1": {
@@ -6920,6 +8739,35 @@
     "kind": "setting",
     "writable": false,
     "source": "Aqara app automation catalogue (TD.lumi.vibration.drop, TD.lumi.vibration.tilt, TD.lumi.vibration.vibrate)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
+   },
+   "0.1.85": {
+    "name": "Bed activity",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.2.85": {
+    "name": "Tilt angle",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
+   },
+   "0.3.85": {
+    "name": "Vibration intensity",
+    "kind": "setting",
+    "writable": false,
+    "source": "niceboygithub/AqaraGateway"
    }
   },
   "lumi.vibration.agl002": {
@@ -6978,6 +8826,17 @@
     "writable": false,
     "unit": "%",
     "source": "Aqara app automation catalogue (TD.lumi.weather.humi_more_than_instant, TD.lumi.weather.humi_less_than_instant, TD.lumi.weather.humi_more_than, TD.lumi.weather.humi_less_than)"
+   },
+   "8.0.9002": {
+    "name": "Zigbee signal strength",
+    "kind": "setting",
+    "writable": false,
+    "enum_values": {
+     "1": "Weak",
+     "2": "Fair",
+     "3": "Excellent"
+    },
+    "source": "Aqara app device page (opens the app screen device_zigbee; not a plain value)"
    }
   },
   "lumi.wifispeaker.sgl02": {
@@ -7087,6 +8946,22 @@
     "on_value": "1",
     "off_value": "0",
     "source": "Aqara app automation catalogue (AD.aqara.speaker.sgl02.open_mute, AD.aqara.speaker.sgl02.closed_mute); on=1 off=0 assumed, write not tested"
+   },
+   "4.31.85": {
+    "name": "Random list",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
+   },
+   "4.5.85": {
+    "name": "Crossfade",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app device page"
    }
   },
   "lumi.sensor_ht.agl001": {

@@ -725,6 +725,25 @@ class Home:
 
     # ------------------------------------------------------------------ run actions on demand
 
+    async def home_of(self, device: DeviceInfo, home: str = "") -> dict[str, Any]:
+        """The home a device belongs to: the one named, else the one the cloud files it under,
+        else the only home that has a room of the device's room name, else ``one_home``."""
+        if home.strip():
+            return await self.one_home(home)
+        homes = await self.homes()
+        if len(homes) == 1:
+            return homes[0]
+        try:
+            detail = await self.device_detail(device.did)
+        except Exception:  # noqa: BLE001
+            detail = {}
+        match = [h for h in homes if h["id"] == detail.get("homeId")]
+        if not match and device.room:
+            match = [h for h in homes if any(r["name"] == device.room for r in h["rooms"])]
+        if len(match) == 1:
+            return match[0]
+        return await self.one_home("")
+
     async def run_actions(self, actions: list[dict[str, Any]], home_id: str, what: dict[str, Any]) -> str:
         """Run a list of actions now, as the app does when testing a scene, without storing a scene.
 

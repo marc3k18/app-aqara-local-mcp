@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.7.0 (unreleased)
+
+The account entries LANLink cannot reach (light, switch and curtain groups, Matter devices of other
+brands, IR remotes, speakers), running things on demand, and the settings of the app's device pages.
+Found by reading aqara/aqara-developer-docs, niceboygithub/python-aiot, niceboygithub/AqaraGateway and
+bernard3378/AqaraBridge, then checked on a real account (US region, two Hub M3).
+
+### Added
+
+- `aqara_cloud_device`: current values, actions (with parameters and ranges) and triggers of an entry
+  that is not on the LAN; for an IR remote, its keys.
+- `aqara_run_action`: runs one action of the app catalogue now, on any entry of the account, without
+  storing a scene (`POST /ifttt/scene/try`). Checked on a light group. It is the way to drive a Matter
+  device of another brand, whose actions have no resource id (not tried on one yet).
+- `aqara_run_automation`: runs the actions of an automation now. Its triggers and conditions are not
+  evaluated. Same call as above; not tried on a real automation yet.
+- `aqara_set_cloud_value`: writes one resource of a group through the cloud (`POST /res/write`).
+  Checked on a light group: `4.1.85` on/off, `1.1.85` brightness, `1.4.85` color temperature.
+- `aqara_ir_remote`, `aqara_ir_press`: lists the IR remotes and their keys, and sends a key
+  (`/irdevice/controller/*`). Checked on a TV remote. Air conditioner remotes take a state such as
+  `P1_M0_T26_S0`; that form is not tried.
+- `aqara_device_page`: the rows of the app's control and settings pages of a device (title, resource
+  id, options, range, current value), from `GET /app/view/config/query`. Some models have no such
+  layout because the app shows them with a separate module (locks, Panel Hub W200, Hub M3, T2 bulbs,
+  FP300, W100, dimmer H2, P100): they are reported in `pages_without_layout`.
+- 255 catalogue entries for 47 models (`data/overrides.json`, 1023 in all). 132 come from the app's
+  device pages (`views.py`, `scripts/build_view_options.py`): feeder child lock, indicator, portion
+  size and feeding plan, camera notifications, cloud recording and do not disturb, hub do not disturb
+  and offline notification, curtain driver E1 manual pull and locking, remote H1 mode, cube mode,
+  module T1 switch type, speaker shuffle and crossfade, detection interval of motion and light
+  sensors. 123 come from niceboygithub/AqaraGateway and bernard3378/AqaraBridge (`source` field); the
+  ones on hubs and cameras are read-only. Pairing and reset resources are left out on purpose.
+- Feeder schedule (`8.0.2248`) is a composite setting: `{"plan": [{"days": "everyday", "time":
+  "09:00", "portions": 1}, ...]}` replaces the schedule. Layout from zigbee2mqtt; decoding checked on a
+  real feeder, writing not tried.
+- `aqara_run_action` finds the home of a device from the cloud or from its room when the account has
+  several homes.
+- Safeguards are the same as for scenes: writes must be enabled, and an action or a key aimed at a
+  protected device (deny list, allow list, sensitive devices such as curtain groups) is refused.
+
+### Not found
+
+- Sonos speakers linked to the account offer no action and no trigger. Group members, renaming, rooms
+  and the automation run log have no working address.
+
 ## 0.6.0 (unreleased)
 
 Account-level features of the Aqara app API, found by reading the other open source Aqara projects (home-assistant-plugins/aquara-local, noodlemctwoodle/Aqara-CloudLink, absent42/Aqara-Firmware-Query, kkrankall/aqara-fp2-sleep, nxm/aqara-doorbell, charles-d-burton/lumicore) and checked on a real account (US region, two Hub M3). All of it is in the new `home.py`.
