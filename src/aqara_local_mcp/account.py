@@ -6,9 +6,9 @@ model can do, and firmware updates (start one, automatic updates).
 The addresses come from the list of addresses the app itself carries, from probing which of
 them answer on a real account, and from niceboygithub/python-aiot (``/app/dev/query/online``,
 ``/ota/upgrade/firmware``); see NOTICE.md. Reads were checked on a real account (US region).
-The writes follow the same safeguards as every account write and were not tried on a real
-account; ``set_auto_upgrade`` and ``set_push_switch`` send the fields the matching read
-returns, which is a deduction, not a captured request.
+The writes follow the same safeguards as every account write. ``set_auto_upgrade`` and
+``set_push_switch`` send the fields the matching read returns; both were accepted by a real
+account with unchanged values. Starting a firmware update was not tried (none on offer).
 """
 
 from __future__ import annotations
