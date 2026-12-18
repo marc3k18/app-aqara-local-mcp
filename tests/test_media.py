@@ -247,3 +247,17 @@ async def test_event_clip_with_frames(svc, monkeypatch):
     out = await server.aqara_camera_event_clip("Cam", frames=2, save=False)
     info = json.loads(out[0])
     assert len(info["frames_at_seconds"]) == 2 and "saved" not in info and len(out) == 3
+
+
+async def test_sd_recordings_tool(svc, monkeypatch):
+    import time as _time
+    now = int(_time.time())
+
+    async def p2p(device, job):
+        assert job == "fetch_record_list"
+        return [(now - 7200, 12, 1), (now - 7200, 12, 0), (now - 60, 30, 0), (now - 90000, 5, 1)]
+    monkeypatch.setattr(svc.media, "_p2p", p2p)
+    out = json.loads(await server.aqara_camera_recordings("Cam", hours=3))
+    assert out["card"]["recordings"] == 3 and out["in_period"] == 2
+    assert [r["seconds"] for r in out["recordings"]] == [30, 12]
+    assert "is not a camera" in await server.aqara_camera_recordings("Plug")

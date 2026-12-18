@@ -257,8 +257,8 @@ class Media:
                     raise MediaError(f"{device.name}: no picture received in time") from exc
         return "P2P", await self.p2p_snapshot(device, width)
 
-    async def p2p_snapshot(self, device: DeviceInfo, width: int = DEFAULT_WIDTH) -> bytes:
-        """One key frame of the camera's own live stream, over the LAN (see ptz/video.py)."""
+    async def _p2p(self, device: DeviceInfo, job: str) -> Any:
+        """Open a P2P session of its own with the camera (not the PTZ one) and run one job on it."""
         from .camera import _CloudAdapter
         from .ptz import video
         from .ptz.bootstrap import bootstrap
@@ -271,14 +271,25 @@ class Media:
             session = PtzSession(creds.cipher_key, creds.did_blob, ip)
             try:
                 await session.connect()
-                frame = await video.grab_key_frame(session, creds, device.did)
+                return await getattr(video, job)(session, creds, device.did)
             except video.VideoError as exc:
                 raise MediaError(f"{device.name}: {exc}") from exc
             except (PptzTimeout, OSError) as exc:
                 raise MediaError(f"{device.name}: no answer from the camera on the LAN ({type(exc).__name__})") from exc
             finally:
                 await session.close()
+
+    async def p2p_snapshot(self, device: DeviceInfo, width: int = DEFAULT_WIDTH) -> bytes:
+        """One key frame of the camera's own live stream, over the LAN (see ptz/video.py)."""
+        frame = await self._p2p(device, "grab_key_frame")
         return await asyncio.to_thread(annexb_jpeg, frame.annexb, frame.codec, width)
+
+    async def sd_recordings(self, device: DeviceInfo) -> list[dict[str, int]]:
+        """Recordings on the camera's SD card, oldest first: start (Unix seconds) and length in seconds."""
+        merged: dict[int, int] = {}
+        for start, seconds, _kind in await self._p2p(device, "fetch_record_list"):
+            merged[start] = max(merged.get(start, 0), seconds)
+        return [{"start": start, "seconds": merged[start]} for start in sorted(merged)]
 
 
 def pick_rtsp_url(raw: Any) -> str | None:

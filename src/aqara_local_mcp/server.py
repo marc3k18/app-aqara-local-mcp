@@ -1098,6 +1098,38 @@ async def aqara_camera_snapshot(camera: str, width: int = 1280, source: str = ""
 
 
 @mcp.tool()
+async def aqara_camera_recordings(camera: str, hours: float = 24, limit: int = 50) -> str:
+    """List what a camera recorded on its SD card, read from the camera itself over the LAN.
+
+    camera: name or DID. hours: how far back to list (the totals cover the whole card).
+    limit: most recent recordings shown. Gives when each recording starts and how long it
+    is, the days covered and the total recorded time. Works even when the camera is switched
+    off in the app. Read-only; the recordings themselves cannot be fetched yet.
+    """
+    if err := await _ready():
+        return err
+
+    async def read() -> dict[str, Any]:
+        d = service.find_device(camera)
+        if not _is_camera(d):
+            raise LookupError(f"{d.name} ({d.model}) is not a camera")
+        records = await service.media.sd_recordings(d)
+        since = time.time() - max(0.01, hours) * 3600
+        recent = [r for r in records if r["start"] >= since]
+        days = {time.strftime("%Y-%m-%d", time.localtime(r["start"])) for r in records}
+        return {"camera": d.name,
+                "card": {"recordings": len(records), "days": len(days),
+                         "first": _when(records[0]["start"] * 1000) if records else None,
+                         "last": _when(records[-1]["start"] * 1000) if records else None,
+                         "recorded_hours": round(sum(r["seconds"] for r in records) / 3600, 1)},
+                "in_period": len(recent),
+                "recordings": [{"start": _when(r["start"] * 1000), "seconds": r["seconds"]}
+                               for r in reversed(recent[-max(1, min(limit, 500)):])]}
+    result = await _media_call(read())
+    return result if isinstance(result, str) else _out(result)
+
+
+@mcp.tool()
 async def aqara_presence_zones(device: str) -> str:
     """Zones drawn in the Aqara app for a presence sensor FP2: name, type, sensitivity and grid cells."""
     if err := await _ready():

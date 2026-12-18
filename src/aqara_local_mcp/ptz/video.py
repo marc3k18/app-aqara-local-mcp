@@ -13,7 +13,16 @@ resonaura/aqara-g5pro-mqtt (MIT):
 - the frame key is HSalsa20 of the X25519 secret shared with the camera; in each NAL unit
   16 bytes at offsets 32, 192, 352... are XORed with the start of a ChaCha20 key stream.
 
-Only the first key frame is kept, as Annex-B. Nothing here was tried on a real camera yet.
+Only the first key frame is kept, as Annex-B.
+
+The answer to ``0x101C`` on channel 3 is the index of the recordings on the camera's SD card
+(type ``0x101D``): 8 bytes per entry, start time (Unix seconds), length in seconds, a zero
+byte and a kind (0 or 1). No other project documents it; the layout was read on a G3, where
+most recordings appear once with each kind. It is sent even when the camera is switched off.
+Playing a recording back is not known.
+
+Tried on a G3: the session, the AUTH, the recording index and the "camera is asleep" answer.
+The video frames themselves were not seen yet (that camera was switched off).
 """
 
 from __future__ import annotations
@@ -38,6 +47,8 @@ SESSION_READY = 0x1003
 SESSION_STOP = 0x1004
 KEYFRAME_REQ = 0x1018
 STREAM_START = 0x101C
+RECORD_LIST = 0x101D
+MAX_RECORD_LIST = 8 * 1024 * 1024
 
 CODEC_H264 = 0x004E
 CODEC_HEVC = 0x004F
@@ -293,13 +304,35 @@ def _lumi_frames(data: bytes):
         offset += 16 + length
 
 
+def parse_record_list(blob: bytes) -> list[tuple[int, int, int]] | None:
+    """(start, seconds, kind) of each SD card recording, or None while the list is incomplete."""
+    if len(blob) < 16:
+        return None
+    _zero, kind, _ident, length = struct.unpack_from("<IIII", blob, 0)
+    if kind != RECORD_LIST or length > MAX_RECORD_LIST:
+        raise VideoError("the camera sent no recording index")
+    if len(blob) < 16 + length:
+        return None
+    return [(start, seconds, flag) for start, seconds, _pad, flag in struct.iter_unpack("<IHBB", blob[16:16 + length - length % 8])]
+
+
 async def grab_key_frame(session, creds, did: str, *, timeout: float = 12.0) -> KeyFrame:
     """Open the live stream on a connected session and return its first key frame.
 
     ``session`` is a :class:`PtzSession` that is connected but not authenticated yet; it is
     used up: the caller closes it afterwards.
     """
+    return await _run(session, creds, did, timeout, want_records=False)
+
+
+async def fetch_record_list(session, creds, did: str, *, timeout: float = 15.0) -> list[tuple[int, int, int]]:
+    """The index of the recordings on the camera's SD card. Same rules as :func:`grab_key_frame`."""
+    return await _run(session, creds, did, timeout, want_records=True)
+
+
+async def _run(session, creds, did: str, timeout: float, *, want_records: bool):
     key = frame_key(creds.app_priv, creds.dev_pub_hex)
+    records: dict[int, bytes] = {}
     loop = asyncio.get_running_loop()
     deadline = loop.time() + timeout
     transport, peer, cipher = session._transport, session.peer, session.key  # noqa: SLF001
@@ -322,6 +355,8 @@ async def grab_key_frame(session, creds, did: str, *, timeout: float = 12.0) -> 
         while frames.key_frame is None:
             remaining = deadline - loop.time()
             if remaining <= 0:
+                if want_records:
+                    raise VideoError("the camera did not send its recording index (no SD card?)")
                 raise VideoError({"auth": "the camera did not accept the session",
                                   "start": "the camera did not start its live stream",
                                   "video": "the camera sent no complete picture in time"}[state])
@@ -348,17 +383,33 @@ async def grab_key_frame(session, creds, did: str, *, timeout: float = 12.0) -> 
                             raise VideoError("the camera refused the session")
                         state = "start"
                         send(STREAM_START, channel=3)
-                        send(SESSION_START)
+                        if not want_records:
+                            send(SESSION_START)
                     elif kind == SESSION_READY and state == "start":
+                        if b'"code":0' not in body.replace(b" ", b""):
+                            if b"sleep" in body:
+                                raise VideoError("the camera is asleep (switched off in the app, or in privacy mode): "
+                                                 "it gives no live picture until it is switched on")
+                            raise VideoError("the camera refused to start its live stream")
                         state = "video"
                         last_request = now
                         send(KEYFRAME_REQ)
-            elif channel in VIDEO_CHANNELS:
+            elif channel == 3 and want_records and state != "auth":
+                records.setdefault(seq, data)
+                ordered = []
+                for i in range(len(records)):
+                    if i not in records:
+                        break
+                    ordered.append(records[i])
+                parsed_list = parse_record_list(b"".join(ordered))
+                if parsed_list is not None:
+                    return parsed_list
+            elif channel in VIDEO_CHANNELS and not want_records:
                 if state != "auth":
                     state = "video"
                 frames.push(channel, seq, data)
         return frames.key_frame
     finally:
-        if state != "auth":
+        if state != "auth" and not want_records:
             with contextlib.suppress(Exception):
                 send(SESSION_STOP)

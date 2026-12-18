@@ -79,8 +79,8 @@ def test_reassembler_reorders_and_skips_audio_and_junk():
 class _FakeTransport:
     """Plays the camera: answers AUTH, the stream start and the key frame request."""
 
-    def __init__(self, queue, key, accept=True):
-        self.queue, self.key, self.accept = queue, key, accept
+    def __init__(self, queue, key, accept=True, asleep=False):
+        self.queue, self.key, self.accept, self.asleep = queue, key, accept, asleep
         self.sent, self.acks, self.seq = [], [], 0
 
     def _reply(self, channel, data):
@@ -97,21 +97,27 @@ class _FakeTransport:
         self.sent.append((channel, kind, body))
         if kind == 0x1000:
             self._reply(0, lumi.build(0x1001, {"code": 0 if self.accept else 5}, id=1))
+        elif kind == 0x101C:
+            records = b"".join(struct.pack("<IHBB", 1797500000 + i * 60, 12, 0, i % 2) for i in range(300))
+            blob = struct.pack("<IIII", 0, 0x101D, 0, len(records)) + records
+            parts = [blob[i:i + 1000] for i in range(0, len(blob), 1000)]
+            for n in (1, 0, 2):      # out of order
+                self.queue.put_nowait((video.drw_packet(CIPHER, 3, n, parts[n]), ("10.0.0.9", 1)))
         elif kind == 0x1002:
-            self._reply(0, lumi.build(0x1003, {"code": 0}, id=2))
+            self._reply(0, lumi.build(0x1003, {"code": -2, "message": "device is sleep"} if self.asleep else {"code": 0}, id=2))
         elif kind == 0x1018:
             frame = _frame(video.decrypt_video_payload(_payload([b"\x67sps", b"\x65" + bytes(500)]), self.key))
             for i in range(0, len(frame), 200):
                 self._reply(1, frame[i:i + 200])
 
 
-def _session(accept=True):
+def _session(accept=True, asleep=False):
     app, cam = X25519PrivateKey.generate(), X25519PrivateKey.generate()
     cam_pub = cam.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
     creds = Creds(cipher_key=CIPHER, p2p_id="A-1-B", did_blob=b"", app_priv=app, app_pub_hex="aa", sign="SIGN",
                   time="1", dev_pub_hex=cam_pub)
     queue = asyncio.Queue()
-    transport = _FakeTransport(queue, video.frame_key(app, cam_pub), accept)
+    transport = _FakeTransport(queue, video.frame_key(app, cam_pub), accept, asleep)
 
     class Session:
         key, peer = CIPHER, ("10.0.0.9", 1)
@@ -138,6 +144,19 @@ async def test_grab_key_frame_refused_or_silent():
     transport.sendto = lambda wire, peer: None
     with pytest.raises(video.VideoError, match="did not accept"):
         await video.grab_key_frame(session, creds, "lumi1.cam", timeout=0.3)
+
+
+async def test_asleep_camera_and_recording_index():
+    session, creds, _transport = _session(asleep=True)
+    with pytest.raises(video.VideoError, match="asleep"):
+        await video.grab_key_frame(session, creds, "lumi1.cam", timeout=2)
+    session, creds, transport = _session()
+    records = await video.fetch_record_list(session, creds, "lumi1.cam", timeout=2)
+    assert len(records) == 300 and records[0] == (1797500000, 12, 0) and records[-1] == (1797517940, 12, 1)
+    assert [(c, k) for c, k, _b in transport.sent] == [(0, 0x1000), (3, 0x101C)]     # no live session opened
+    assert video.parse_record_list(b"short") is None
+    with pytest.raises(video.VideoError):
+        video.parse_record_list(struct.pack("<IIII", 0, 0x1234, 0, 8) + bytes(8))
 
 
 def test_annexb_key_frame_decodes_to_jpeg():
