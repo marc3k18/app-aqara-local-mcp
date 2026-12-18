@@ -559,3 +559,39 @@ async def test_set_security_settings_refusals(svc):
     svc.s = _settings(allow_write=False)
     assert (await server.aqara_set_security_settings("cameras", {"privacyConfig": {"leaveEnable": 1}}, confirm=True)).startswith("Refused")
     assert not [c for c in cloud.calls if c[0] == "POST" and c[1].endswith("/set")]
+
+
+async def test_camera_ai_overview_and_per_camera(svc):
+    cloud = svc._cloud
+    svc.devices["lumi1.pan"] = _device("lumi1.pan", "Pan", "lumi.camera.gwpgl1", parent="")
+    svc.devices["lumi1.bell"] = _device("lumi1.bell", "Bell", "lumi.camera.agl002", parent="")
+    cloud.answers["/devex/camera/video/position/devices"] = {"code": 0, "result": [
+        {"deviceName": "Pan", "deviceId": "lumi1.pan", "model": "lumi.camera.gwpgl1", "roomName": "Salon",
+         "onlineState": 1, "searchSwitchState": 1, "summarySwitchState": 0}]}
+    cloud.answers["/app/face/info"] = {"code": 0, "result": [
+        {"faceId": 933, "faceName": "Marc", "faceUrl": "https://SECRET-1", "originalUrl": "https://SECRET-2", "encryKey": "SECRET-3"}]}
+    cloud.answers["/app/face/limit"] = {"code": 0, "result": {"markLimitNumber": 50}}
+    cloud.answers["/devex/camera/video/intelligent/tags"] = {"code": 0, "result": {"tagList": [
+        {"tagGroupName": "Animal", "subTags": [{"tagId": "58", "tagName": "Dog"}]}]}}
+    text = await server.aqara_camera_ai()
+    assert "SECRET" not in text
+    out = json.loads(text)
+    assert out["cameras"][0] == {"name": "Pan", "did": "lumi1.pan", "model": "lumi.camera.gwpgl1", "room": "Salon",
+                                 "online": True, "ai_search": True, "ai_summary": False}
+    assert out["known_faces"] == [{"id": "933", "name": "Marc"}] and out["known_faces_limit"] == 50
+    assert out["search_tags"] == [{"group": "Animal", "tags": ["Dog"]}]
+
+    cloud.answers["/devex/camera/video/cloud/type"] = {"code": 0, "result": [
+        {"videoType": 30, "name": "Fire", "attr": "4.193.85", "value": 1}]}
+    cloud.answers["/devex/camera/ptz/cruise/list"] = {"code": 0, "result": [
+        {"id": 7, "name": "Default", "choose": 0, "positionList": [{"name": "Pan Left", "duration": 8, "secretKey": "SECRET-4"}]}]}
+    text = await server.aqara_camera_ai("Pan")
+    assert "SECRET" not in text
+    out = json.loads(text)
+    assert out["detections"] == [{"name": "Fire", "resource": "4.193.85", "on": True, "video_type": 30}]
+    assert out["cruises"] == [{"id": 7, "name": "Default", "selected": False, "stops": [{"position": "Pan Left", "seconds": 8}]}]
+    # A camera that does not pan is never asked for its cruises: the cloud would create default ones.
+    before = len(cloud.calls)
+    out = json.loads(await server.aqara_camera_ai("Bell"))
+    assert "cruises" not in out
+    assert not any("cruise" in str(call) for call in cloud.calls[before:])

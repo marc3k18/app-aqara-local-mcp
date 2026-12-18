@@ -987,6 +987,33 @@ async def aqara_camera_events(camera: str = "", hours: float = 24, limit: int = 
                  "events": [{"time": _when(e.pop("time_ms")), **e} for e in events]})
 
 
+@mcp.tool()
+async def aqara_camera_ai(camera: str = "", home: str = "") -> str:
+    """What the Aqara app knows for the cameras, read from the account (read-only).
+
+    Without a camera: every camera of the home with its AI search and AI summary switches, the faces
+    the account knows (names only) and the tags an AI video search accepts.
+    With a camera (name or DID): the AI detections the app offers for it (package, vehicle, face,
+    animal, fire...), whether each is on and the resource that switches it (use aqara_set_value),
+    and the cruise paths of a camera that pans.
+    """
+    if err := await _ready():
+        return err
+
+    async def read() -> dict[str, Any]:
+        if not camera.strip():
+            h = await service.home.one_home(home)
+            return await service.home.camera_ai_overview(h["id"])
+        device = service.find_device(camera)
+        out: dict[str, Any] = {"camera": device.name, "detections": await service.home.camera_detections(device.did)}
+        # The cloud creates default cruise entries on a first read: only ask for a camera that pans.
+        if service.cameras.ptz_features(device):
+            out["cruises"] = await service.home.camera_cruises(device.did)
+        return out
+    result = await _home_call(read())
+    return result if isinstance(result, str) else _out(result)
+
+
 async def _find_event(camera_name: str, clip: str, hours: float, home: str) -> dict[str, Any]:
     did = service.find_device(camera_name).did if camera_name.strip() else ""
     h = await service.home.one_home(home)

@@ -258,6 +258,7 @@ To build an automation, read a similar one with `aqara_get_automation(raw=true)`
 | `aqara_hub_diagnostics` | Per hub: online state, firmware and offered updates, offline children, weak Zigbee links, LANLink session, Matter controllers paired with the hub and whether its pairing window is open |
 | `aqara_zigbee_map` | Per hub: the router each child goes through and its link quality (LQI), from the hub's LAN reports. `weak_below=100` lists the weak links only. |
 | `aqara_camera_events` | Video events recorded by the cameras (time, camera, type, clip name and length). The storage credentials of the cloud are never returned. |
+| `aqara_camera_ai` | What the app knows for the cameras: AI search and summary switches, known faces (names only), search tags; for one camera, its AI detections with the resource that switches each, and the cruise paths of a camera that pans. Read-only. |
 | `aqara_camera_event_image` | The picture of a recorded event, fetched from the Aqara cloud storage and decrypted by this server. Returned as an image; `save=true` also keeps the JPEG in `AQARA_MEDIA_DIR`. |
 | `aqara_camera_event_clip` | The video clip of a recorded event (MP4, H.264 and AAC), decrypted and saved in `AQARA_MEDIA_DIR`. With the `video` extra it also returns a few pictures spread over the clip. |
 | `aqara_camera_snapshot` | A live picture straight from the camera over the LAN: by RTSP when the camera has an RTSP server turned on (G5 Pro, G400, G410...), otherwise one key frame of the camera's own P2P live stream (G3, E1, G4...). Needs the `video` extra. |
