@@ -11,8 +11,9 @@ The temporary credentials, the event key and the camera's RTSP credentials never
 module: they are not returned, logged or written to disk.
 
 Live frame. Cameras with an RTSP server (G5 Pro, G400, G410...) publish their stream URL in a
-trait. One key frame is decoded with PyAV (optional dependency, ``pip install
-aqara-local-mcp[video]``); no system ffmpeg is needed.
+trait. The others (G3, E1, G4...) are asked for one key frame of their own live stream over
+the P2P plane PTZ already uses (``ptz/video.py``). Either way the frame is decoded with PyAV
+(optional dependency, ``pip install aqara-local-mcp[video]``); no system ffmpeg is needed.
 """
 
 from __future__ import annotations
@@ -165,6 +166,7 @@ class Media:
 
     def __init__(self, service: AqaraLocal) -> None:
         self._s = service
+        self._p2p_lock = asyncio.Lock()
 
     # ------------------------------------------------------------------ cloud events
 
@@ -236,12 +238,47 @@ class Media:
         raise MediaError(f"{device.name} ({device.model}) publishes no RTSP address. Turn on RTSP (LAN preview) "
                          "in the Aqara app if the camera has it; G3, E1 and G4 have none.")
 
-    async def snapshot(self, device: DeviceInfo, width: int = DEFAULT_WIDTH) -> bytes:
-        url = await self.rtsp_url(device)
-        try:
-            return await asyncio.wait_for(asyncio.to_thread(rtsp_jpeg, url, width), RTSP_TIMEOUT * 3)
-        except asyncio.TimeoutError as exc:
-            raise MediaError(f"{device.name}: no picture received in time") from exc
+    async def snapshot(self, device: DeviceInfo, width: int = DEFAULT_WIDTH, source: str = "") -> tuple[str, bytes]:
+        """A live JPEG and where it came from: RTSP when the camera has it, else the P2P stream."""
+        _av()
+        source = source.strip().lower()
+        if source not in ("", "rtsp", "p2p"):
+            raise LookupError("source must be 'rtsp', 'p2p' or empty")
+        if source != "p2p":
+            try:
+                url = await self.rtsp_url(device)
+            except MediaError:
+                if source == "rtsp":
+                    raise
+            else:
+                try:
+                    return "RTSP", await asyncio.wait_for(asyncio.to_thread(rtsp_jpeg, url, width), RTSP_TIMEOUT * 3)
+                except asyncio.TimeoutError as exc:
+                    raise MediaError(f"{device.name}: no picture received in time") from exc
+        return "P2P", await self.p2p_snapshot(device, width)
+
+    async def p2p_snapshot(self, device: DeviceInfo, width: int = DEFAULT_WIDTH) -> bytes:
+        """One key frame of the camera's own live stream, over the LAN (see ptz/video.py)."""
+        from .camera import _CloudAdapter
+        from .ptz import video
+        from .ptz.bootstrap import bootstrap
+        from .ptz.session import PptzTimeout, PtzSession
+        ip = await self._s.cameras.camera_ip(device)
+        if not ip:
+            raise MediaError(f"{device.name}: LAN IP unknown. Add it to AQARA_CAMERA_IPS as did=ip.")
+        async with self._p2p_lock:
+            creds = await bootstrap(_CloudAdapter(self._s), "", self._s._user_id, device.did)  # noqa: SLF001
+            session = PtzSession(creds.cipher_key, creds.did_blob, ip)
+            try:
+                await session.connect()
+                frame = await video.grab_key_frame(session, creds, device.did)
+            except video.VideoError as exc:
+                raise MediaError(f"{device.name}: {exc}") from exc
+            except (PptzTimeout, OSError) as exc:
+                raise MediaError(f"{device.name}: no answer from the camera on the LAN ({type(exc).__name__})") from exc
+            finally:
+                await session.close()
+        return await asyncio.to_thread(annexb_jpeg, frame.annexb, frame.codec, width)
 
 
 def pick_rtsp_url(raw: Any) -> str | None:
@@ -319,6 +356,24 @@ def rtsp_jpeg(url: str, width: int = DEFAULT_WIDTH) -> bytes:
         raise MediaError("the camera stream gave no picture") from exc
     except Exception as exc:  # noqa: BLE001
         raise MediaError(f"the camera stream could not be read ({type(exc).__name__})") from exc
+
+
+def annexb_jpeg(data: bytes, codec: str, width: int = DEFAULT_WIDTH) -> bytes:
+    """Decode one key frame (Annex-B H.264 or HEVC) to JPEG."""
+    av = _av()
+    try:
+        decoder = av.CodecContext.create("hevc" if codec == "hevc" else "h264", "r")
+        frames = []
+        for packet in [*decoder.parse(data), *decoder.parse(None)]:
+            frames += decoder.decode(packet)
+        frames += decoder.decode(None)
+        if not frames:
+            raise MediaError("the camera picture could not be decoded")
+        return _encode_jpeg(av, frames[0], width)
+    except MediaError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise MediaError(f"the camera picture could not be decoded ({type(exc).__name__})") from exc
 
 
 def resize_jpeg(data: bytes, width: int) -> bytes:

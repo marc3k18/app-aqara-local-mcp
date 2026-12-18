@@ -180,6 +180,8 @@ async def test_snapshot_errors_never_show_the_rtsp_url(svc, monkeypatch):
         return await fn("tok", *args)
     monkeypatch.setattr(svc, "_cloud_call", cloud_call)
 
+    monkeypatch.setattr(media, "_av", lambda: None)
+
     def boom(url, width):
         raise media.MediaError("the camera stream could not be read (ConnectionRefusedError)")
     monkeypatch.setattr(media, "rtsp_jpeg", boom)
@@ -193,7 +195,14 @@ async def test_snapshot_errors_never_show_the_rtsp_url(svc, monkeypatch):
     async def none(_token, _did, _paths):
         return [{"value": ""}]
     svc._cloud.query_device_traits = none
-    assert "publishes no RTSP address" in (await server.aqara_camera_snapshot("Cam"))[0]
+    assert "publishes no RTSP address" in (await server.aqara_camera_snapshot("Cam", source="rtsp"))[0]
+    assert "source must be" in (await server.aqara_camera_snapshot("Cam", source="x"))[0]
+
+    async def p2p(device, width):
+        return JPEG
+    monkeypatch.setattr(svc.media, "p2p_snapshot", p2p)
+    out = await server.aqara_camera_snapshot("Cam")        # no RTSP address: falls back to P2P
+    assert json.loads(out[0])["source"] == "live, P2P on the LAN" and out[1].data == JPEG
 
 
 def _make_mp4(seconds: int = 4) -> bytes:

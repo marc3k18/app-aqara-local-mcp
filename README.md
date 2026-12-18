@@ -260,7 +260,7 @@ To build an automation, read a similar one with `aqara_get_automation(raw=true)`
 | `aqara_camera_events` | Video events recorded by the cameras (time, camera, type, clip name and length). The storage credentials of the cloud are never returned. |
 | `aqara_camera_event_image` | The picture of a recorded event, fetched from the Aqara cloud storage and decrypted by this server. Returned as an image; `save=true` also keeps the JPEG in `AQARA_MEDIA_DIR`. |
 | `aqara_camera_event_clip` | The video clip of a recorded event (MP4, H.264 and AAC), decrypted and saved in `AQARA_MEDIA_DIR`. With the `video` extra it also returns a few pictures spread over the clip. |
-| `aqara_camera_snapshot` | A live picture straight from the camera over the LAN (RTSP), for cameras that have an RTSP server turned on (G5 Pro, G400, G410...). Needs the `video` extra. Not tried on a real camera yet. |
+| `aqara_camera_snapshot` | A live picture straight from the camera over the LAN: by RTSP when the camera has an RTSP server turned on (G5 Pro, G400, G410...), otherwise one key frame of the camera's own P2P live stream (G3, E1, G4...). Needs the `video` extra. |
 | `aqara_presence_zones` | Zones drawn in the app for a presence sensor FP2 (name, type, sensitivity, cells). |
 | `aqara_save_presence_zone` | Create a detection zone on an FP2, or change the name, sensitivity or cells of a zone. |
 | `aqara_delete_presence_zone` | Delete one FP2 zone. Needs `confirm=true`. |
@@ -307,7 +307,7 @@ Run with `AQARA_LOG_LEVEL=DEBUG` to see every frame (secrets stay masked).
 ## Limitations
 
 - Tested only with Hub M3. Other LANLink hubs are untested.
-- Camera pictures and clips come from the events stored in the Aqara cloud (the US region, on Alibaba OSS, is the only one checked; Tencent COS follows nxm/aqara-doorbell), or from the camera's RTSP server when it has one. Live video, live pictures of cameras without RTSP (G3, E1, G4), SD card recordings and live two-way audio are not exposed. The speaker plays prepared AAC files only.
+- Camera pictures and clips come from the events stored in the Aqara cloud (the US region, on Alibaba OSS, is the only one checked; Tencent COS follows nxm/aqara-doorbell), or live from the camera (RTSP, or one frame of the P2P stream). Continuous live video, SD card recordings and live two-way audio are not exposed. The speaker plays prepared AAC files only.
 - Automations, scenes, history, statistics, firmware, camera events, presence zones, locks and Matter exports go through the Aqara cloud (the app API), not the LAN. They were checked on a US account with two Hub M3.
 - An automation cannot be run on demand (the app API has no such call), a changed automation may leave its group (the tool warns), and the hub keeps no log of its own: `aqara_device_history` reads the cloud log, one resource id at a time.
 - Presence zones and lock users are read-only. Device names, rooms, pairing, firmware installation, IR remotes and unlocking are not exposed.

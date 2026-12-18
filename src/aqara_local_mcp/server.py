@@ -1073,13 +1073,15 @@ async def aqara_camera_event_clip(camera: str = "", clip: str = "", hours: float
 
 
 @mcp.tool()
-async def aqara_camera_snapshot(camera: str, width: int = 1280) -> list:
-    """Take a live picture from a camera, straight from the camera over the LAN (RTSP).
+async def aqara_camera_snapshot(camera: str, width: int = 1280, source: str = "") -> list:
+    """Take a live picture from a camera, straight from the camera over the LAN.
 
-    camera: name or DID. Only cameras with an RTSP server have it (G5 Pro, G400, G410...),
-    and RTSP must be turned on in the Aqara app; the G3, E1 and G4 have none.
-    width: width of the returned JPEG (0 keeps the camera's own size).
-    Needs the video extra (PyAV). Read-only: nothing is changed on the camera.
+    camera: name or DID. width: width of the returned JPEG (0 keeps the camera's own size).
+    source: empty picks RTSP when the camera has an RTSP server turned on (G5 Pro, G400,
+    G410...) and otherwise the camera's own P2P live stream (G3, E1, G4...); "rtsp" or "p2p"
+    forces one. The P2P way wakes a battery doorbell for a few seconds and asks the Aqara
+    cloud for a session key; the picture itself comes over the LAN.
+    Needs the video extra (PyAV). Read-only: no setting is changed on the camera.
     """
     if err := await _ready():
         return [err]
@@ -1088,8 +1090,8 @@ async def aqara_camera_snapshot(camera: str, width: int = 1280) -> list:
         d = service.find_device(camera)
         if not _is_camera(d):
             raise LookupError(f"{d.name} ({d.model}) is not a camera")
-        jpeg = await service.media.snapshot(d, max(0, int(width)))
-        return [_out({"camera": d.name, "time": _when(time.time() * 1000), "source": "live, RTSP on the LAN"}),
+        how, jpeg = await service.media.snapshot(d, max(0, int(width)), source)
+        return [_out({"camera": d.name, "time": _when(time.time() * 1000), "source": f"live, {how} on the LAN"}),
                 Image(data=jpeg, format="jpeg")]
     result = await _media_call(read())
     return [result] if isinstance(result, str) else result

@@ -8,7 +8,7 @@ Camera pictures and clips, in the new `media.py`.
 
 - `aqara_camera_event_image`: the picture of a recorded event, returned as an image. The file is fetched from the cloud storage with the temporary credentials of the event list (Alibaba OSS, signed request) and decrypted here: AES-128-CBC, the key is the event's `key`, the IV is a constant of the app, PKCS7 padding. Checked on a real account (US region, G5 Pro). Other regions keep the files in Tencent COS: that download follows nxm/aqara-doorbell and is not checked here. Events stored in segments are refused.
 - `aqara_camera_event_clip`: the clip of an event (MP4, H.264 and AAC), decrypted and saved in `AQARA_MEDIA_DIR`, with a few pictures spread over the clip when the `video` extra is installed.
-- `aqara_camera_snapshot`: a live picture over the LAN from a camera with an RTSP server (URL read from the `CameraRTSPURL` trait). Written from the upstream trait format; not tried on a real camera yet.
+- `aqara_camera_snapshot`: a live picture over the LAN. By RTSP for a camera with an RTSP server (URL read from the `CameraRTSPURL` trait). Otherwise by the camera's own P2P live stream, on the session PTZ already uses (`ptz/video.py`): stream start, one key frame, ChaCha20 frame key from the X25519 exchange, written from the protocol notes and Swift client of nxm/aqara-doorbell. The P2P way is not tried on a real camera yet.
 - `aqara_camera_events` also gives the length of each clip and the AI summary of the event.
 - `AQARA_MEDIA_DIR` setting, and the optional `video` extra (PyAV, which bundles its ffmpeg libraries).
 
