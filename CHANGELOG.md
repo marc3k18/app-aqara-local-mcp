@@ -2,12 +2,46 @@
 
 ## 0.7.0 (unreleased)
 
+Camera pictures and clips, in the new `media.py`.
+
+### Added
+
+- `aqara_camera_event_image`: the picture of a recorded event, returned as an image. The file is fetched from the cloud storage with the temporary credentials of the event list (Alibaba OSS, signed request) and decrypted here: AES-128-CBC, the key is the event's `key`, the IV is a constant of the app, PKCS7 padding. Checked on a real account (US region, G5 Pro). Other regions keep the files in Tencent COS: that download follows nxm/aqara-doorbell and is not checked here. Events stored in segments are refused.
+- `aqara_camera_event_clip`: the clip of an event (MP4, H.264 and AAC), decrypted and saved in `AQARA_MEDIA_DIR`, with a few pictures spread over the clip when the `video` extra is installed.
+- `aqara_camera_snapshot`: a live picture over the LAN. By RTSP for a camera with an RTSP server (URL read from the `CameraRTSPURL` trait). Otherwise by the camera's own P2P live stream, on the session PTZ already uses (`ptz/video.py`): stream start, one key frame, ChaCha20 frame key from the X25519 exchange, written from the protocol notes and Swift client of nxm/aqara-doorbell. Tried on a G3 up to the stream start (session, authentication, and the clear "camera is asleep" answer of a camera switched off); the video frames themselves are not seen on a real camera yet.
+- `aqara_camera_recordings`: the index of the recordings on the camera's SD card, read over the P2P plane (answer `0x101D` to the stream start on channel 3: start time, length and kind of each recording). Not documented by any other project; read on a G3 (53,000 entries, 203 days).
+- Live picture over P2P: an empty session answer (E1) is accepted, and when the stream opens on the small picture the full-size one is asked for (`0x100E`), with the small one kept as a fallback.
+- The P2P session answers the camera's `f1 42` with `f1 43`: a G3 never completed the handshake otherwise (this also concerns PTZ).
+- `aqara_camera_events` also gives the length of each clip and the AI summary of the event.
+- `AQARA_MEDIA_DIR` setting, and the optional `video` extra (PyAV, which bundles its ffmpeg libraries).
+
+### Added: Energy page, account, firmware, messages (`energy.py`, `account.py`)
+
+The addresses are the ones the Aqara app itself uses: the list was read from the app package (715 addresses) and from the script of its Energy page, then each read was checked on a real account (US region). Guessing addresses does not work: the cloud answers the same error to every unknown path.
+
+- `aqara_energy`: the Energy page (Entire-Home Energy Consumption), by view: month overview, trend per day or month with the cost, per room, per kind of device, per device with the change since another day or month, hour by hour, energy saved (trend, rooms, devices, automations), Power Settings, Main & Bound Devices, settings.
+- `aqara_energy_price`, `aqara_set_energy_price`: Electricity Price Management. The write sends what the page sends (`type`, `currency`, `config`).
+- `aqara_set_energy_settings`: reminder limits, management switches, dynamic price, power per switch channel, main and bound devices, devices counted or not.
+- `aqara_firmware_auto_update`: every update waiting on the account, and the automatic update switch and window (read and change).
+- `aqara_upgrade_firmware`: starts the update offered for one device (address and body from niceboygithub/python-aiot).
+- `aqara_home_overview`, `aqara_account`, `aqara_messages`, `aqara_notification_settings`, `aqara_device_network`, `aqara_offline_reason`, `aqara_thread_network`, `aqara_weather`, `aqara_model_info`.
+
+Not tried on a real account: every write above. The Energy writes and the firmware start use requests read from the app or from python-aiot. The automatic update switch and the notification switch send the fields their read returns, which is a deduction. All of them need `confirm=true` and writes enabled, are logged in the audit log, and read the value back when they can.
+
+Members' accounts are masked, the account tool returns nothing that identifies the owner (no e-mail, no sign-in ids, no push tokens), and the Thread credentials (operational dataset) are never returned.
+
+Not found: the list behind "which devices are counted" (`/app/energy/device-stat-configs` wants a parameter the page does not show), the body of `/ota/upgrade/cancel`, and the write of the energy saving preferences.
+
+### Security
+
+- The storage credentials, the event key and the RTSP credentials never leave `media.py`: not returned, not logged, not written to disk. Downloads only go to `<bucket>.oss-<region>.aliyuncs.com` or `<bucket>.cos.<region>.myqcloud.com` over HTTPS, and storage errors are reduced to their HTTP status.
+
 The account entries LANLink cannot reach (light, switch and curtain groups, Matter devices of other
 brands, IR remotes, speakers), running things on demand, and the settings of the app's device pages.
 Found by reading aqara/aqara-developer-docs, niceboygithub/python-aiot, niceboygithub/AqaraGateway and
 bernard3378/AqaraBridge, then checked on a real account (US region, two Hub M3).
 
-### Added
+### Added: groups, Matter devices, IR remotes, run on demand
 
 - `aqara_cloud_device`: current values, actions (with parameters and ranges) and triggers of an entry
   that is not on the LAN; for an IR remote, its keys.

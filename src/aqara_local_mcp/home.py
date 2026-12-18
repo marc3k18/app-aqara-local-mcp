@@ -1238,7 +1238,8 @@ class Home:
             types = sorted({t.get("videoType") for t in item.get("typeListInfo") or [] if t.get("videoType") is not None})
             events.append({"time_ms": item.get("triggerTime"), "camera": item.get("deviceName"),
                            "did": item.get("deviceId"), "event": item.get("videoEventName") or "",
-                           "video_types": types, "clip": item.get("videoName"), "has_sub_events": bool(item.get("hasSubEvent"))})
+                           "video_types": types, "clip": item.get("videoName"), "seconds": item.get("videoLen"),
+                           "summary": item.get("videoAITitle") or "", "has_sub_events": bool(item.get("hasSubEvent"))})
         return events
 
     async def presence_zones(self, did: str) -> list[dict[str, Any]]:

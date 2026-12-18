@@ -29,6 +29,7 @@ from . import catalogue
 from .camera import Cameras
 from .config import HubTarget, Settings
 from .home import Home
+from .media import Media
 from .lanlink._compat import Effect
 from .lanlink.cloud_client import AqaraAuthError, AqaraCloudAuthError, AqaraCloudClient, _parse_effects
 from .lanlink.coordinator import HubCoordinator
@@ -138,6 +139,8 @@ class AqaraLocal:
         self.cameras = Cameras(self)
         # Automations, scenes, history and the other account-level calls (see home.py).
         self.home = Home(self)
+        # Camera pictures and clips (cloud events, live frame; see media.py).
+        self.media = Media(self)
 
     # ------------------------------------------------------------------ start
 
