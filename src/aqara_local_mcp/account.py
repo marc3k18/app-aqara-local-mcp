@@ -219,15 +219,24 @@ def _switches(rows: Any) -> list[dict[str, Any]]:
 async def push_settings(home: Home) -> dict[str, Any]:
     """The notification switches of the account (Profile > Settings > Notifications)."""
     per_home = await home.get("/app/position/usersetting/list") or {}
-    devices = await home.get("/app/dev/usersetting/list") or []
+    devices: list[dict[str, Any]] = []
+    counted = 0
+    for h in await home.homes():
+        rows = await home.get("/app/dev/usersetting/list", positionId=h["id"]) or []
+        for d in rows:
+            if not isinstance(d, dict):
+                continue
+            counted += 1
+            if not d.get("enablePush") or d.get("pauseEndTime"):
+                devices.append({"name": d.get("deviceName"), "home": h["name"], "did": d.get("deviceId"),
+                                "push": bool(d.get("enablePush")), "paused_until_ms": d.get("pauseEndTime") or None})
     return {
         "general": _switches(await home.get("/app/push/message/config/query")),
         "alarm": _switches(await home.get("/app/push/alarm/message/config/query")),
         "homes": [{"home": p.get("positionName"), "push": bool(p.get("enablePush"))}
                   for p in per_home.get("position") or [] if isinstance(p, dict)],
-        "devices": [{"name": d.get("deviceName"), "did": d.get("deviceId"), "push": bool(d.get("enablePush")),
-                     "paused_until_ms": d.get("pauseEndTime") or None}
-                    for d in devices if isinstance(d, dict)],
+        "devices_with_a_push_switch": counted,
+        "devices_off_or_paused": devices,
     }
 
 
@@ -290,8 +299,8 @@ async def offline_reason(home: Home, did: str) -> dict[str, Any]:
 async def thread_networks(home: Home, home_id: str) -> list[dict[str, Any]]:
     """The Thread networks of the home. The credentials (operational dataset) are never returned."""
     rows = await home.get("/dev/thread/network", positionId=home_id) or []
-    return [{"name": r.get("networkName"), "pan_id": r.get("panId"), "channel": r.get("channel"),
-             "created_ms": r.get("createTime")} for r in rows if isinstance(r, dict)]
+    return [{"name": r.get("networkName"), "pan_id": r.get("panId"), "created_ms": r.get("createTime")}
+            for r in rows if isinstance(r, dict)]
 
 
 async def weather(home: Home, home_id: str) -> dict[str, Any]:
@@ -299,4 +308,4 @@ async def weather(home: Home, home_id: str) -> dict[str, Any]:
     raw = await home.get("/app/layout/subject/weather/city", positionId=home_id) or {}
     hours = [{"time": h.get("time"), "text": h.get("text"), "temperature": h.get("temperature"),
               "humidity": h.get("humidity")} for h in raw.get("hourlyForecasts") or [] if isinstance(h, dict)]
-    return {"city": raw.get("cityName") or raw.get("city") or None, "hours": hours}
+    return {"hours": hours}

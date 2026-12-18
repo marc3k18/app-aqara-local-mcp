@@ -31,12 +31,14 @@ def test_small_helpers():
 async def test_energy_overview_and_unknown_view(svc):
     svc._cloud.answers.update({
         "/app/energy/consumption/preview": _ok({"energyConsumption": 209.5712, "electricCharge": 21.718,
-                                                "currencySymbol": "C$", "lastECs": [1.5, 2.5]}),
+                                                "currencySymbol": "C$",
+                                                "lastECs": [{"date": "2026-12-17", "value": 11.6154167}]}),
         "/app/energy/conservation/overview": _ok({"rate": 0.01234, "value": 0.5}),
         "/app/energy/notification-config": _ok({"dailyLimit": 50, "monthlyLimit": 1500}),
     })
     out = json.loads(await server.aqara_energy())
     assert out["month_kwh"] == 209.571 and out["month_bill"] == 21.72 and out["currency"] == "C$"
+    assert out["last_days"] == {"2026-12-17": 11.615}
     assert out["reminder_limits_kwh"] == {"daily": 50, "monthly": 1500} and out["saved"]["rate"] == 0.012
     assert "Unknown view" in await server.aqara_energy(view="nope")
     assert "not a date" in await server.aqara_energy(view="trend", start="yesterday")
@@ -164,13 +166,15 @@ async def test_messages_and_notification_switches(svc):
                                                {"configName": "other", "configCode": 5, "status": False}]),
         "/app/push/alarm/message/config/query": _ok([{"configName": "device", "configCode": 8, "status": True}]),
         "/app/position/usersetting/list": _ok({"position": [{"positionName": "House", "enablePush": 0}]}),
-        "/app/dev/usersetting/list": _ok([{"deviceName": "Lamp", "deviceId": "lumi.9", "enablePush": 1}]),
+        "/app/dev/usersetting/list": _ok([{"deviceName": "Lamp", "deviceId": "lumi.9", "enablePush": 1},
+                                           {"deviceName": "Fan", "deviceId": "lumi.8", "enablePush": 0}]),
     })
     out = json.loads(await server.aqara_messages())
     assert out["homes"] == [{"unread": 1, "home": "House"}] and "icon" not in out["latest"][0]
     settings = json.loads(await server.aqara_notification_settings())
     assert settings["general"][0] == {"code": 0, "name": "system notifications", "on": True}
-    assert settings["homes"] == [{"home": "House", "push": False}] and settings["devices"][0]["push"] is True
+    assert settings["homes"] == [{"home": "House", "push": False}] and settings["devices_with_a_push_switch"] == 2
+    assert [d["name"] for d in settings["devices_off_or_paused"]] == ["Fan"]
     assert "No notification switch" in await server.aqara_notification_settings(code=99, on=True)
     assert "Nothing to change" in await server.aqara_notification_settings(code=0, on=True, confirm=True)
     assert json.loads(await server.aqara_notification_settings(code=5, on=True))["sent"] is False

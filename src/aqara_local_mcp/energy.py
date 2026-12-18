@@ -125,7 +125,8 @@ async def _overview(home: Home, hid: str) -> dict[str, Any]:
     return {
         "month_kwh": _num(preview.get("energyConsumption")), "month_bill": _num(preview.get("electricCharge"), 2),
         "currency": preview.get("currencySymbol") or None,
-        "last_days": days if isinstance(days, list) else None,
+        "last_days": {str(d.get("date")): _num(d.get("value")) for d in days if isinstance(d, dict)}
+        if isinstance(days, list) else None,
         "saved": {k: _num(v) for k, v in saving.items()} if isinstance(saving, dict) else None,
         "reminder_limits_kwh": {"daily": limits.get("dailyLimit"), "monthly": limits.get("monthlyLimit")},
     }

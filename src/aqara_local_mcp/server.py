@@ -1167,7 +1167,7 @@ async def aqara_notification_settings(code: int | None = None, on: bool | None =
 
     With no argument: the general switches (system, device messages, automation pushes,
     energy reminders...) and the alarm ones, each with its code, then the push switch of each
-    home and of each device that has one. code + on: change one general switch; without
+    home and the devices whose push is off or paused. code + on: change one general switch; without
     confirm=true nothing is sent. The change request is deduced from the read (code and
     status) and was not tried on a real account: the answer reads the switch back.
     """
@@ -1177,7 +1177,7 @@ async def aqara_notification_settings(code: int | None = None, on: bool | None =
         out = await _home_call(account.push_settings(service.home))
         if isinstance(out, str):
             return out
-        for row in out["devices"]:
+        for row in out["devices_off_or_paused"]:
             row["paused_until"] = _when(row.pop("paused_until_ms", None))
         return _out(out)
     out = await _home_call(account.set_push_switch(service.home, code, on, send=confirm))
