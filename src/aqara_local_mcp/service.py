@@ -535,15 +535,21 @@ class AqaraLocal:
 
     # ------------------------------------------------------------------ lookups
 
-    def find_device(self, query: str) -> DeviceInfo:
+    def find_device(self, query: str, cloud_only: bool = False) -> DeviceInfo:
+        """A device by DID or name. ``cloud_only`` also searches the account entries LANLink
+        cannot reach (groups, IR remotes, Matter devices...); a LAN device wins on equal names."""
         q = query.strip()
         if q in self.devices:
             return self.devices[q]
+        if cloud_only and q in self.cloud_only:
+            return self.cloud_only[q]
         low = q.lower()
-        exact = [d for d in self.devices.values() if d.name.lower() == low]
-        if len(exact) == 1:
-            return exact[0]
-        partial = [d for d in self.devices.values() if low in d.name.lower()]
+        pools = [list(self.devices.values())] + ([list(self.cloud_only.values())] if cloud_only else [])
+        for pool in pools:
+            exact = [d for d in pool if d.name.lower() == low]
+            if len(exact) == 1:
+                return exact[0]
+        partial = [d for pool in pools for d in pool if low in d.name.lower()]
         if len(partial) == 1:
             return partial[0]
         if not partial:
