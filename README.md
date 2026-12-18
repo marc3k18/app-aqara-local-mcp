@@ -260,6 +260,7 @@ To build an automation, read a similar one with `aqara_get_automation(raw=true)`
 | `aqara_delete_presence_zone` | Delete one FP2 zone. Needs `confirm=true`. |
 | `aqara_security` | Guard modes of the alarm system (Basic Guard, Home, Away, Night): state of each, arm or disarm one (`confirm=true`). |
 | `aqara_security_settings` | The Security pages of the app, read-only: entry and exit delays, trigger sensors and sounding devices of each guard mode, siren, alarm lighting, camera privacy and recording, SOS and duress settings, notifications, automatic arming. |
+| `aqara_set_security_settings` | Change the alarm notifications (SMS, e-mail, delay) or the camera privacy and recording rules of the Security pages (`confirm=true`). |
 | `aqara_lock_info` | Users of a door lock and their credentials by name, and the lock's raw event log. Read-only: it cannot lock, unlock or change a user. |
 | `aqara_matter_exports` | What the hub exposes to other Matter controllers: bridge hub, exported scenes and events, custom events |
 

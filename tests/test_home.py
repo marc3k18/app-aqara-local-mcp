@@ -488,6 +488,8 @@ def _security_cloud(svc):
         "delayEnable": [{"linkageId": "L.201", "linkageName": "Home Alert", "delayTime": 45}],
         "deviceTrigger": {"triggerList": [{"subjectName": "Button", "triggerName": "Long press", "action": 4, "status": 1}]}}}}
     cloud.answers["/app/security/light/config/query"] = {"code": 755, "message": "no permission"}
+    for path in ("/app/security/message/config/query", "/app/security/camera/config/query"):
+        cloud.answers[path] = (lambda text: lambda _q: json.loads(text))(json.dumps(cloud.answers[path]))
     return cloud
 
 
@@ -528,3 +530,32 @@ async def test_security_settings_of_one_mode(svc):
     assert mode["triggers"] == ["Door: Opens"] and mode["instant_devices"] == ["Smoke"]
     assert mode["sounding_devices"][1] == {"name": "Camera", "id": "lumi1.cc", "room": "Yard", "enabled": False}
     assert mode["actions"] == ["Hub: Alarm"]
+
+
+async def test_set_security_settings_reads_changes_and_writes_back(svc):
+    cloud = _security_cloud(svc)
+    msg = json.loads(await server.aqara_set_security_settings("notifications", {"alarmMessage": {"smsDelay": "60", "sms": "5145550100"}}))
+    assert msg["sent"] is False and not cloud.posts("/app/security/message/config/set")
+    assert msg["changes"] == [{"setting": "alarmMessage.smsDelay", "from": 30, "to": 60},
+                              {"setting": "alarmMessage.sms", "from": "***99", "to": "***00"}]
+    await server.aqara_set_security_settings("notifications", {"alarmMessage": {"smsDelay": 60}}, confirm=True)
+    body = cloud.posts("/app/security/message/config/set")[0]
+    assert body["alarmMessage"] == {"smsEnable": 1, "sms": "5145550199", "smsDelay": 60, "emailEnable": 0,
+                                    "email": "someone@example.org"}
+    assert body["deployRemoveMessage"] == {"enable": 1}
+    out = json.loads(await server.aqara_set_security_settings("cameras", {"privacyConfig": {"leaveEnable": 1}}, confirm=True))
+    assert out["sent"] is True
+    assert cloud.posts("/app/security/camera/config/set")[0] == {"positionId": HOME, "config": {
+        "privacyConfig": {"homeEnable": 1, "leaveEnable": 1}, "videoRecording": {"alarmVideo": 1, "enableVideo": 1}}}
+
+
+async def test_set_security_settings_refusals(svc):
+    cloud = _security_cloud(svc)
+    assert "already has" in await server.aqara_set_security_settings("cameras", {"privacyConfig": {"homeEnable": 1}}, confirm=True)
+    assert "does not exist" in await server.aqara_set_security_settings("cameras", {"privacyConfig": {"nope": 1}}, confirm=True)
+    assert "not a section" in await server.aqara_set_security_settings("cameras", {"zzz": {"a": 1}}, confirm=True)
+    assert "Unknown security page" in await server.aqara_set_security_settings("siren", {"a": {"b": 1}}, confirm=True)
+    assert "whole number" in await server.aqara_set_security_settings("notifications", {"alarmMessage": {"smsDelay": "x"}})
+    svc.s = _settings(allow_write=False)
+    assert (await server.aqara_set_security_settings("cameras", {"privacyConfig": {"leaveEnable": 1}}, confirm=True)).startswith("Refused")
+    assert not [c for c in cloud.calls if c[0] == "POST" and c[1].endswith("/set")]

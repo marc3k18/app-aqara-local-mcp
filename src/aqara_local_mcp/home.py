@@ -48,6 +48,12 @@ GUARD_ALARM = "130.2.85"
 GUARD_NAMES = ("Basic Guard (24/7)", "Home Mode", "Away Mode", "Night Mode")
 
 
+# Security pages that can be written back: name -> (read address, write address, wrapped in "config").
+SECURITY_PAGES = {"notifications": ("/app/security/message/config/query", "/app/security/message/config/set", False),
+                  "cameras": ("/app/security/camera/config/query", "/app/security/camera/config/set", True)}
+_PRIVATE_KEYS = ("sms", "email")
+
+
 class HomeError(Exception):
     """The Aqara cloud refused a request, or the request made no sense."""
 
@@ -626,6 +632,54 @@ class Home:
                     except HomeError as exc:
                         item[key] = {"error": str(exc)}
             out.append(item)
+        return out
+
+    async def set_security_page(self, page: str, changes: dict[str, Any], home: str = "",
+                                send: bool = False) -> dict[str, Any]:
+        """Change values of one Security page: read it, replace the given values, write it all back.
+
+        ``changes`` is ``{section: {key: value}}`` with the app's own names; a section or a key
+        the page does not have is refused, so nothing new can be added by mistake. The notifications
+        page is written back as read; the camera page as ``{"positionId", "config"}``.
+        """
+        if page not in SECURITY_PAGES:
+            raise LookupError(f"Unknown security page {page!r}. Known: {', '.join(SECURITY_PAGES)}.")
+        read, write, wrapped = SECURITY_PAGES[page]
+        h = await self.one_home(home)
+        raw = await self.get(read, positionId=h["id"]) or {}
+        target = raw.get("config") if wrapped else raw
+        if not isinstance(target, dict) or not target:
+            raise HomeError(f"The {page} page of {h['name']} came back empty; nothing to change.")
+        if not isinstance(changes, dict) or not changes:
+            raise LookupError("Give the changes as {section: {key: value}}. Sections: "
+                              + ", ".join(k for k, v in target.items() if isinstance(v, dict)) + ".")
+        diff = []
+        for section, values in changes.items():
+            current = target.get(section)
+            if not isinstance(current, dict) or not isinstance(values, dict):
+                raise LookupError(f"{section!r} is not a section of the {page} page. Sections: "
+                                  + ", ".join(k for k, v in target.items() if isinstance(v, dict)) + ".")
+            for key, value in values.items():
+                if key not in current:
+                    raise LookupError(f"{section}.{key} does not exist. Keys: {', '.join(current)}.")
+                if isinstance(current[key], int) and not isinstance(current[key], bool):
+                    try:
+                        value = int(value)
+                    except (TypeError, ValueError):
+                        raise LookupError(f"{section}.{key} takes a whole number.") from None
+                if current[key] != value:
+                    private = key in _PRIVATE_KEYS
+                    diff.append({"setting": f"{section}.{key}",
+                                 "from": _masked(current[key]) if private else current[key],
+                                 "to": _masked(value) if private else value})
+                    current[key] = value
+        out = {"page": page, "home": h["name"], "changes": diff, "sent": False}
+        if not diff or not send:
+            return out
+        self._check_account_write()
+        await self.post(write, {"positionId": h["id"], "config": target} if wrapped else raw)
+        self.svc._audit({"action": "security_page", "page": page, "home": h["name"], "changes": diff})  # noqa: SLF001
+        out["sent"] = True
         return out
 
     async def find_guard_mode(self, mode: str, home: str = "") -> dict[str, Any]:

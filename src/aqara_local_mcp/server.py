@@ -861,13 +861,43 @@ async def aqara_security_settings(home: str = "", mode: str = "") -> str:
     arming (geofence, schedules, camera gestures, buttons).
     mode: name or id of one guard mode, to list its trigger sensors, its sounding devices and
     its actions in full. Lock user ids and codes are never returned.
-    Nothing here can be changed through this server yet: the app's write addresses are
-    known but the format they expect is not tested.
+    The notifications and the camera rules are changed with aqara_set_security_settings;
+    the other pages cannot be changed through this server yet.
     """
     if err := await _ready():
         return err
     settings = await _home_call(service.home.security_settings(home, mode))
     return settings if isinstance(settings, str) else _out(settings)
+
+
+@mcp.tool()
+async def aqara_set_security_settings(page: str, changes: dict[str, Any], home: str = "", confirm: bool = False) -> str:
+    """Change the alarm notifications or the camera rules of the Security pages of the app.
+
+    page "notifications", changes by section (1 = on, 0 = off):
+      alarmMessage: smsEnable, smsDelay (seconds), emailEnable, sms, email, countryCode, dialingCode
+      delayAlarmMessage: enable (notify when the entry delay starts)
+      deployRemoveMessage: enable (notify on arming and disarming)
+      anomalyMessage: enable
+    page "cameras":
+      privacyConfig: autoModel, homeEnable, leaveEnable, nightEnable, alertDisable, alarm
+      videoRecording: enableVideo, alarmVideo
+    Example: page="notifications", changes={"alarmMessage": {"smsDelay": 60}}.
+    home: needed when the account has several homes. Without confirm=true nothing is sent and
+    the answer shows what would change. Turning notifications or recording off weakens the
+    alarm: ask the user first. The meaning of the privacyConfig keys is read from their names,
+    not confirmed.
+    """
+    if err := await _ready():
+        return err
+    out = await _home_call(service.home.set_security_page(page.strip().lower(), changes, home, send=confirm))
+    if isinstance(out, str):
+        return out
+    if not out["changes"]:
+        return f"Nothing to change: the {out['page']} page of {out['home']} already has these values."
+    if not out["sent"]:
+        return _out({**out, "note": "Nothing sent. Call again with confirm=true once the user agrees."})
+    return _out(out)
 
 
 @mcp.tool()
