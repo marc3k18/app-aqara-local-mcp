@@ -1477,8 +1477,8 @@ async def aqara_set_energy_price(price: dict[str, Any], home: str = "", confirm:
     ({"isCustom": false, "content": "CAD"}), "type" ("TIERED"...), "detail" (the rate itself:
     give it whole, it replaces the stored one). The rest is written back as read.
     home: needed when the account has several homes. Without confirm=true nothing is sent and
-    the answer shows what would change. The request is the one the page of the app sends; it
-    was not tried on a real account, so the answer reads the price back after a change.
+    the answer shows what would change. The request is the one the page of the app sends
+    (accepted by a real account with an unchanged price); the answer reads the price back.
     """
     if err := await _ready():
         return err
@@ -1500,7 +1500,8 @@ async def aqara_set_energy_settings(settings: dict[str, Any], home: str = "", co
     - "daily_limit_kwh", "monthly_limit_kwh": Energy Consumption Reminder (0 = off).
     - "statistics_flags": 0 to 3, the two switches of Energy Consumption Management (one bit
       each; aqara_energy view="settings" shows the current value).
-    - "dynamic_price": true or false.
+    - "dynamic_price": true or false (refused by the cloud, code 302, where the location of
+      the home has no dynamic price).
     - "load_power": Power Settings, [{"deviceId", "loadSlots": [{"loadId", "loadPower"}]}]
       with the ids of aqara_energy view="load_power" (watts).
     - "bound_devices": [{"deviceId": <main device>, "slaveDeviceIds": [...]}] (at most 20;
@@ -1508,8 +1509,9 @@ async def aqara_set_energy_settings(settings: dict[str, Any], home: str = "", co
     - "device_statistics": [{"deviceId", "deviceClassification": "LIGHT_AND_SWITCH" or
       "OTHER", "statEnabled": true or false}] to count a device or not.
     home: needed with several homes. Without confirm=true nothing is sent and the answer
-    shows what would change. The requests are the ones the page of the app sends; none was
-    tried on a real account, so check with aqara_energy after a change.
+    shows what would change. The requests are the ones the page of the app sends; limits,
+    statistics_flags and bound_devices were accepted by a real account with unchanged values,
+    load_power and device_statistics were never sent: check with aqara_energy after a change.
     """
     if err := await _ready():
         return err
@@ -1611,8 +1613,8 @@ async def aqara_firmware_auto_update(enabled: bool | None = None, start: str = "
     With no argument: the updates the cloud offers on the whole account (what the Firmware
     update page of the app lists) and the automatic update switch with its time window.
     enabled, start, end (HH:MM): change the switch or the window; without confirm=true
-    nothing is sent. The change request sends the fields the read returns; it was not tried
-    on a real account, so the answer reads the setting back.
+    nothing is sent. The change request sends the fields the read returns (accepted by a real
+    account with unchanged values); the answer reads the setting back.
     """
     if err := await _ready():
         return err
@@ -1653,8 +1655,8 @@ async def aqara_notification_settings(code: int | None = None, on: bool | None =
     With no argument: the general switches (system, device messages, automation pushes,
     energy reminders...) and the alarm ones, each with its code, then the push switch of each
     home and the devices whose push is off or paused. code + on: change one general switch; without
-    confirm=true nothing is sent. The change request is deduced from the read (code and
-    status) and was not tried on a real account: the answer reads the switch back.
+    confirm=true nothing is sent. The change request sends the code and the status (accepted
+    by a real account with an unchanged status); the answer reads the switch back.
     """
     if err := await _ready():
         return err

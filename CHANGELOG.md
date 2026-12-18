@@ -26,7 +26,7 @@ The addresses are the ones the Aqara app itself uses: the list was read from the
 - `aqara_upgrade_firmware`: starts the update offered for one device (address and body from niceboygithub/python-aiot).
 - `aqara_home_overview`, `aqara_account`, `aqara_messages`, `aqara_notification_settings`, `aqara_device_network`, `aqara_offline_reason`, `aqara_thread_network`, `aqara_weather`, `aqara_model_info`.
 
-Not tried on a real account: every write above. The Energy writes and the firmware start use requests read from the app or from python-aiot. The automatic update switch and the notification switch send the fields their read returns, which is a deduction. All of them need `confirm=true` and writes enabled, are logged in the audit log, and read the value back when they can.
+Writes: each request was sent once to a real account with the value just read (price, reminder limits, management switches, bound devices of one main device, automatic update, one notification switch); the cloud accepted them and the value read back was unchanged. A real change of value was not tried. The dynamic price switch was refused (302) on an account whose location has no dynamic price. Not sent at all: power per switch channel, devices counted, starting a firmware update (none was on offer). All writes need `confirm=true` and writes enabled, are logged in the audit log, and read the value back when they can.
 
 Members' accounts are masked, the account tool returns nothing that identifies the owner (no e-mail, no sign-in ids, no push tokens), and the Thread credentials (operational dataset) are never returned.
 

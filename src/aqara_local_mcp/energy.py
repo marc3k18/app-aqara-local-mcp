@@ -3,7 +3,9 @@
 The page is a web page inside the app; its addresses and the shape of each request were read
 from the page's own script (see NOTICE.md). Every read below was checked on a real account
 (US region). The writes send what the page sends and follow the safeguards of every account
-write; none was tried on a real account, so each one reads the value back when it can.
+write. Price, reminder limits, statistics flags and bound devices were sent once with the
+value just read and accepted; a real change, the power settings and the counted devices were
+not tried, and the dynamic price switch was refused (302) where the location has none.
 """
 
 from __future__ import annotations
