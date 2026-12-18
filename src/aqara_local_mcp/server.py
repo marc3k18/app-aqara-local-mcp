@@ -858,9 +858,10 @@ async def aqara_security_settings(home: str = "", mode: str = "") -> str:
     sound; the siren (volume, duration, sound) per mode; the lights linked to the alarm; the
     camera privacy and recording rules; the SOS buttons, duress unlock and fall detection;
     the notifications (push, SMS, e-mail; numbers and addresses are masked); the automatic
-    arming (geofence, schedules, camera gestures, buttons).
+    arming (geofence, schedules, camera gestures, buttons); the hazard response (devices that
+    react to smoke, gas or a leak); the cameras used by the alarm.
     mode: name or id of one guard mode, to list its trigger sensors, its sounding devices and
-    its actions in full. Lock user ids and codes are never returned.
+    its actions in full, plus every sensor it can watch with the events switched on. Lock user ids and codes are never returned.
     The notifications and the camera rules are changed with aqara_set_security_settings;
     the other pages cannot be changed through this server yet.
     """

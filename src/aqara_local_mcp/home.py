@@ -181,6 +181,28 @@ def _sos_config(raw: dict[str, Any], _names: dict[str, str]) -> dict[str, Any]:
             "alarm_timeout": {"enabled": _flag(timeout.get("enable")), "after": timeout.get("time")}}
 
 
+def _mode_sensors(raw: Any) -> list[dict[str, Any]]:
+    """Sensors a guard mode can watch, with which of their events are switched on."""
+    return [{"name": d.get("subjectName"), "id": d.get("subjectId"), "room": d.get("positionName"),
+             "events": [{"name": e.get("triggerName"), "enabled": _flag(e.get("enable"))} for e in d.get("events") or []]}
+            for d in raw or [] if isinstance(d, dict)]
+
+
+def _custom_triggers(raw: Any) -> list[str]:
+    return [describe_item(c) for c in (raw or {}).get("condition") or []]
+
+
+def _hazard_config(raw: Any, _names: dict[str, str]) -> dict[str, Any]:
+    """Hazard response: the devices that react to smoke, gas or a leak. Only those switched on are named."""
+    devices = ((raw or {}).get("config") or {}).get("disasterDevs") or []
+    return {"available": len(devices),
+            "enabled": [{"name": d.get("deviceName"), "room": d.get("positionName")} for d in devices if _flag(d.get("enable"))]}
+
+
+def _security_cameras(raw: Any, _names: dict[str, str]) -> list[dict[str, Any]]:
+    return _named(raw if isinstance(raw, list) else [])
+
+
 def _masked(value: Any) -> str | None:
     """A phone number or an e-mail address, with only its ends left readable."""
     text = str(value or "")
@@ -615,6 +637,12 @@ class Home:
                     entry["instant_devices"] = [d.get("subjectName") for d in detail.get("strongDevice") or []
                                                 if _flag(d.get("isStrong"))]
                     entry["actions"] = [describe_item(a) for a in (detail.get("actions") or {}).get("content") or []]
+                    for key, path, shape in (("sensors", "/app/security/event/query", _mode_sensors),
+                                             ("custom_triggers", "/app/security/event/custom/query", _custom_triggers)):
+                        try:
+                            entry[key] = shape(await self.get(path, positionId=h["id"], linkageId=m["id"]))
+                        except HomeError as exc:
+                            entry[key] = {"error": str(exc)}
                 else:
                     entry["sounding_devices"] = [g["name"] for g in sounding if g["enabled"]]
                 modes.append(entry)
@@ -626,7 +654,9 @@ class Home:
                                          ("cameras", "/app/security/camera/config/query", _camera_config),
                                          ("sos", "/app/security/sos/config/query", _sos_config),
                                          ("notifications", "/app/security/message/config/query", _message_config),
-                                         ("arming", "/app/security/enable/config/query", _arming_config)):
+                                         ("arming", "/app/security/enable/config/query", _arming_config),
+                                         ("hazard_response", "/app/security/disaster/config/query", _hazard_config),
+                                         ("security_cameras", "/app/security/camera/enable/query", _security_cameras)):
                     try:
                         item[key] = shape(await self.get(path, positionId=h["id"]) or {}, names)
                     except HomeError as exc:

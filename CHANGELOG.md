@@ -30,6 +30,9 @@ Account-level features of the Aqara app API, found by reading the other open sou
   devices of each guard mode, siren, alarm lighting, camera privacy and recording, SOS and duress
   settings, notifications (numbers and addresses masked) and automatic arming. The guard modes
   are now listed from `/app/security/list/query`.
+  It also reads the hazard response devices, the cameras used by the alarm and, for one mode, every
+  sensor it can watch with the events switched on and its custom triggers (addresses taken from the
+  app's own list).
 - `aqara_set_security_settings`: changes the alarm notifications or the camera privacy and recording
   rules (read, replace the given values, write the page back; `confirm=true`). The write format was
   checked on a real account by writing back the values already in place; a real change is not tried.
