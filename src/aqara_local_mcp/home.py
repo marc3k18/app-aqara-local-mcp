@@ -53,7 +53,8 @@ GUARD_NAMES = ("Basic Guard (24/7)", "Home Mode", "Away Mode", "Night Mode")
 
 # Security pages that can be written back: name -> (read address, write address, wrapped in "config").
 SECURITY_PAGES = {"notifications": ("/app/security/message/config/query", "/app/security/message/config/set", False),
-                  "cameras": ("/app/security/camera/config/query", "/app/security/camera/config/set", True)}
+                  "cameras": ("/app/security/camera/config/query", "/app/security/camera/config/set", True),
+                  "sos": ("/app/security/sos/config/query", "/app/security/sos/config/set", False)}
 _PRIVATE_KEYS = ("sms", "email")
 
 
@@ -294,6 +295,28 @@ def _sos_config(raw: dict[str, Any], _names: dict[str, str]) -> dict[str, Any]:
             "fall_detection": {"enabled": _flag(fall.get("enable")), "sounds_alarm": _flag(fall.get("mappingAlarm")),
                                "after_s": fall.get("time"), "devices": _named(fall.get("tumbleDevice"))},
             "alarm_timeout": {"enabled": _flag(timeout.get("enable")), "after": timeout.get("time")}}
+
+
+def _mode_sensors(raw: Any) -> list[dict[str, Any]]:
+    """Sensors a guard mode can watch, with which of their events are switched on."""
+    return [{"name": d.get("subjectName"), "id": d.get("subjectId"), "room": d.get("positionName"),
+             "events": [{"name": e.get("triggerName"), "enabled": _flag(e.get("enable"))} for e in d.get("events") or []]}
+            for d in raw or [] if isinstance(d, dict)]
+
+
+def _custom_triggers(raw: Any) -> list[str]:
+    return [describe_item(c) for c in (raw or {}).get("condition") or []]
+
+
+def _hazard_config(raw: Any, _names: dict[str, str]) -> dict[str, Any]:
+    """Hazard response: the devices that react to smoke, gas or a leak. Only those switched on are named."""
+    devices = ((raw or {}).get("config") or {}).get("disasterDevs") or []
+    return {"available": len(devices),
+            "enabled": [{"name": d.get("deviceName"), "room": d.get("positionName")} for d in devices if _flag(d.get("enable"))]}
+
+
+def _security_cameras(raw: Any, _names: dict[str, str]) -> list[dict[str, Any]]:
+    return _named(raw if isinstance(raw, list) else [])
 
 
 def _masked(value: Any) -> str | None:
@@ -731,6 +754,12 @@ class Home:
                     entry["instant_devices"] = [d.get("subjectName") for d in detail.get("strongDevice") or []
                                                 if _flag(d.get("isStrong"))]
                     entry["actions"] = [describe_item(a) for a in (detail.get("actions") or {}).get("content") or []]
+                    for key, path, shape in (("sensors", "/app/security/event/query", _mode_sensors),
+                                             ("custom_triggers", "/app/security/event/custom/query", _custom_triggers)):
+                        try:
+                            entry[key] = shape(await self.get(path, positionId=h["id"], linkageId=m["id"]))
+                        except HomeError as exc:
+                            entry[key] = {"error": str(exc)}
                 else:
                     entry["sounding_devices"] = [g["name"] for g in sounding if g["enabled"]]
                 modes.append(entry)
@@ -742,7 +771,9 @@ class Home:
                                          ("cameras", "/app/security/camera/config/query", _camera_config),
                                          ("sos", "/app/security/sos/config/query", _sos_config),
                                          ("notifications", "/app/security/message/config/query", _message_config),
-                                         ("arming", "/app/security/enable/config/query", _arming_config)):
+                                         ("arming", "/app/security/enable/config/query", _arming_config),
+                                         ("hazard_response", "/app/security/disaster/config/query", _hazard_config),
+                                         ("security_cameras", "/app/security/camera/enable/query", _security_cameras)):
                     try:
                         item[key] = shape(await self.get(path, positionId=h["id"]) or {}, names)
                     except HomeError as exc:
@@ -770,31 +801,59 @@ class Home:
             raise LookupError("Give the changes as {section: {key: value}}. Sections: "
                               + ", ".join(k for k, v in target.items() if isinstance(v, dict)) + ".")
         diff = []
+        sections = ", ".join(k for k, v in target.items() if isinstance(v, dict))
+
+        def replace(holder: dict[str, Any], key: str, value: Any, label: str) -> None:
+            old_value = holder[key]
+            if isinstance(old_value, int) and not isinstance(old_value, bool):
+                try:
+                    value = int(value)
+                except (TypeError, ValueError):
+                    raise LookupError(f"{label} takes a whole number.") from None
+            elif isinstance(old_value, (dict, list)) and type(value) is not type(old_value):
+                raise LookupError(f"{label} takes a {'list' if isinstance(old_value, list) else 'JSON object'}.")
+            if old_value == value:
+                return
+            private = key in _PRIVATE_KEYS
+            plain = not isinstance(old_value, (dict, list))
+            diff.append({"setting": label,
+                         "from": _masked(old_value) if private else old_value if plain else "(current list)",
+                         "to": _masked(value) if private else value if plain else "(new list)"})
+            holder[key] = value
+
         for section, values in changes.items():
             current = target.get(section)
+            if section in target and section != "positionId" and not isinstance(current, dict):
+                replace(target, section, values, section)
+                continue
             if not isinstance(current, dict) or not isinstance(values, dict):
-                raise LookupError(f"{section!r} is not a section of the {page} page. Sections: "
-                                  + ", ".join(k for k, v in target.items() if isinstance(v, dict)) + ".")
+                raise LookupError(f"{section!r} is not a section of the {page} page. Sections: {sections}.")
             for key, value in values.items():
                 if key not in current:
                     raise LookupError(f"{section}.{key} does not exist. Keys: {', '.join(current)}.")
-                if isinstance(current[key], int) and not isinstance(current[key], bool):
-                    try:
-                        value = int(value)
-                    except (TypeError, ValueError):
-                        raise LookupError(f"{section}.{key} takes a whole number.") from None
-                if current[key] != value:
-                    private = key in _PRIVATE_KEYS
-                    diff.append({"setting": f"{section}.{key}",
-                                 "from": _masked(current[key]) if private else current[key],
-                                 "to": _masked(value) if private else value})
-                    current[key] = value
+                replace(current, key, value, f"{section}.{key}")
         out = {"page": page, "home": h["name"], "changes": diff, "sent": False}
         if not diff or not send:
             return out
         self._check_account_write()
         await self.post(write, {"positionId": h["id"], "config": target} if wrapped else raw)
         self.svc._audit({"action": "security_page", "page": page, "home": h["name"], "changes": diff})  # noqa: SLF001
+        out["sent"] = True
+        return out
+
+    async def set_hazard_device(self, device: str, enabled: bool, home: str = "", send: bool = False) -> dict[str, Any]:
+        """Switch one device of the hazard response (what reacts to smoke, gas or a leak) on or off."""
+        h = await self.one_home(home)
+        raw = await self.get("/app/security/disaster/config/query", positionId=h["id"]) or {}
+        rows = [{"id": d.get("deviceId"), "name": d.get("deviceName") or "", "enabled": _flag(d.get("enable"))}
+                for d in (raw.get("config") or {}).get("disasterDevs") or []]
+        row = self._pick(rows, device, "hazard response device")
+        out = {"device": row["name"], "id": row["id"], "home": h["name"], "from": row["enabled"], "to": enabled, "sent": False}
+        if row["enabled"] == enabled or not send:
+            return out
+        self._check_account_write()
+        await self.post("/app/security/disaster/enable", {"positionId": h["id"], "subjectId": row["id"], "enable": int(enabled)})
+        self.svc._audit({"action": "hazard_device", "id": row["id"], "name": row["name"], "enabled": enabled})  # noqa: SLF001
         out["sent"] = True
         return out
 

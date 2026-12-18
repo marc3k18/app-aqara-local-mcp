@@ -487,6 +487,14 @@ def _security_cloud(svc):
         "geofence": {"geofenceEnable": 0, "arrive": 1, "leave": 2},
         "delayEnable": [{"linkageId": "L.201", "linkageName": "Home Alert", "delayTime": 45}],
         "deviceTrigger": {"triggerList": [{"subjectName": "Button", "triggerName": "Long press", "action": 4, "status": 1}]}}}}
+    cloud.answers["/app/security/disaster/config/query"] = {"code": 0, "result": {"config": {"disasterDevs": [
+        {"deviceName": "Lamp", "positionName": "Office", "enable": 1}, {"deviceName": "Plug", "enable": 0}]}}}
+    cloud.answers["/app/security/camera/enable/query"] = {"code": 0, "result": [{"deviceName": "Camera", "enable": 1}]}
+    cloud.answers["/app/security/event/query"] = {"code": 0, "result": [
+        {"subjectName": "Door", "subjectId": "lumi.d", "positionName": "Hall",
+         "events": [{"triggerName": "Opens", "enable": 1}, {"triggerName": "Closes", "enable": 0}]}]}
+    cloud.answers["/app/security/event/custom/query"] = {"code": 0, "result": {"condition": [
+        {"subjectName": "Door", "triggerName": "Open for 1 min"}]}}
     cloud.answers["/app/security/light/config/query"] = {"code": 755, "message": "no permission"}
     for path in ("/app/security/message/config/query", "/app/security/camera/config/query"):
         cloud.answers[path] = (lambda text: lambda _q: json.loads(text))(json.dumps(cloud.answers[path]))
@@ -518,6 +526,8 @@ async def test_security_settings_overview(svc):
     assert home["notifications"]["armed_or_disarmed"] is True
     assert home["arming"]["geofence"]["enabled"] is False and home["arming"]["exit_delays_s"] == {"Home Mode": 45}
     assert home["arming"]["device_triggers"][0]["trigger"] == "Button: Long press"
+    assert home["hazard_response"] == {"available": 2, "enabled": [{"name": "Lamp", "room": "Office"}]}
+    assert home["security_cameras"] == [{"name": "Camera", "room": None, "enabled": True}]
     assert "error" in home["alarm_lighting"]
     assert all(c[0] == "GET" or c[1] == "/res/query/by/resourceId" for c in cloud.calls)
 
@@ -530,6 +540,8 @@ async def test_security_settings_of_one_mode(svc):
     assert mode["triggers"] == ["Door: Opens"] and mode["instant_devices"] == ["Smoke"]
     assert mode["sounding_devices"][1] == {"name": "Camera", "id": "lumi1.cc", "room": "Yard", "enabled": False}
     assert mode["actions"] == ["Hub: Alarm"]
+    assert mode["sensors"][0]["events"] == [{"name": "Opens", "enabled": True}, {"name": "Closes", "enabled": False}]
+    assert mode["custom_triggers"] == ["Door: Open for 1 min"]
 
 
 async def test_set_security_settings_reads_changes_and_writes_back(svc):
@@ -559,3 +571,32 @@ async def test_set_security_settings_refusals(svc):
     svc.s = _settings(allow_write=False)
     assert (await server.aqara_set_security_settings("cameras", {"privacyConfig": {"leaveEnable": 1}}, confirm=True)).startswith("Refused")
     assert not [c for c in cloud.calls if c[0] == "POST" and c[1].endswith("/set")]
+
+
+async def test_set_sos_settings_and_top_level_value(svc):
+    cloud = _security_cloud(svc)
+    cloud.answers["/app/security/sos/config/query"] = lambda _q: {"code": 0, "result": {
+        "positionId": HOME, "enable": 0, "tumbleConfig": {"enable": 0, "time": 30, "tumbleDevice": []},
+        "coerceConfig": {"fingerprintEnable": 1}}}
+    out = json.loads(await server.aqara_set_security_settings(
+        "sos", {"enable": 1, "tumbleConfig": {"time": "60"}}, confirm=True))
+    assert out["changes"] == [{"setting": "enable", "from": 0, "to": 1}, {"setting": "tumbleConfig.time", "from": 30, "to": 60}]
+    assert cloud.posts("/app/security/sos/config/set")[0] == {
+        "positionId": HOME, "enable": 1, "tumbleConfig": {"enable": 0, "time": 60, "tumbleDevice": []},
+        "coerceConfig": {"fingerprintEnable": 1}}
+    assert "takes a list" in await server.aqara_set_security_settings("sos", {"tumbleConfig": {"tumbleDevice": 1}})
+    assert "not a section" in await server.aqara_set_security_settings("sos", {"positionId": "x"})
+
+
+async def test_set_hazard_response(svc):
+    cloud = _security_cloud(svc)
+    cloud.answers["/app/security/disaster/config/query"] = {"code": 0, "result": {"config": {"disasterDevs": [
+        {"deviceName": "Lamp", "deviceId": "lumi.l", "enable": 1}, {"deviceName": "Plug", "deviceId": "lumi.p", "enable": 0}]}}}
+    msg = json.loads(await server.aqara_set_hazard_response("plug", True))
+    assert msg["sent"] is False and not cloud.posts("/app/security/disaster/enable")
+    out = json.loads(await server.aqara_set_hazard_response("plug", True, confirm=True))
+    assert out["sent"] is True
+    assert cloud.posts("/app/security/disaster/enable") == [{"positionId": HOME, "subjectId": "lumi.p", "enable": 1}]
+    assert "already on" in await server.aqara_set_hazard_response("lamp", True, confirm=True)
+    svc.s = _settings(allow_write=False)
+    assert (await server.aqara_set_hazard_response("lamp", False, confirm=True)).startswith("Refused")
