@@ -85,8 +85,8 @@ async def test_ir_rename_learn_and_pairing_bodies(cloud, svc):  # noqa: F811
     assert cloud.posts("/dev/ircode/learn/start") == [{"did": "lumi1.aa", "timeLength": 30}]
     await svc.home.pairing(hub, True)
     await svc.home.pairing(hub, False)
-    assert cloud.posts("/dev/connect/subdevice/start") == [{"did": "lumi1.aa"}]
-    assert cloud.posts("/dev/connect/subdevice/stop") == [{"did": "lumi1.aa"}]
+    assert cloud.posts("/dev/connect/subdevice/start") == [{"did": "lumi1.aa", "gatewayDid": "lumi1.aa"}]
+    assert len(cloud.posts("/dev/connect/subdevice/stop")) == 1
     assert "Not sent" in await server.aqara_pairing("Hub", open=True)
     svc.s = _settings()
     assert (await server.aqara_pairing("Hub", open=True, confirm=True)).startswith("Refused")   # a hub is sensitive
@@ -121,3 +121,23 @@ async def test_app_api_paths_and_guards(cloud, svc):  # noqa: F811
 def test_mask():
     assert _mask({"a": [{"awsStsFile": {"x": 1}, "keyId": "1", "key": "aa", "token": ""}]}) == {
         "a": [{"awsStsFile": "***", "keyId": "1", "key": "***", "token": ""}]}
+
+
+async def test_app_read_topics(cloud):
+    listed = json.loads(await server.aqara_app_read())
+    assert listed["alert_log"]["needs"] == "home" and listed["dashboards"]["needs"] == "nothing"
+    assert "unknown topic" in await server.aqara_app_read("nope")
+    cloud.answers["/alert/log/query"] = lambda q: {"code": 0, "result": [{"name": "Smoke", "q": q}, {"name": "Leak"}]}
+    assert json.loads(await server.aqara_app_read("alert_log", search="smoke")) == [{"name": "Smoke", "q": f"positionId={HOME}"}]
+    cloud.answers["/devex/camera/ptz/position/list"] = lambda q: {"code": 0, "result": [{"name": "Door", "secretKey": "x", "q": q}]}
+    assert json.loads(await server.aqara_app_read("ptz_presets", "Plug")) == [{"name": "Door", "secretKey": "***", "q": "did=lumi.plug"}]
+    cloud.answers["/app/qlink/endpoint/labels"] = {"code": 0, "result": []}
+    await server.aqara_app_read("endpoint_labels")
+    assert cloud.posts("/app/qlink/endpoint/labels") == [{"positionId": HOME}]
+
+
+def test_app_topics_are_known_addresses():
+    from aqara_local_mcp.home import APP_TOPICS, Home
+    known = set(Home.app_paths(None))
+    for name, (method, path, _param, kind, _text) in APP_TOPICS.items():
+        assert path.strip("/") in known and method in ("GET", "POST") and kind in ("home", "device", ""), name

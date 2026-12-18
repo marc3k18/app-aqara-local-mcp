@@ -275,6 +275,7 @@ Groups, Matter devices of other brands, IR remotes and linked speakers are not o
 | `aqara_ir_learn` | Put a hub in IR learning mode, read what it caught, or cancel. Not tried on a real hub. |
 | `aqara_pairing` | Open or close the Zigbee pairing window of a hub. Not tried on a real hub. Write on a sensitive device. |
 | `aqara_timers` | Countdown timers set on a device or a group |
+| `aqara_app_read` | Read one of 45 pages of the app by name: alarm log, alert rules, geofence, dashboards, home counts and services, shared devices, Matter details, child devices, camera presets and cruises, face and car limits... All checked on a real account. |
 | `aqara_app_api_paths` | Search the list of the Aqara app's addresses (about 600) |
 | `aqara_app_api` | Call any of these addresses. GET reads; POST needs writes enabled and `confirm=true`. Sign-in, account, credential, removal and transfer addresses are refused. |
 

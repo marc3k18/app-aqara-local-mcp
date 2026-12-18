@@ -16,7 +16,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from . import __version__, account, camera, catalogue, composites, energy, media
 from .camera import is_camera as _is_camera
 from .config import Settings
-from .home import STAT_PERIODS, HomeError, describe_item
+from .home import APP_TOPICS, STAT_PERIODS, HomeError, describe_item
 from .security import GuardMiddleware, RedactingFilter, generate_token
 from .service import AqaraLocal, WriteRefused
 
@@ -1059,6 +1059,47 @@ async def aqara_timers(device: str) -> str:
         return {"name": d.name, "id": d.did, "timers": await service.home.timers(d.did)}
     result = await _home_call(read())
     return result if isinstance(result, str) else _out(result)
+
+
+@mcp.tool()
+async def aqara_app_read(topic: str = "", target: str = "", search: str = "") -> str:
+    """Read one of the other pages of the Aqara app, by topic. Every topic was answered by a real account.
+
+    topic empty: the list of topics with what each returns and what target it needs.
+    Topics: alert_log, alert_rules, alert_device, geofence, dashboards, dashboard_suggestions,
+    dashboard_members, backgrounds, home_background, home_tags, home_counts, home_services,
+    home_gateways, shared_devices, share_members, endpoint_labels, device_groups, groupable,
+    device_kit, related_items, children, offline_guess, cloud_storage, free_rights, service_rules,
+    automation_subjects, action_subjects, automation_functions, scene_name_ideas, matter_device,
+    matter_leader, ir_iptv_brands, voice_languages, ptz_presets, ptz_cruises, video_search_devices,
+    video_tags, face_limit, car_limit, statistics_support, device_categories, category_types,
+    linked_apps, firmware_dot, unread.
+    target: a home (name or id) for home topics, a device (name or id) for device topics.
+    search: keep only the entries of a list that contain this text. Read-only; credentials are masked.
+    """
+    if err := await _ready():
+        return err
+    key = topic.strip().lower()
+    if not key:
+        return _out({name: {"needs": kind or "nothing", "returns": text} for name, (_m, _p, _q, kind, text) in APP_TOPICS.items()})
+    if key not in APP_TOPICS:
+        return f"unknown topic {topic!r}. Topics: {', '.join(APP_TOPICS)}"
+
+    async def read() -> Any:
+        kind = APP_TOPICS[key][3]
+        ident = ""
+        if kind == "home":
+            ident = target if target.startswith("real") else (await service.home.one_home(target))["id"]
+        elif kind == "device":
+            ident = service.find_device(target, cloud_only=True).did
+        return await service.home.app_read(key, ident)
+    result = await _home_call(read())
+    if isinstance(result, str):
+        return result
+    q = search.strip().lower()
+    if q and isinstance(result, list):
+        result = [e for e in result if q in json.dumps(e, ensure_ascii=False).lower()]
+    return _out(result)[:60000]
 
 
 @mcp.tool()

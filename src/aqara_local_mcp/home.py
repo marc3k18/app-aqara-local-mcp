@@ -108,6 +108,57 @@ def describe_item(item: dict[str, Any]) -> str:
     return line
 
 
+# Read addresses of the app answered on a real account (US, 2026-12): topic -> (method, path, parameter,
+# what the parameter is: "home", "device" or "", what it returns).
+APP_TOPICS: dict[str, tuple[str, str, str, str, str]] = {
+    "alert_log": ("GET", "/alert/log/query", "positionId", "home", "alarm and alert log of the home"),
+    "alert_rules": ("GET", "/alert/query", "positionId", "home", "alert rules of the home, with their delay"),
+    "alert_device": ("GET", "/alert/device/linkage/state", "deviceId", "device", "whether a device takes part in alerts"),
+    "geofence": ("GET", "/app/service/geofence/query", "positionId", "home", "geofence of the home"),
+    "dashboards": ("GET", "/app/layout/dashboard/shortcut/list", "", "", "dashboards of the app home page"),
+    "dashboard_suggestions": ("GET", "/app/layout/dashboard/suggestions", "positionId", "home", "dashboards the app suggests"),
+    "dashboard_members": ("GET", "/app/layout/share/members", "positionId", "home", "members and the dashboards they see"),
+    "backgrounds": ("GET", "/app/background/list", "", "", "background pictures offered for rooms"),
+    "home_background": ("GET", "/app/background/query", "positionId", "home", "background picture of a home or room id"),
+    "home_tags": ("GET", "/family/position/tags", "positionId", "home", "tags of the home"),
+    "home_counts": ("GET", "/position/statisticData/query", "positionId", "home", "number of devices, scenes, automations"),
+    "home_services": ("GET", "/app/discover/service/common/list", "positionId", "home", "services pinned on the home page"),
+    "home_gateways": ("GET", "/position/gateway/query", "positionId", "home", "hubs of the home, with firmware state"),
+    "shared_devices": ("POST", "/position/share/device/list", "positionId", "home", "devices that can be shared, with permission"),
+    "share_members": ("GET", "/position/share/query", "positionId", "home", "people the home is shared with"),
+    "endpoint_labels": ("POST", "/app/qlink/endpoint/labels", "positionId", "home", "endpoints (channels, buttons) of every device, with labels"),
+    "device_groups": ("GET", "/app/group/exist/list", "deviceId", "device", "groups a device belongs to"),
+    "groupable": ("GET", "/app/qlink/group/support/list", "", "", "devices that can be put in a group"),
+    "device_kit": ("GET", "/dev/suite/details", "did", "device", "devices sold as a kit with this one"),
+    "related_items": ("GET", "/dev/related/items/id", "deviceId", "device", "sub-items of a device"),
+    "children": ("GET", "/dev/children/query", "did", "device", "child devices of a hub, with time zone and room"),
+    "offline_guess": ("GET", "/app/dev/query/offline/infer", "did", "device", "why the cloud thinks a device is offline"),
+    "cloud_storage": ("GET", "/app/cloud-storage/service/status", "deviceId", "device", "cloud video plan of a camera"),
+    "free_rights": ("GET", "/app/free/rights/check", "positionId", "home", "free service rights of the home"),
+    "service_rules": ("GET", "/service/rule/action/query", "positionId", "home", "devices with service rules"),
+    "automation_subjects": ("GET", "/ifttt/trigger/query", "positionId", "home", "everything that can trigger an automation"),
+    "action_subjects": ("GET", "/ifttt/action/query", "positionId", "home", "everything an automation can act on"),
+    "automation_functions": ("GET", "/ifttt/func/query", "positionId", "home", "function blocks for automations"),
+    "scene_name_ideas": ("GET", "/ifttt/scene/name/predictions", "", "", "scene names and icons the app suggests"),
+    "matter_device": ("GET", "/matter/dev/detail", "did", "device", "endpoints and traits of a Matter device"),
+    "matter_leader": ("GET", "/matter/leader/get", "did", "device", "hub that leads the Matter network"),
+    "ir_iptv_brands": ("GET", "/irdevice/iptv/brands", "", "", "set-top box brands for IR remotes"),
+    "voice_languages": ("GET", "/app/dev/voice/list", "did", "device", "voice packs of a hub"),
+    "ptz_presets": ("GET", "/devex/camera/ptz/position/list", "did", "device", "saved positions of a pan and tilt camera"),
+    "ptz_cruises": ("GET", "/devex/camera/ptz/cruise/list", "did", "device", "cruises of a pan and tilt camera"),
+    "video_search_devices": ("GET", "/devex/camera/video/position/devices", "positionId", "home", "cameras with video search and summary switches"),
+    "video_tags": ("GET", "/devex/camera/video/intelligent/tags", "", "", "tags used to filter camera events"),
+    "face_limit": ("GET", "/devex/face/limit", "deviceId", "device", "how many faces a camera can hold"),
+    "car_limit": ("GET", "/devex/car/limit", "deviceId", "device", "how many vehicles a camera can hold"),
+    "statistics_support": ("GET", "/res/statistics/support/query", "", "", "resources that have statistics, by model"),
+    "device_categories": ("GET", "/app/dev/categories", "", "", "catalogue of device categories the app can add"),
+    "category_types": ("GET", "/app/qlink/device/category/types", "", "", "device types by category"),
+    "linked_apps": ("GET", "/app/app2app/config", "", "", "third-party apps the account can be linked with"),
+    "firmware_dot": ("GET", "/ota/query/firmware/red/dot", "", "", "whether any firmware update is waiting"),
+    "unread": ("GET", "/app/message/unread/query", "", "", "unread message counts"),
+}
+
+
 _RAW_BLOCKED_ROOTS = ("/user/", "/account/", "/pay/", "/vas/", "/oss/", "/manager/", "/term/")
 _RAW_BLOCKED_WORDS = ("unbind", "/replace", "break/binding", "transfer", "matter/remove", "passw", "pwd", "cert",
                       "authcode", "bindkey", "installcode", "dev/key/", "p2p", "/close", "magicpair", "bluetooth",
@@ -1067,17 +1118,28 @@ class Home:
     async def pairing(self, hub: DeviceInfo, open_window: bool) -> Any:
         """Open or close the window in which a hub accepts a new Zigbee device.
 
-        Address from the app, parameter from the official Open API (write.device.openConnect); not tried.
+        Address from the app; ``did`` is the parameter of the official Open API (write.device.openConnect) and
+        ``gatewayDid`` the one the app names (ZigbeeStartAccessRequest). Not tried.
         """
         self._check_account_write()
         self.svc.check_write(hub, {})
-        result = await self.post(f"/dev/connect/subdevice/{'start' if open_window else 'stop'}", {"did": hub.did})
+        result = await self.post(f"/dev/connect/subdevice/{'start' if open_window else 'stop'}",
+                                 {"did": hub.did, "gatewayDid": hub.did})
         self.svc._audit({"action": "pairing_open" if open_window else "pairing_close", "did": hub.did, "name": hub.name})  # noqa: SLF001
         return result
 
     async def timers(self, did: str) -> list[dict[str, Any]]:
         """Countdown tasks the app has set on a device or a group."""
         return [t for t in await self.get("/devex/countdown/task/query", subjectId=did) or [] if isinstance(t, dict)]
+
+    # ------------------------------------------------------------------ read pages of the app, by topic
+
+    async def app_read(self, topic: str, target_id: str = "") -> Any:
+        """One of the read addresses of ``APP_TOPICS`` (each answered on a real account)."""
+        method, path, param, _kind, _text = APP_TOPICS[topic]
+        data = {param: target_id} if param else {}
+        result = await (self.post(path, data) if method == "POST" else self.get(path, **data))
+        return _mask(result)
 
     # ------------------------------------------------------------------ any address of the app API
 

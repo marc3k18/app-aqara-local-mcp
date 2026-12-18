@@ -52,6 +52,7 @@ app/car/create
 app/car/del
 app/car/info
 app/car/support/device/info
+app/cloud-storage/service/status
 app/config/queryByArea
 app/config/thread/net/del
 app/config/video/aiSearch/query

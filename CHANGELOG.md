@@ -88,6 +88,10 @@ Android app (`data/app_api_paths.txt`, about 600 addresses, sign-in and account 
   real remote) or delete (not tried) an IR remote. `aqara_ir_learn`: make a hub learn a key (not tried).
 - `aqara_pairing`: open or close the Zigbee pairing window of a hub (not tried).
 - `aqara_timers`: countdown timers of a device or a group (read).
+- `aqara_app_read`: 45 pages of the app that answer on a real account, read by name (alarm log,
+  alert rules, geofence, dashboards, home counts and services, shared devices, endpoint labels,
+  groups, child devices, Matter details, camera presets and cruises, face and car limits...). They
+  come from a read sweep of the 271 read addresses of the app's list.
 - `aqara_app_api_paths`, `aqara_app_api`: the list of the app's addresses, and a call to any of them
   for what no named tool covers (hub ringtones, PTZ cruises, lock users, automation groups, copies...).
   GET is a read; POST needs writes enabled and `confirm=true`, is refused for a protected device named
