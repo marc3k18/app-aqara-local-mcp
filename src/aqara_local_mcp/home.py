@@ -50,7 +50,8 @@ GUARD_NAMES = ("Basic Guard (24/7)", "Home Mode", "Away Mode", "Night Mode")
 
 # Security pages that can be written back: name -> (read address, write address, wrapped in "config").
 SECURITY_PAGES = {"notifications": ("/app/security/message/config/query", "/app/security/message/config/set", False),
-                  "cameras": ("/app/security/camera/config/query", "/app/security/camera/config/set", True)}
+                  "cameras": ("/app/security/camera/config/query", "/app/security/camera/config/set", True),
+                  "sos": ("/app/security/sos/config/query", "/app/security/sos/config/set", False)}
 _PRIVATE_KEYS = ("sms", "email")
 
 
@@ -684,31 +685,59 @@ class Home:
             raise LookupError("Give the changes as {section: {key: value}}. Sections: "
                               + ", ".join(k for k, v in target.items() if isinstance(v, dict)) + ".")
         diff = []
+        sections = ", ".join(k for k, v in target.items() if isinstance(v, dict))
+
+        def replace(holder: dict[str, Any], key: str, value: Any, label: str) -> None:
+            old_value = holder[key]
+            if isinstance(old_value, int) and not isinstance(old_value, bool):
+                try:
+                    value = int(value)
+                except (TypeError, ValueError):
+                    raise LookupError(f"{label} takes a whole number.") from None
+            elif isinstance(old_value, (dict, list)) and type(value) is not type(old_value):
+                raise LookupError(f"{label} takes a {'list' if isinstance(old_value, list) else 'JSON object'}.")
+            if old_value == value:
+                return
+            private = key in _PRIVATE_KEYS
+            plain = not isinstance(old_value, (dict, list))
+            diff.append({"setting": label,
+                         "from": _masked(old_value) if private else old_value if plain else "(current list)",
+                         "to": _masked(value) if private else value if plain else "(new list)"})
+            holder[key] = value
+
         for section, values in changes.items():
             current = target.get(section)
+            if section in target and section != "positionId" and not isinstance(current, dict):
+                replace(target, section, values, section)
+                continue
             if not isinstance(current, dict) or not isinstance(values, dict):
-                raise LookupError(f"{section!r} is not a section of the {page} page. Sections: "
-                                  + ", ".join(k for k, v in target.items() if isinstance(v, dict)) + ".")
+                raise LookupError(f"{section!r} is not a section of the {page} page. Sections: {sections}.")
             for key, value in values.items():
                 if key not in current:
                     raise LookupError(f"{section}.{key} does not exist. Keys: {', '.join(current)}.")
-                if isinstance(current[key], int) and not isinstance(current[key], bool):
-                    try:
-                        value = int(value)
-                    except (TypeError, ValueError):
-                        raise LookupError(f"{section}.{key} takes a whole number.") from None
-                if current[key] != value:
-                    private = key in _PRIVATE_KEYS
-                    diff.append({"setting": f"{section}.{key}",
-                                 "from": _masked(current[key]) if private else current[key],
-                                 "to": _masked(value) if private else value})
-                    current[key] = value
+                replace(current, key, value, f"{section}.{key}")
         out = {"page": page, "home": h["name"], "changes": diff, "sent": False}
         if not diff or not send:
             return out
         self._check_account_write()
         await self.post(write, {"positionId": h["id"], "config": target} if wrapped else raw)
         self.svc._audit({"action": "security_page", "page": page, "home": h["name"], "changes": diff})  # noqa: SLF001
+        out["sent"] = True
+        return out
+
+    async def set_hazard_device(self, device: str, enabled: bool, home: str = "", send: bool = False) -> dict[str, Any]:
+        """Switch one device of the hazard response (what reacts to smoke, gas or a leak) on or off."""
+        h = await self.one_home(home)
+        raw = await self.get("/app/security/disaster/config/query", positionId=h["id"]) or {}
+        rows = [{"id": d.get("deviceId"), "name": d.get("deviceName") or "", "enabled": _flag(d.get("enable"))}
+                for d in (raw.get("config") or {}).get("disasterDevs") or []]
+        row = self._pick(rows, device, "hazard response device")
+        out = {"device": row["name"], "id": row["id"], "home": h["name"], "from": row["enabled"], "to": enabled, "sent": False}
+        if row["enabled"] == enabled or not send:
+            return out
+        self._check_account_write()
+        await self.post("/app/security/disaster/enable", {"positionId": h["id"], "subjectId": row["id"], "enable": int(enabled)})
+        self.svc._audit({"action": "hazard_device", "id": row["id"], "name": row["name"], "enabled": enabled})  # noqa: SLF001
         out["sent"] = True
         return out
 

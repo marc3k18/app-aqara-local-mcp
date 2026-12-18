@@ -571,3 +571,32 @@ async def test_set_security_settings_refusals(svc):
     svc.s = _settings(allow_write=False)
     assert (await server.aqara_set_security_settings("cameras", {"privacyConfig": {"leaveEnable": 1}}, confirm=True)).startswith("Refused")
     assert not [c for c in cloud.calls if c[0] == "POST" and c[1].endswith("/set")]
+
+
+async def test_set_sos_settings_and_top_level_value(svc):
+    cloud = _security_cloud(svc)
+    cloud.answers["/app/security/sos/config/query"] = lambda _q: {"code": 0, "result": {
+        "positionId": HOME, "enable": 0, "tumbleConfig": {"enable": 0, "time": 30, "tumbleDevice": []},
+        "coerceConfig": {"fingerprintEnable": 1}}}
+    out = json.loads(await server.aqara_set_security_settings(
+        "sos", {"enable": 1, "tumbleConfig": {"time": "60"}}, confirm=True))
+    assert out["changes"] == [{"setting": "enable", "from": 0, "to": 1}, {"setting": "tumbleConfig.time", "from": 30, "to": 60}]
+    assert cloud.posts("/app/security/sos/config/set")[0] == {
+        "positionId": HOME, "enable": 1, "tumbleConfig": {"enable": 0, "time": 60, "tumbleDevice": []},
+        "coerceConfig": {"fingerprintEnable": 1}}
+    assert "takes a list" in await server.aqara_set_security_settings("sos", {"tumbleConfig": {"tumbleDevice": 1}})
+    assert "not a section" in await server.aqara_set_security_settings("sos", {"positionId": "x"})
+
+
+async def test_set_hazard_response(svc):
+    cloud = _security_cloud(svc)
+    cloud.answers["/app/security/disaster/config/query"] = {"code": 0, "result": {"config": {"disasterDevs": [
+        {"deviceName": "Lamp", "deviceId": "lumi.l", "enable": 1}, {"deviceName": "Plug", "deviceId": "lumi.p", "enable": 0}]}}}
+    msg = json.loads(await server.aqara_set_hazard_response("plug", True))
+    assert msg["sent"] is False and not cloud.posts("/app/security/disaster/enable")
+    out = json.loads(await server.aqara_set_hazard_response("plug", True, confirm=True))
+    assert out["sent"] is True
+    assert cloud.posts("/app/security/disaster/enable") == [{"positionId": HOME, "subjectId": "lumi.p", "enable": 1}]
+    assert "already on" in await server.aqara_set_hazard_response("lamp", True, confirm=True)
+    svc.s = _settings(allow_write=False)
+    assert (await server.aqara_set_hazard_response("lamp", False, confirm=True)).startswith("Refused")

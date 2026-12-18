@@ -873,7 +873,7 @@ async def aqara_security_settings(home: str = "", mode: str = "") -> str:
 
 @mcp.tool()
 async def aqara_set_security_settings(page: str, changes: dict[str, Any], home: str = "", confirm: bool = False) -> str:
-    """Change the alarm notifications or the camera rules of the Security pages of the app.
+    """Change the alarm notifications, the camera rules or the SOS settings of the Security pages of the app.
 
     page "notifications", changes by section (1 = on, 0 = off):
       alarmMessage: smsEnable, smsDelay (seconds), emailEnable, sms, email, countryCode, dialingCode
@@ -883,6 +883,10 @@ async def aqara_set_security_settings(page: str, changes: dict[str, Any], home: 
     page "cameras":
       privacyConfig: autoModel, homeEnable, leaveEnable, nightEnable, alertDisable, alarm
       videoRecording: enableVideo, alarmVideo
+    page "sos" (SOS buttons, duress unlock, fall detection):
+      enable (whole page, given as {"enable": 1})
+      sosConfig: mappingAlarm; coerceConfig: fingerprintEnable, passwordEnable, gestureEnable,
+      mappingAlarm; tumbleConfig: enable, time, mappingAlarm; alarmTimeoutConfig: enable, time
     Example: page="notifications", changes={"alarmMessage": {"smsDelay": 60}}.
     home: needed when the account has several homes. Without confirm=true nothing is sent and
     the answer shows what would change. Turning notifications or recording off weakens the
@@ -896,6 +900,27 @@ async def aqara_set_security_settings(page: str, changes: dict[str, Any], home: 
         return out
     if not out["changes"]:
         return f"Nothing to change: the {out['page']} page of {out['home']} already has these values."
+    if not out["sent"]:
+        return _out({**out, "note": "Nothing sent. Call again with confirm=true once the user agrees."})
+    return _out(out)
+
+
+@mcp.tool()
+async def aqara_set_hazard_response(device: str, enabled: bool, home: str = "", confirm: bool = False) -> str:
+    """Switch a device of the hazard response on or off: the lights, plugs and sirens that react
+    when smoke, gas or a water leak is detected (Security pages of the Aqara app).
+
+    device: name or id, from the hazard response list of the app. home: needed when the account
+    has several homes. Without confirm=true nothing is sent and the answer shows what would
+    change. aqara_security_settings lists the devices that are switched on.
+    """
+    if err := await _ready():
+        return err
+    out = await _home_call(service.home.set_hazard_device(device, enabled, home, send=confirm))
+    if isinstance(out, str):
+        return out
+    if out["from"] == out["to"]:
+        return f"Nothing to change: {out['device']} is already {'on' if enabled else 'off'} in the hazard response."
     if not out["sent"]:
         return _out({**out, "note": "Nothing sent. Call again with confirm=true once the user agrees."})
     return _out(out)

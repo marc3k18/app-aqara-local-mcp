@@ -36,7 +36,11 @@ Account-level features of the Aqara app API, found by reading the other open sou
 - `aqara_set_security_settings`: changes the alarm notifications or the camera privacy and recording
   rules (read, replace the given values, write the page back; `confirm=true`). The write format was
   checked on a real account by writing back the values already in place; a real change is not tried.
-  The other Security pages have write addresses too, but the format they expect is not known.
+  It also changes the SOS, duress and fall settings (same check).
+- `aqara_set_hazard_response`: switches a device of the hazard response on or off (format checked by
+  sending the value already in place).
+- Not writable yet: siren (`/app/security/alarm/config`), automatic arming
+  (`/app/security/enable/config/set`) and alarm lighting; the bodies tried were refused.
 - Camera privacy masks (`14.127.85` on Doorbell G4, G5 Pro and G100) are a composite setting:
   `{"masks": [[x, y, width, height], ...]}` replaces the rectangles.
 - Safeguards: every account write needs `AQARA_ALLOW_WRITE=true`; deletions need `confirm=true`; an action on a device a direct write would refuse (deny list, allow list, sensitive devices) is refused when saving an automation or a scene and when running a scene. Every account write goes to the audit log.
