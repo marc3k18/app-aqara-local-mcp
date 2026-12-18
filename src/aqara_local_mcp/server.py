@@ -1318,9 +1318,10 @@ async def aqara_security_settings(home: str = "", mode: str = "") -> str:
     sound; the siren (volume, duration, sound) per mode; the lights linked to the alarm; the
     camera privacy and recording rules; the SOS buttons, duress unlock and fall detection;
     the notifications (push, SMS, e-mail; numbers and addresses are masked); the automatic
-    arming (geofence, schedules, camera gestures, buttons).
+    arming (geofence, schedules, camera gestures, buttons); the hazard response (devices that
+    react to smoke, gas or a leak); the cameras used by the alarm.
     mode: name or id of one guard mode, to list its trigger sensors, its sounding devices and
-    its actions in full. Lock user ids and codes are never returned.
+    its actions in full, plus every sensor it can watch with the events switched on. Lock user ids and codes are never returned.
     The notifications and the camera rules are changed with aqara_set_security_settings;
     the other pages cannot be changed through this server yet.
     """
@@ -1332,7 +1333,7 @@ async def aqara_security_settings(home: str = "", mode: str = "") -> str:
 
 @mcp.tool()
 async def aqara_set_security_settings(page: str, changes: dict[str, Any], home: str = "", confirm: bool = False) -> str:
-    """Change the alarm notifications or the camera rules of the Security pages of the app.
+    """Change the alarm notifications, the camera rules or the SOS settings of the Security pages of the app.
 
     page "notifications", changes by section (1 = on, 0 = off):
       alarmMessage: smsEnable, smsDelay (seconds), emailEnable, sms, email, countryCode, dialingCode
@@ -1342,6 +1343,10 @@ async def aqara_set_security_settings(page: str, changes: dict[str, Any], home: 
     page "cameras":
       privacyConfig: autoModel, homeEnable, leaveEnable, nightEnable, alertDisable, alarm
       videoRecording: enableVideo, alarmVideo
+    page "sos" (SOS buttons, duress unlock, fall detection):
+      enable (whole page, given as {"enable": 1})
+      sosConfig: mappingAlarm; coerceConfig: fingerprintEnable, passwordEnable, gestureEnable,
+      mappingAlarm; tumbleConfig: enable, time, mappingAlarm; alarmTimeoutConfig: enable, time
     Example: page="notifications", changes={"alarmMessage": {"smsDelay": 60}}.
     home: needed when the account has several homes. Without confirm=true nothing is sent and
     the answer shows what would change. Turning notifications or recording off weakens the
@@ -1355,6 +1360,27 @@ async def aqara_set_security_settings(page: str, changes: dict[str, Any], home: 
         return out
     if not out["changes"]:
         return f"Nothing to change: the {out['page']} page of {out['home']} already has these values."
+    if not out["sent"]:
+        return _out({**out, "note": "Nothing sent. Call again with confirm=true once the user agrees."})
+    return _out(out)
+
+
+@mcp.tool()
+async def aqara_set_hazard_response(device: str, enabled: bool, home: str = "", confirm: bool = False) -> str:
+    """Switch a device of the hazard response on or off: the lights, plugs and sirens that react
+    when smoke, gas or a water leak is detected (Security pages of the Aqara app).
+
+    device: name or id, from the hazard response list of the app. home: needed when the account
+    has several homes. Without confirm=true nothing is sent and the answer shows what would
+    change. aqara_security_settings lists the devices that are switched on.
+    """
+    if err := await _ready():
+        return err
+    out = await _home_call(service.home.set_hazard_device(device, enabled, home, send=confirm))
+    if isinstance(out, str):
+        return out
+    if out["from"] == out["to"]:
+        return f"Nothing to change: {out['device']} is already {'on' if enabled else 'off'} in the hazard response."
     if not out["sent"]:
         return _out({**out, "note": "Nothing sent. Call again with confirm=true once the user agrees."})
     return _out(out)
@@ -1451,8 +1477,8 @@ async def aqara_set_energy_price(price: dict[str, Any], home: str = "", confirm:
     ({"isCustom": false, "content": "CAD"}), "type" ("TIERED"...), "detail" (the rate itself:
     give it whole, it replaces the stored one). The rest is written back as read.
     home: needed when the account has several homes. Without confirm=true nothing is sent and
-    the answer shows what would change. The request is the one the page of the app sends; it
-    was not tried on a real account, so the answer reads the price back after a change.
+    the answer shows what would change. The request is the one the page of the app sends
+    (accepted by a real account with an unchanged price); the answer reads the price back.
     """
     if err := await _ready():
         return err
@@ -1474,7 +1500,8 @@ async def aqara_set_energy_settings(settings: dict[str, Any], home: str = "", co
     - "daily_limit_kwh", "monthly_limit_kwh": Energy Consumption Reminder (0 = off).
     - "statistics_flags": 0 to 3, the two switches of Energy Consumption Management (one bit
       each; aqara_energy view="settings" shows the current value).
-    - "dynamic_price": true or false.
+    - "dynamic_price": true or false (refused by the cloud, code 302, where the location of
+      the home has no dynamic price).
     - "load_power": Power Settings, [{"deviceId", "loadSlots": [{"loadId", "loadPower"}]}]
       with the ids of aqara_energy view="load_power" (watts).
     - "bound_devices": [{"deviceId": <main device>, "slaveDeviceIds": [...]}] (at most 20;
@@ -1482,8 +1509,9 @@ async def aqara_set_energy_settings(settings: dict[str, Any], home: str = "", co
     - "device_statistics": [{"deviceId", "deviceClassification": "LIGHT_AND_SWITCH" or
       "OTHER", "statEnabled": true or false}] to count a device or not.
     home: needed with several homes. Without confirm=true nothing is sent and the answer
-    shows what would change. The requests are the ones the page of the app sends; none was
-    tried on a real account, so check with aqara_energy after a change.
+    shows what would change. The requests are the ones the page of the app sends; limits,
+    statistics_flags and bound_devices were accepted by a real account with unchanged values,
+    load_power and device_statistics were never sent: check with aqara_energy after a change.
     """
     if err := await _ready():
         return err
@@ -1585,8 +1613,8 @@ async def aqara_firmware_auto_update(enabled: bool | None = None, start: str = "
     With no argument: the updates the cloud offers on the whole account (what the Firmware
     update page of the app lists) and the automatic update switch with its time window.
     enabled, start, end (HH:MM): change the switch or the window; without confirm=true
-    nothing is sent. The change request sends the fields the read returns; it was not tried
-    on a real account, so the answer reads the setting back.
+    nothing is sent. The change request sends the fields the read returns (accepted by a real
+    account with unchanged values); the answer reads the setting back.
     """
     if err := await _ready():
         return err
@@ -1627,8 +1655,8 @@ async def aqara_notification_settings(code: int | None = None, on: bool | None =
     With no argument: the general switches (system, device messages, automation pushes,
     energy reminders...) and the alarm ones, each with its code, then the push switch of each
     home and the devices whose push is off or paused. code + on: change one general switch; without
-    confirm=true nothing is sent. The change request is deduced from the read (code and
-    status) and was not tried on a real account: the answer reads the switch back.
+    confirm=true nothing is sent. The change request sends the code and the status (accepted
+    by a real account with an unchanged status); the answer reads the switch back.
     """
     if err := await _ready():
         return err

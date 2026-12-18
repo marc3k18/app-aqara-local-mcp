@@ -27,7 +27,7 @@ The addresses are the ones the Aqara app itself uses: the list was read from the
 - `aqara_upgrade_firmware`: starts the update offered for one device (address and body from niceboygithub/python-aiot).
 - `aqara_home_overview`, `aqara_account`, `aqara_messages`, `aqara_notification_settings`, `aqara_device_network`, `aqara_offline_reason`, `aqara_thread_network`, `aqara_weather`, `aqara_model_info`.
 
-Not tried on a real account: every write above. The Energy writes and the firmware start use requests read from the app or from python-aiot. The automatic update switch and the notification switch send the fields their read returns, which is a deduction. All of them need `confirm=true` and writes enabled, are logged in the audit log, and read the value back when they can.
+Writes: each request was sent once to a real account with the value just read (price, reminder limits, management switches, bound devices of one main device, automatic update, one notification switch); the cloud accepted them and the value read back was unchanged. A real change of value was not tried. The dynamic price switch was refused (302) on an account whose location has no dynamic price. Not sent at all: power per switch channel, devices counted, starting a firmware update (none was on offer). All writes need `confirm=true` and writes enabled, are logged in the audit log, and read the value back when they can.
 
 Members' accounts are masked, the account tool returns nothing that identifies the owner (no e-mail, no sign-in ids, no push tokens), and the Thread credentials (operational dataset) are never returned.
 
@@ -136,10 +136,17 @@ Account-level features of the Aqara app API, found by reading the other open sou
   devices of each guard mode, siren, alarm lighting, camera privacy and recording, SOS and duress
   settings, notifications (numbers and addresses masked) and automatic arming. The guard modes
   are now listed from `/app/security/list/query`.
+  It also reads the hazard response devices, the cameras used by the alarm and, for one mode, every
+  sensor it can watch with the events switched on and its custom triggers (addresses taken from the
+  app's own list).
 - `aqara_set_security_settings`: changes the alarm notifications or the camera privacy and recording
   rules (read, replace the given values, write the page back; `confirm=true`). The write format was
   checked on a real account by writing back the values already in place; a real change is not tried.
-  The other Security pages have write addresses too, but the format they expect is not known.
+  It also changes the SOS, duress and fall settings (same check).
+- `aqara_set_hazard_response`: switches a device of the hazard response on or off (format checked by
+  sending the value already in place).
+- Not writable yet: siren (`/app/security/alarm/config`), automatic arming
+  (`/app/security/enable/config/set`) and alarm lighting; the bodies tried were refused.
 - Camera privacy masks (`14.127.85` on Doorbell G4, G5 Pro and G100) are a composite setting:
   `{"masks": [[x, y, width, height], ...]}` replaces the rectangles.
 - Safeguards: every account write needs `AQARA_ALLOW_WRITE=true`; deletions need `confirm=true`; an action on a device a direct write would refuse (deny list, allow list, sensitive devices) is refused when saving an automation or a scene and when running a scene. Every account write goes to the audit log.
