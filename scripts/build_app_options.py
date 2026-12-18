@@ -60,8 +60,6 @@ NAMES = {
     "14.202.85": "Humidity data source",
     "14.98.85": "Mute alarm",
     "13.18.85": "Unlock event (method)",
-    "13.31.85": "Lock event",
-    "13.32.85": "Lock alert event",
     "13.42.85": "Unlock by fingerprint (user)",
     "13.43.85": "Unlock by password (user)",
     "13.44.85": "Unlock by NFC card (user)",
@@ -76,12 +74,43 @@ NAMES = {
     "3.73.85": "Package event",
     "3.23.85": "Lingerer (PIR) event",
 }
+# Same resource id, different meaning from one device family to the next: (text in the model id, rid, name).
+MODEL_NAMES = [
+    ("lock", "13.17.85", "Lock timeout event"),
+    ("lock", "13.31.85", "Lock event"),
+    ("lock", "13.32.85", "Lock alert event"),
+    ("camera", "13.31.85", "Mouth and nose covered event (AI Lab)"),
+    ("camera", "13.32.85", "Fence event (someone entering or leaving)"),
+    ("airrtc", "1.9.85", "Heating set temperature"),
+    ("light", "1.9.85", "Color temperature (mired)"),
+    ("light", "14.2.85", "Color temperature (mired)"),
+    ("light", "14.8.85", "RGB color (packed integer)"),
+    ("valve", "4.1.85", "Valve"),
+    ("speaker", "4.1.85", "Play or pause"),
+    ("speaker", "4.2.85", "Next track"),
+    ("speaker", "4.3.85", "Previous track"),
+    ("speaker", "4.4.85", "Mute"),
+    ("speaker", "0.1.85", "Volume step (+/-)"),
+    ("speaker", "1.1.85", "Volume"),
+    ("speaker", "14.3.85", "Play playlist"),
+    ("speaker", "14.4.85", "Play song (search)"),
+    ("magnet", "0.2.85", "Time open or closed"),
+    ("motion", "0.2.85", "Time without motion"),
+]
+MODEL_ON_OFF = {("valve", "4.1.85"), ("speaker", "4.4.85")}
+SHARED = {"14.1.85": "Alarm ringtone", "14.1.1000": "Alarm volume", "14.1.113": "Alarm duration",
+          "14.3.85": "Ringtone to play", "14.3.1000": "Ringtone volume", "14.3.113": "Ringtone duration"}
 ON_OFF = {"4.9.85", "4.18.85", "4.19.85", "4.73.85", "4.160.85", "14.1.111", "14.3.111", "14.7.111"}
 ENUMS = {"4.17.85": {"0": "Lock", "1": "Unlock"}}
 _RID = re.compile(r"^\d+\.\d+\.\d+$")
 
 
-def _name(rid: str, items: list) -> str:
+def _name(model: str, rid: str, items: list) -> str:
+    for part, key, name in MODEL_NAMES:
+        if key == rid and part in model:
+            return name
+    if rid in SHARED and len({i[1] for i in items}) >= 1 and all(len(i[3]) > 1 for i in items):
+        return SHARED[rid]
     if rid in NAMES:
         return NAMES[rid]
     names = list(dict.fromkeys(i[2] for i in items if i[2]))
@@ -110,14 +139,14 @@ def build(dump: dict, known: dict) -> dict:
         entries = {}
         for rid, items in sorted(by_rid.items()):
             actions = [i for i in items if i[0] == "a"]
-            entry: dict = {"name": _name(rid, items), "kind": "setting", "writable": bool(actions)}
+            entry: dict = {"name": _name(model, rid, items), "kind": "setting", "writable": bool(actions)}
             note = SOURCE + " (" + ", ".join(list(dict.fromkeys(i[1] for i in items))[:4]) + ")"
             alone = [a for a in actions if a[3] == [rid] and len(a[4]) == 1]
             enum = next((a[4][0] for a in alone if a[4][0].get("e") and a[4][0].get("id") in PUBLIC_ENUMS), None)
             rng = next((a[4][0] for a in alone if "lo" in a[4][0] and "hi" in a[4][0]), None)
             if not actions:
                 unit = next((i[4][0].get("u") for i in items if i[4] and i[4][0].get("u")), None)
-                if unit:
+                if unit and not entry["name"].startswith("Event:") and len(items) > 1:
                     entry["unit"] = unit.strip()
             elif rid in ENUMS:
                 entry["enum_values"] = ENUMS[rid]
@@ -127,11 +156,11 @@ def build(dump: dict, known: dict) -> dict:
                     entry["enum_values"] = {str(v): k for k, v in json.loads(enum["e"]).items()}
                 except (ValueError, AttributeError):
                     pass
-            elif rng:
+            elif rng and rng.get("id") != "PD.playlistIndex":
                 entry["name"] += f" ({rng['lo']:g} to {rng['hi']:g})"
-                if rng.get("u"):
+                if rng.get("u") and rng["u"].strip().lower() != "k":
                     entry["unit"] = rng["u"].strip()
-            elif rid in ON_OFF:
+            elif rid in ON_OFF or any(part in model and key == rid for part, key in MODEL_ON_OFF):
                 entry["on_value"], entry["off_value"] = "1", "0"
                 note += "; on=1 off=0 assumed, write not tested"
             else:
