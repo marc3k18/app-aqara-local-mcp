@@ -590,6 +590,9 @@ async def test_camera_ai_overview_and_per_camera(svc):
     out = json.loads(text)
     assert out["detections"] == [{"name": "Fire", "resource": "4.193.85", "on": True, "video_type": 30}]
     assert out["cruises"] == [{"id": 7, "name": "Default", "selected": False, "stops": [{"position": "Pan Left", "seconds": 8}]}]
+    sent = [str(call) for call in cloud.calls]
+    assert any("cloud/type" in c and "deviceId=lumi1.pan" in c for c in sent)
+    assert any("cruise/list" in c and "did=lumi1.pan" in c for c in sent)
     # A camera that does not pan is never asked for its cruises: the cloud would create default ones.
     before = len(cloud.calls)
     out = json.loads(await server.aqara_camera_ai("Bell"))

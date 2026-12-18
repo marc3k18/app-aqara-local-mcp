@@ -848,7 +848,7 @@ class Home:
 
     async def camera_detections(self, did: str) -> list[dict[str, Any]]:
         """The AI detections the app offers for one camera, each with the resource that switches it."""
-        result = await self.get("/devex/camera/video/cloud/type", did=did) or []
+        result = await self.get("/devex/camera/video/cloud/type", deviceId=did) or []
         return [{"name": t.get("name"), "resource": t.get("attr"), "on": bool(t.get("value")), "video_type": t.get("videoType")}
                 for t in result if isinstance(t, dict)]
 
