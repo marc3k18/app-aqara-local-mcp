@@ -15,9 +15,12 @@ from __future__ import annotations
 
 import copy
 import json
+import pathlib
+import re
 import time
 from typing import TYPE_CHECKING, Any
 
+from . import views
 from .lanlink.cloud_client import _AUTH_FAILURE_CODES, AqaraCloudAuthError
 
 if TYPE_CHECKING:
@@ -104,6 +107,118 @@ def describe_item(item: dict[str, Any]) -> str:
         unit = {"0": "ms", "1": "s", "2": "min", "3": "h"}.get(str(item.get("delayTimeUnit")), "")
         line += f" after {item['delayTime']} {unit}".rstrip()
     return line
+
+
+# Read addresses of the app answered on a real account (US, 2026-12): topic -> (method, path, parameter,
+# what the parameter is: "home", "device" or "", what it returns).
+APP_TOPICS: dict[str, tuple[str, str, str, str, str]] = {
+    "alert_log": ("GET", "/alert/log/query", "positionId", "home", "alarm and alert log of the home"),
+    "alert_rules": ("GET", "/alert/query", "positionId", "home", "alert rules of the home, with their delay"),
+    "alert_device": ("GET", "/alert/device/linkage/state", "deviceId", "device", "whether a device takes part in alerts"),
+    "geofence": ("GET", "/app/service/geofence/query", "positionId", "home", "geofence of the home"),
+    "dashboards": ("GET", "/app/layout/dashboard/shortcut/list", "", "", "dashboards of the app home page"),
+    "dashboard_suggestions": ("GET", "/app/layout/dashboard/suggestions", "positionId", "home", "dashboards the app suggests"),
+    "dashboard_members": ("GET", "/app/layout/share/members", "positionId", "home", "members and the dashboards they see"),
+    "backgrounds": ("GET", "/app/background/list", "", "", "background pictures offered for rooms"),
+    "home_background": ("GET", "/app/background/query", "positionId", "home", "background picture of a home or room id"),
+    "home_tags": ("GET", "/family/position/tags", "positionId", "home", "tags of the home"),
+    "home_counts": ("GET", "/position/statisticData/query", "positionId", "home", "number of devices, scenes, automations"),
+    "home_services": ("GET", "/app/discover/service/common/list", "positionId", "home", "services pinned on the home page"),
+    "home_gateways": ("GET", "/position/gateway/query", "positionId", "home", "hubs of the home, with firmware state"),
+    "shared_devices": ("POST", "/position/share/device/list", "positionId", "home", "devices that can be shared, with permission"),
+    "share_members": ("GET", "/position/share/query", "positionId", "home", "people the home is shared with"),
+    "endpoint_labels": ("POST", "/app/qlink/endpoint/labels", "positionId", "home", "endpoints (channels, buttons) of every device, with labels"),
+    "device_groups": ("GET", "/app/group/exist/list", "deviceId", "device", "groups a device belongs to"),
+    "groupable": ("GET", "/app/qlink/group/support/list", "", "", "devices that can be put in a group"),
+    "device_kit": ("GET", "/dev/suite/details", "did", "device", "devices sold as a kit with this one"),
+    "related_items": ("GET", "/dev/related/items/id", "deviceId", "device", "sub-items of a device"),
+    "children": ("GET", "/dev/children/query", "did", "device", "child devices of a hub, with time zone and room"),
+    "offline_guess": ("GET", "/app/dev/query/offline/infer", "did", "device", "why the cloud thinks a device is offline"),
+    "cloud_storage": ("GET", "/app/cloud-storage/service/status", "deviceId", "device", "cloud video plan of a camera"),
+    "free_rights": ("GET", "/app/free/rights/check", "positionId", "home", "free service rights of the home"),
+    "service_rules": ("GET", "/service/rule/action/query", "positionId", "home", "devices with service rules"),
+    "automation_subjects": ("GET", "/ifttt/trigger/query", "positionId", "home", "everything that can trigger an automation"),
+    "action_subjects": ("GET", "/ifttt/action/query", "positionId", "home", "everything an automation can act on"),
+    "automation_functions": ("GET", "/ifttt/func/query", "positionId", "home", "function blocks for automations"),
+    "scene_name_ideas": ("GET", "/ifttt/scene/name/predictions", "", "", "scene names and icons the app suggests"),
+    "matter_device": ("GET", "/matter/dev/detail", "did", "device", "endpoints and traits of a Matter device"),
+    "matter_leader": ("GET", "/matter/leader/get", "did", "device", "hub that leads the Matter network"),
+    "ir_iptv_brands": ("GET", "/irdevice/iptv/brands", "", "", "set-top box brands for IR remotes"),
+    "voice_languages": ("GET", "/app/dev/voice/list", "did", "device", "voice packs of a hub"),
+    "ptz_presets": ("GET", "/devex/camera/ptz/position/list", "did", "device", "saved positions of a pan and tilt camera"),
+    "ptz_cruises": ("GET", "/devex/camera/ptz/cruise/list", "did", "device", "cruises of a pan and tilt camera"),
+    "video_search_devices": ("GET", "/devex/camera/video/position/devices", "positionId", "home", "cameras with video search and summary switches"),
+    "video_tags": ("GET", "/devex/camera/video/intelligent/tags", "", "", "tags used to filter camera events"),
+    "face_limit": ("GET", "/devex/face/limit", "deviceId", "device", "how many faces a camera can hold"),
+    "car_limit": ("GET", "/devex/car/limit", "deviceId", "device", "how many vehicles a camera can hold"),
+    "statistics_support": ("GET", "/res/statistics/support/query", "", "", "resources that have statistics, by model"),
+    "device_categories": ("GET", "/app/dev/categories", "", "", "catalogue of device categories the app can add"),
+    "category_types": ("GET", "/app/qlink/device/category/types", "", "", "device types by category"),
+    "linked_apps": ("GET", "/app/app2app/config", "", "", "third-party apps the account can be linked with"),
+    "firmware_dot": ("GET", "/ota/query/firmware/red/dot", "", "", "whether any firmware update is waiting"),
+    "unread": ("GET", "/app/message/unread/query", "", "", "unread message counts"),
+    "previous_thread": ("GET", "/app/dev/thread/previous", "did", "device", "Thread network a device was on before"),
+    "supported_hubs": ("GET", "/app/dev/query/support/gateway", "subjectId", "device", "hubs a device can be attached to"),
+    "group_config": ("GET", "/app/group/config/get", "subjectId", "device", "settings of a group"),
+    "value_names": ("GET", "/app/res/attr/alias/query", "subjectId", "device", "custom names given to the values of a device"),
+    "security_default_triggers": ("GET", "/app/security/device/trigger/default/query", "deviceId", "device", "what a device triggers by default in the alarm"),
+    "device_checks": ("GET", "/dev/check/config", "did", "device", "checks the app runs on a device"),
+    "consumables": ("GET", "/dev/consumable/material/info", "subjectId", "device", "consumables of a device (filters, food...)"),
+    "hub_detail": ("GET", "/dev/query/gateway/detail", "deviceId", "device", "hub details"),
+    "pairing_info": ("GET", "/dev/subdevice/connect/info", "did", "device", "state of the pairing window of a hub"),
+    "ir_ac_state": ("GET", "/irdevice/ac/state", "did", "device", "last state sent by an air conditioner remote"),
+    "ir_functions": ("GET", "/irdevice/remote/functions", "did", "device", "functions of an IR remote"),
+    "firmware_modules": ("GET", "/ota/query/firmware/multi/module", "did", "device", "firmware of each module of a device"),
+    "device_automations": ("GET", "/ifttt/linkage/query/list", "subjectId", "device", "automations that use a device"),
+    "device_scenes": ("GET", "/ifttt/scene/query/list", "subjectId", "device", "scenes that use a device"),
+    "service_rule_log": ("GET", "/service/rule/log/query", "subjectId", "device", "log of the service rules of a device"),
+}
+
+
+_RAW_BLOCKED_ROOTS = ("/user/", "/account/", "/pay/", "/vas/", "/oss/", "/manager/", "/term/")
+_RAW_BLOCKED_WORDS = ("unbind", "/replace", "break/binding", "transfer", "matter/remove", "passw", "pwd", "cert",
+                      "authcode", "bindkey", "installcode", "dev/key/", "p2p", "/close", "magicpair", "bluetooth",
+                      "all/delete", "bind/user", "/share/", "logout", "login", "register")
+_SECRET_KEY = re.compile(r"secret|token|passw|pwd|private|accesskey|encrykey|^key$|^sts|awssts", re.I)
+
+
+def _mask(node: Any) -> Any:
+    """Copy of an app API answer with credentials replaced by ``***``."""
+    if isinstance(node, dict):
+        return {k: ("***" if _SECRET_KEY.search(str(k)) and v not in (None, "", 0) else _mask(v)) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_mask(v) for v in node]
+    return node
+
+
+def _walk_values(node: Any):
+    if isinstance(node, dict):
+        for v in node.values():
+            yield from _walk_values(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _walk_values(v)
+    elif isinstance(node, str):
+        yield node
+
+
+def _param(param: dict[str, Any]) -> dict[str, Any]:
+    """A catalogue parameter, shortened: id, name, range or options."""
+    out: dict[str, Any] = {"id": param.get("paramId"), "name": param.get("paramName")}
+    low, high = param.get("minValue"), param.get("maxValue")
+    if isinstance(low, (int, float)) and isinstance(high, (int, float)) and low < high:
+        out["range"] = [low, high]
+    if param.get("paramUnit"):
+        out["unit"] = param["paramUnit"]
+    enum = param.get("paramEnum")
+    if isinstance(enum, str) and enum.strip().startswith("{"):
+        try:
+            enum = json.loads(enum)
+        except json.JSONDecodeError:
+            enum = None
+    if isinstance(enum, dict) and enum:
+        out["options"] = enum
+    return out
 
 
 def _flag(value: Any) -> bool | None:
@@ -294,7 +409,8 @@ class Home:
         """Refuse actions aimed at a device a direct write would refuse."""
         self._check_account_write()
         for action in actions:
-            device = self.svc.devices.get(str(action.get("subjectId") or ""))
+            subject = str(action.get("subjectId") or "")
+            device = self.svc.devices.get(subject) or self.svc.cloud_only.get(subject)
             if device is not None:
                 self.svc.check_write(device, {})
 
@@ -760,6 +876,382 @@ class Home:
             items = next((v for v in result.values() if isinstance(v, list) and v), [])
         return [i for i in items or [] if isinstance(i, dict)]
 
+    # ------------------------------------------------------------------ run actions on demand
+
+    async def home_of(self, device: DeviceInfo, home: str = "") -> dict[str, Any]:
+        """The home a device belongs to: the one named, else the one the cloud files it under,
+        else the only home that has a room of the device's room name, else ``one_home``."""
+        if home.strip():
+            return await self.one_home(home)
+        homes = await self.homes()
+        if len(homes) == 1:
+            return homes[0]
+        try:
+            detail = await self.device_detail(device.did)
+        except Exception:  # noqa: BLE001
+            detail = {}
+        match = [h for h in homes if h["id"] == detail.get("homeId")]
+        if not match and device.room:
+            match = [h for h in homes if any(r["name"] == device.room for r in h["rooms"])]
+        if len(match) == 1:
+            return match[0]
+        return await self.one_home("")
+
+    async def run_actions(self, actions: list[dict[str, Any]], home_id: str, what: dict[str, Any]) -> str:
+        """Run a list of actions now, as the app does when testing a scene, without storing a scene.
+
+        ``POST /ifttt/scene/try`` takes the same action items as a scene. Returns the run id.
+        """
+        if not actions:
+            raise HomeError("nothing to run: no action")
+        self.check_actions(actions)
+        result = await self.post("/ifttt/scene/try", {"positionId": home_id, "content": actions})
+        code = result.get("excCode") if isinstance(result, dict) else None
+        self.svc._audit({"action": "run_actions", **what, "count": len(actions), "run": code})  # noqa: SLF001
+        return str(code or "")
+
+    async def build_action(self, device: DeviceInfo, action: str, params: dict[str, Any]) -> dict[str, Any]:
+        """One action item of the app catalogue for a device, with its parameter values filled in."""
+        items = await self.catalogue(device.did, "action")
+        q = action.strip().lower()
+        found = [i for i in items if q in (str(i.get("actionDefinitionId") or "").lower(),
+                                           str(i.get("actionName") or "").lower())]
+        found = found or [i for i in items if q and q in str(i.get("actionName") or "").lower()]
+        if len(found) != 1:
+            names = ", ".join(f"{i.get('actionName')} ({i.get('actionDefinitionId')})" for i in (found or items)[:30])
+            raise LookupError(f"{device.name}: {'no' if not found else len(found)} action matches {action!r}. "
+                              f"Actions: {names or 'none'}")
+        item = copy.deepcopy(found[0])
+        item["subjectId"] = device.did
+        left = {str(k).lower(): v for k, v in params.items()}
+        for param in item.get("params") or []:
+            keys = [str(param.get("paramId") or "").lower(), str(param.get("paramName") or "").lower()]
+            keys.append(keys[0].removeprefix("pd."))
+            key = next((k for k in keys if k and k in left), None)
+            if key is None:
+                if param.get("value") in (None, "") and param.get("defaultValue") in (None, ""):
+                    raise HomeError(f"{item.get('actionName')}: parameter {param.get('paramId')} "
+                                    f"({param.get('paramName')}) needs a value")
+                if param.get("value") in (None, ""):
+                    param["value"] = param.get("defaultValue")
+                continue
+            value = left.pop(key)
+            try:
+                number = float(value)
+                low, high = param.get("minValue"), param.get("maxValue")
+                if isinstance(low, (int, float)) and isinstance(high, (int, float)) and low < high \
+                        and not low <= number <= high:
+                    raise HomeError(f"{param.get('paramName')}: {value} is outside {low:g} to {high:g}")
+            except (TypeError, ValueError):
+                pass
+            param["value"] = str(value)
+        if left:
+            raise HomeError(f"{item.get('actionName')}: unknown parameters {sorted(left)}; "
+                            f"it takes {[p.get('paramId') for p in item.get('params') or []]}")
+        return item
+
+    async def run_automation(self, automation: str) -> dict[str, Any]:
+        """Run the actions of an automation now. Its triggers and conditions are not looked at."""
+        row = await self.find_automation(automation)
+        detail = await self.automation_detail(row["id"])
+        actions = _strip_ids((detail.get("thenConfig") or {}).get("content") or [], "actionId")
+        run = await self.run_actions(actions, detail.get("positionId") or row["home_id"],
+                                     {"automation": row["id"], "name": row["name"]})
+        return {**row, "run": run, "actions": [describe_item(a) for a in actions]}
+
+    # ------------------------------------------------------------------ account entries outside the LAN
+
+    async def cloud_device(self, device: DeviceInfo) -> dict[str, Any]:
+        """What the cloud knows of a group, IR remote, Matter device or other account entry."""
+        actions = await self.catalogue(device.did, "action")
+        triggers = await self.catalogue(device.did, "trigger")
+        names: dict[str, str] = {}
+        for item in actions + triggers:
+            rids = item.get("rids") or []
+            for rid in rids:
+                label = str(item.get("actionName") or item.get("triggerName") or "")
+                names[rid] = label if len(rids) == 1 and rid not in names else names.get(rid, "")
+        values = await self.resources(device.did, sorted(names)) if names else {}
+        out: dict[str, Any] = {
+            "values": [{"resource": rid, "value": values.get(rid), **({"used_by": names[rid]} if names[rid] else {})}
+                       for rid in sorted(names)],
+            "actions": [{"id": a.get("actionDefinitionId"), "name": a.get("actionName"), "rids": a.get("rids") or [],
+                         **({"endpoint": a["endpointName"]} if a.get("endpointName") else {}),
+                         **({"params": [_param(p) for p in a["params"]]} if a.get("params") else {})}
+                        for a in actions],
+            "triggers": [{"id": t.get("triggerDefinitionId"), "name": t.get("triggerName")} for t in triggers],
+        }
+        if device.did.startswith("ir."):
+            out["remote"] = await self.ir_remote(device.did)
+        return out
+
+    async def write_cloud(self, device: DeviceInfo, data: dict[str, str]) -> None:
+        """Write resources of an account entry through the cloud (checked on a light group)."""
+        self._check_account_write()
+        self.svc.check_write(device, {})
+        await self.post("/res/write", {"subjectId": device.did, "data": {k: str(v) for k, v in data.items()}})
+        self.svc._audit({"action": "cloud_write", "did": device.did, "name": device.name, "data": data})  # noqa: SLF001
+
+    async def ir_remote(self, did: str) -> dict[str, Any]:
+        info = await self.get("/irdevice/controller/info", did=did) or {}
+        listed = await self.get("/irdevice/controller/keys", did=did) or {}
+        kind = info.get("type") or listed.get("type")
+        return {"type": {1: "keys", 2: "air conditioner (stateful)"}.get(kind, kind),
+                "brand": info.get("brandName") or "",
+                "keys": [{"id": k.get("keyId"), "name": k.get("keyName")} for k in listed.get("keys") or []
+                         if isinstance(k, dict)]}
+
+    async def ir_press(self, device: DeviceInfo, key: str) -> dict[str, Any]:
+        """Send one key of an IR remote through the hub that holds it."""
+        self._check_account_write()
+        self.svc.check_write(device, {})
+        remote = await self.ir_remote(device.did)
+        q = key.strip()
+        if str(remote["type"]).startswith("air"):
+            # Stateful remotes take a state such as P1_M0_T26_S0 (power, mode, temperature, fan speed).
+            if not re.fullmatch(r"[PMTSD]\d{1,2}(_[PMTSD]\d{1,2}){0,4}", q):
+                raise HomeError("an air conditioner remote takes a state such as P0 (off), P1 (on), T24 or P1_M0_T26_S0")
+            body: dict[str, Any] = {"did": device.did, "isProtocol": 0, "acKey": q}
+            found = {"id": q, "name": q}
+        else:
+            keys = remote["keys"]
+            match = [k for k in keys if q == str(k["id"])] or [k for k in keys if q.lower() == str(k["name"]).lower()] \
+                or [k for k in keys if q and q.lower() in str(k["name"]).lower()]
+            if len(match) != 1:
+                raise LookupError(f"{device.name}: {'no' if not match else len(match)} key matches {key!r}. "
+                                  f"Keys: {', '.join(str(k['name']) for k in keys) or 'none'}")
+            found = match[0]
+            body = {"did": device.did, "keyId": str(found["id"])}
+        await self.post("/irdevice/controller/key/click", body)
+        self.svc._audit({"action": "ir_press", "did": device.did, "name": device.name, "key": found["name"]})  # noqa: SLF001
+        return found
+
+    async def device_page(self, did: str, view: str = "both") -> dict[str, Any]:
+        """The rows of the app's control and settings pages of a device, with current values."""
+        layouts: dict[str, Any] = {}
+        missing = []
+        for name in ("control", "detail") if view == "both" else (view,):
+            try:
+                layouts[name] = await self.get("/app/view/config/query", subjectId=did, viewId=name)
+            except HomeError as exc:
+                if exc.code != 3301:
+                    raise
+                missing.append(name)
+        entries = views.describe(layouts)
+        if entries:
+            values = await self.resources(did, [e["resource"] for e in entries])
+            for e in entries:
+                if values.get(e["resource"]) not in (None, ""):
+                    e["value"] = values[e["resource"]]
+                e.pop("source", None)
+        return {"rows": entries, "pages_without_layout": missing}
+
+    # ------------------------------------------------------------------ run log
+
+    async def run_log(self, kind: str, home_id: str, start_ms: int | None, end_ms: int | None,
+                      size: int = 50, match: str = "") -> list[dict[str, Any]]:
+        """Runs of automations ("automation") or scenes ("scene") of a home, newest first.
+
+        The cloud filters by home and by time only; ``match`` (a name part or an id) is applied here.
+        """
+        path = "/ifttt/scene/query/log" if kind == "scene" else "/ifttt/linkage/query/log"
+        q = match.strip().lower()
+        out: list[dict[str, Any]] = []
+        index = 0
+        size = max(1, min(size, 500))
+        while len(out) < size and index < 2000:
+            body: dict[str, Any] = {"positionId": home_id, "size": 100, "startIndex": index}
+            if start_ms is not None:
+                body["startTime"] = int(start_ms)
+                body["endTime"] = int(end_ms if end_ms is not None else time.time() * 1000)
+            page = [e for e in ((await self.post(path, body)) or {}).get("resultList") or [] if isinstance(e, dict)]
+            for e in page:
+                name = str(e.get("configName") or e.get("linkageName") or e.get("sceneName") or "")
+                if q and q not in name.lower() and q != str(e.get("configId") or "").lower():
+                    continue
+                out.append({
+                    "time_ms": int(e.get("timeStamp") or 0) or (e.get("triggerTime") or 0) * 1000,
+                    "name": name, "id": e.get("configId"), "run": e.get("executeCode"),
+                    "ok": e.get("executeResult") == 0, "result_code": e.get("executeResult"),
+                    "ran": e.get("executeTypeDesc") or e.get("executeType"),
+                    "triggered_by": e.get("triggerSubjectName") or e.get("triggerSubjectId") or "",
+                    "trigger": e.get("triggerDefinitionIdDesc") or e.get("triggerDefinitionName") or "",
+                    "room": e.get("triggerPositionName") or "", "actions": e.get("actionSize")})
+            if len(page) < 100:
+                break
+            index += 100
+        return out[:size]
+
+    async def run_detail(self, run: str) -> dict[str, Any]:
+        """One run of an automation or a scene, with the result of each action."""
+        d = await self.post("/ifttt/execute/query/detail", {"executeCode": run}) or {}
+        return {"name": d.get("configName"), "id": d.get("configId"), "run": d.get("executeCode"),
+                "time_ms": (d.get("triggerTime") or 0) * 1000,
+                "triggered_by": d.get("triggerSubjectName") or d.get("triggerSubjectId") or "",
+                "actions": [{k: v for k, v in a.items() if v not in (None, "") and k != "userId"}
+                            for a in d.get("actionExecuteHistoryList") or [] if isinstance(a, dict)]}
+
+    # ------------------------------------------------------------------ rooms
+
+    async def rooms(self, home_id: str) -> list[dict[str, Any]]:
+        result = await self.get("/position/query/list", positionId=home_id) or {}
+        return [{"id": p.get("positionId"), "name": p.get("positionName"), "time_zone": p.get("gmtTimeZone"),
+                 "order": p.get("sortNo")} for p in result.get("positions") or [] if isinstance(p, dict)]
+
+    async def find_room(self, home_id: str, room: str) -> dict[str, Any]:
+        rooms = await self.rooms(home_id)
+        q = room.strip().lower()
+        found = [r for r in rooms if q in (str(r["id"]).lower(), str(r["name"]).lower())]
+        if len(found) != 1:
+            raise LookupError(f"{'no' if not found else len(found)} room matches {room!r}. "
+                              f"Rooms: {sorted(str(r['name']) for r in rooms)}")
+        return found[0]
+
+    async def save_room(self, home: dict[str, Any], name: str, room: str = "") -> dict[str, Any]:
+        """Create a room in a home, or rename one (``room`` given). Checked on a real account."""
+        self._check_account_write()
+        name = name.strip()
+        if not name:
+            raise HomeError("a room needs a name")
+        if room.strip():
+            found = await self.find_room(home["id"], room)
+            await self.post("/app/position/update/info", {"positionId": found["id"], "positionName": name})
+            out = {"id": found["id"], "name": name, "was": found["name"], "created": False}
+        else:
+            if any(str(r["name"]).lower() == name.lower() for r in await self.rooms(home["id"])):
+                raise HomeError(f"{home['name']} already has a room named {name!r}")
+            result = await self.post("/app/position/create", {"positionName": name, "parentPositionId": home["id"]})
+            out = {"id": (result or {}).get("roomId") if isinstance(result, dict) else result, "name": name, "created": True}
+        self._homes = []
+        self.svc._audit({"action": "room_save", "home": home["id"], **out})  # noqa: SLF001
+        return out
+
+    async def delete_room(self, home: dict[str, Any], room: dict[str, Any]) -> None:
+        self._check_account_write()
+        inside = sorted(d.name for d in [*self.svc.devices.values(), *self.svc.cloud_only.values()]
+                        if d.room == room["name"])
+        if inside:
+            raise HomeError(f"{room['name']} still holds {len(inside)} device(s) ({', '.join(inside[:5])}...): "
+                            "move them in the app first")
+        await self.post("/app/position/delete", {"positionId": room["id"]})
+        self._homes = []
+        self.svc._audit({"action": "room_delete", "home": home["id"], "id": room["id"], "name": room["name"]})  # noqa: SLF001
+
+    # ------------------------------------------------------------------ IR remotes: catalogue, rename, learn, delete
+
+    async def ir_catalog(self, category: str = "") -> dict[str, Any]:
+        """Kinds of IR remotes the app can add, or the brands of one kind."""
+        cats = [{"id": c.get("categoryId"), "name": str(c.get("enName") or c.get("name") or "").strip(),
+                 "model": c.get("subjectModel")} for c in await self.get("/irdevice/categories") or []]
+        q = category.strip().lower()
+        if not q:
+            return {"categories": cats}
+        found = [c for c in cats if q in (str(c["id"]), c["name"].lower(), str(c["model"]).lower())]
+        if len(found) != 1:
+            raise LookupError(f"no IR category matches {category!r}. Categories: {[c['name'] for c in cats]}")
+        brands = await self.get("/irdevice/categories/brands", categoryId=found[0]["id"]) or []
+        return {"category": found[0], "brands": [{"id": b.get("brandId"), "name": b.get("enName") or b.get("name")}
+                                                 for b in brands if isinstance(b, dict)]}
+
+    async def ir_rename(self, device: DeviceInfo, name: str) -> None:
+        """Rename an IR remote (checked on a real account)."""
+        self._check_account_write()
+        self.svc.check_write(device, {})
+        if not name.strip():
+            raise HomeError("a remote needs a name")
+        await self.post("/irdevice/controller/update", {"did": device.did, "name": name.strip()})
+        self.svc._audit({"action": "ir_rename", "did": device.did, "was": device.name, "name": name.strip()})  # noqa: SLF001
+
+    async def ir_delete(self, device: DeviceInfo) -> None:
+        """Delete an IR remote. Address from the app; not tried on a real account."""
+        self._check_account_write()
+        self.svc.check_write(device, {})
+        await self.get("/irdevice/controller/del", did=device.did)
+        self.svc._audit({"action": "ir_delete", "did": device.did, "name": device.name})  # noqa: SLF001
+
+    async def ir_learn(self, hub: DeviceInfo, step: str, seconds: int = 20, key_id: str = "") -> Any:
+        """Learning of an IR key by a hub: "start", "read" (the code caught, if any) or "cancel".
+
+        Addresses from the app, parameters from the official Open API (write.ir.startLearn); not tried.
+        """
+        if step == "read":
+            return await self.get("/irdevice/irlearn/read", did=hub.did)
+        self._check_account_write()
+        self.svc.check_write(hub, {})
+        if step == "start":
+            result = await self.post("/dev/ircode/learn/start", {"did": hub.did, "timeLength": max(5, min(int(seconds), 30))})
+        elif step == "cancel":
+            result = await self.post("/dev/ircode/learn/cancel", {"did": hub.did, **({"keyId": key_id} if key_id else {})})
+        else:
+            raise HomeError('step is "start", "read" or "cancel"')
+        self.svc._audit({"action": f"ir_learn_{step}", "did": hub.did, "name": hub.name})  # noqa: SLF001
+        return result
+
+    # ------------------------------------------------------------------ pairing, timers
+
+    async def pairing(self, hub: DeviceInfo, open_window: bool) -> Any:
+        """Open or close the window in which a hub accepts a new Zigbee device.
+
+        Address from the app; ``did`` is the parameter of the official Open API (write.device.openConnect) and
+        ``gatewayDid`` the one the app names (ZigbeeStartAccessRequest). Not tried.
+        """
+        self._check_account_write()
+        self.svc.check_write(hub, {})
+        result = await self.post(f"/dev/connect/subdevice/{'start' if open_window else 'stop'}",
+                                 {"did": hub.did, "gatewayDid": hub.did})
+        self.svc._audit({"action": "pairing_open" if open_window else "pairing_close", "did": hub.did, "name": hub.name})  # noqa: SLF001
+        return result
+
+    async def timers(self, did: str) -> list[dict[str, Any]]:
+        """Countdown tasks the app has set on a device or a group."""
+        return [t for t in await self.get("/devex/countdown/task/query", subjectId=did) or [] if isinstance(t, dict)]
+
+    # ------------------------------------------------------------------ read pages of the app, by topic
+
+    async def app_read(self, topic: str, target_id: str = "") -> Any:
+        """One of the read addresses of ``APP_TOPICS`` (each answered on a real account)."""
+        method, path, param, _kind, _text = APP_TOPICS[topic]
+        data = {param: target_id} if param else {}
+        result = await (self.post(path, data) if method == "POST" else self.get(path, **data))
+        return _mask(result)
+
+    # ------------------------------------------------------------------ any address of the app API
+
+    def app_paths(self, search: str = "") -> list[str]:
+        text = (pathlib.Path(__file__).parent / "data" / "app_api_paths.txt").read_text()
+        words = search.lower().split()
+        return [p for p in text.split() if all(w in p.lower() for w in words)]
+
+    async def app_api(self, method: str, path: str, data: dict[str, Any], confirm: bool) -> Any:
+        """Call one address of the app API. GET is a read; POST needs writes enabled and ``confirm``.
+
+        Addresses that leak secrets or cannot be undone on the account are refused.
+        """
+        from .service import WriteRefused
+        method = method.strip().upper()
+        clean = "/" + path.strip().removeprefix(APP).strip("/")
+        low = clean.lower()
+        if method not in ("GET", "POST") or not re.fullmatch(r"/[A-Za-z0-9_\-./{}]+", clean) or ".." in clean:
+            raise HomeError("method is GET or POST and path looks like /irdevice/categories")
+        if low.startswith(_RAW_BLOCKED_ROOTS) or any(w in low for w in _RAW_BLOCKED_WORDS):
+            raise WriteRefused(f"{clean} is not served by this tool (account, sign-in, secrets, removal or transfer)")
+        if method == "POST":
+            self._check_account_write()
+            for value in _walk_values(data):
+                device = self.svc.devices.get(value) or self.svc.cloud_only.get(value)
+                if device is not None:
+                    self.svc.check_write(device, {})
+            if not confirm:
+                raise HomeError(f"Not sent. POST {clean} may change the account or a device; body: "
+                                f"{json.dumps(data, ensure_ascii=False)[:400]}. Call again with confirm=true "
+                                "once the user agrees.")
+            result = await self.post(clean, data)
+            self.svc._audit({"action": "app_api", "path": clean, "body": json.dumps(data, ensure_ascii=False)[:500]})  # noqa: SLF001
+        else:
+            result = await self.get(clean, **{k: (json.dumps(v) if isinstance(v, (list, dict)) else v)
+                                              for k, v in data.items()})
+        return _mask(result)
+
     # ------------------------------------------------------------------ history and statistics
 
     async def history(self, did: str, resource_ids: list[str], start_ms: int, end_ms: int | None = None,
@@ -882,7 +1374,8 @@ class Home:
             types = sorted({t.get("videoType") for t in item.get("typeListInfo") or [] if t.get("videoType") is not None})
             events.append({"time_ms": item.get("triggerTime"), "camera": item.get("deviceName"),
                            "did": item.get("deviceId"), "event": item.get("videoEventName") or "",
-                           "video_types": types, "clip": item.get("videoName"), "has_sub_events": bool(item.get("hasSubEvent"))})
+                           "video_types": types, "clip": item.get("videoName"), "seconds": item.get("videoLen"),
+                           "summary": item.get("videoAITitle") or "", "has_sub_events": bool(item.get("hasSubEvent"))})
         return events
 
     async def presence_zones(self, did: str) -> list[dict[str, Any]]:

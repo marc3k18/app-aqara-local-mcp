@@ -1,5 +1,110 @@
 # Changelog
 
+## 0.7.0 (unreleased)
+
+Camera pictures and clips, in the new `media.py`.
+
+### Added
+
+- `aqara_camera_event_image`: the picture of a recorded event, returned as an image. The file is fetched from the cloud storage with the temporary credentials of the event list (Alibaba OSS, signed request) and decrypted here: AES-128-CBC, the key is the event's `key`, the IV is a constant of the app, PKCS7 padding. Checked on a real account (US region, G5 Pro). Other regions keep the files in Tencent COS: that download follows nxm/aqara-doorbell and is not checked here. Events stored in segments are refused.
+- `aqara_camera_event_clip`: the clip of an event (MP4, H.264 and AAC), decrypted and saved in `AQARA_MEDIA_DIR`, with a few pictures spread over the clip when the `video` extra is installed.
+- `aqara_camera_snapshot`: a live picture over the LAN. By RTSP for a camera with an RTSP server (URL read from the `CameraRTSPURL` trait). Otherwise by the camera's own P2P live stream, on the session PTZ already uses (`ptz/video.py`): stream start, one key frame, ChaCha20 frame key from the X25519 exchange, written from the protocol notes and Swift client of nxm/aqara-doorbell. Tried on a G3 up to the stream start (session, authentication, and the clear "camera is asleep" answer of a camera switched off); the video frames themselves are not seen on a real camera yet.
+- `aqara_camera_recordings`: the index of the recordings on the camera's SD card, read over the P2P plane (answer `0x101D` to the stream start on channel 3: start time, length and kind of each recording). Not documented by any other project; read on a G3 (53,000 entries, 203 days).
+- Live picture over P2P: an empty session answer (E1) is accepted, and when the stream opens on the small picture the full-size one is asked for (`0x100E`), with the small one kept as a fallback.
+- The P2P session answers the camera's `f1 42` with `f1 43`: a G3 never completed the handshake otherwise (this also concerns PTZ).
+- `aqara_camera_events` also gives the length of each clip and the AI summary of the event.
+- `AQARA_MEDIA_DIR` setting, and the optional `video` extra (PyAV, which bundles its ffmpeg libraries).
+
+### Added: Energy page, account, firmware, messages (`energy.py`, `account.py`)
+
+The addresses are the ones the Aqara app itself uses: the list was read from the app package (715 addresses) and from the script of its Energy page, then each read was checked on a real account (US region). Guessing addresses does not work: the cloud answers the same error to every unknown path.
+
+- `aqara_energy`: the Energy page (Entire-Home Energy Consumption), by view: month overview, trend per day or month with the cost, per room, per kind of device, per device with the change since another day or month, hour by hour, energy saved (trend, rooms, devices, automations), Power Settings, Main & Bound Devices, settings.
+- `aqara_energy_price`, `aqara_set_energy_price`: Electricity Price Management. The write sends what the page sends (`type`, `currency`, `config`).
+- `aqara_set_energy_settings`: reminder limits, management switches, dynamic price, power per switch channel, main and bound devices, devices counted or not.
+- `aqara_firmware_auto_update`: every update waiting on the account, and the automatic update switch and window (read and change).
+- `aqara_upgrade_firmware`: starts the update offered for one device (address and body from niceboygithub/python-aiot).
+- `aqara_home_overview`, `aqara_account`, `aqara_messages`, `aqara_notification_settings`, `aqara_device_network`, `aqara_offline_reason`, `aqara_thread_network`, `aqara_weather`, `aqara_model_info`.
+
+Not tried on a real account: every write above. The Energy writes and the firmware start use requests read from the app or from python-aiot. The automatic update switch and the notification switch send the fields their read returns, which is a deduction. All of them need `confirm=true` and writes enabled, are logged in the audit log, and read the value back when they can.
+
+Members' accounts are masked, the account tool returns nothing that identifies the owner (no e-mail, no sign-in ids, no push tokens), and the Thread credentials (operational dataset) are never returned.
+
+Not found: the list behind "which devices are counted" (`/app/energy/device-stat-configs` wants a parameter the page does not show), the body of `/ota/upgrade/cancel`, and the write of the energy saving preferences.
+
+### Security
+
+- The storage credentials, the event key and the RTSP credentials never leave `media.py`: not returned, not logged, not written to disk. Downloads only go to `<bucket>.oss-<region>.aliyuncs.com` or `<bucket>.cos.<region>.myqcloud.com` over HTTPS, and storage errors are reduced to their HTTP status.
+
+The account entries LANLink cannot reach (light, switch and curtain groups, Matter devices of other
+brands, IR remotes, speakers), running things on demand, and the settings of the app's device pages.
+Found by reading aqara/aqara-developer-docs, niceboygithub/python-aiot, niceboygithub/AqaraGateway and
+bernard3378/AqaraBridge, then checked on a real account (US region, two Hub M3).
+
+### Added: groups, Matter devices, IR remotes, run on demand
+
+- `aqara_cloud_device`: current values, actions (with parameters and ranges) and triggers of an entry
+  that is not on the LAN; for an IR remote, its keys.
+- `aqara_run_action`: runs one action of the app catalogue now, on any entry of the account, without
+  storing a scene (`POST /ifttt/scene/try`). Checked on a light group. It is the way to drive a Matter
+  device of another brand, whose actions have no resource id (not tried on one yet).
+- `aqara_run_automation`: runs the actions of an automation now. Its triggers and conditions are not
+  evaluated. Same call as above; not tried on a real automation yet.
+- `aqara_set_cloud_value`: writes one resource of a group through the cloud (`POST /res/write`).
+  Checked on a light group: `4.1.85` on/off, `1.1.85` brightness, `1.4.85` color temperature.
+- `aqara_ir_remote`, `aqara_ir_press`: lists the IR remotes and their keys, and sends a key
+  (`/irdevice/controller/*`). Checked on a TV remote. Air conditioner remotes take a state such as
+  `P1_M0_T26_S0`; that form is not tried.
+- `aqara_device_page`: the rows of the app's control and settings pages of a device (title, resource
+  id, options, range, current value), from `GET /app/view/config/query`. Some models have no such
+  layout because the app shows them with a separate module (locks, Panel Hub W200, Hub M3, T2 bulbs,
+  FP300, W100, dimmer H2, P100): they are reported in `pages_without_layout`.
+- 255 catalogue entries for 47 models (`data/overrides.json`, 1023 in all). 132 come from the app's
+  device pages (`views.py`, `scripts/build_view_options.py`): feeder child lock, indicator, portion
+  size and feeding plan, camera notifications, cloud recording and do not disturb, hub do not disturb
+  and offline notification, curtain driver E1 manual pull and locking, remote H1 mode, cube mode,
+  module T1 switch type, speaker shuffle and crossfade, detection interval of motion and light
+  sensors. 123 come from niceboygithub/AqaraGateway and bernard3378/AqaraBridge (`source` field); the
+  ones on hubs and cameras are read-only. Pairing and reset resources are left out on purpose.
+- Feeder schedule (`8.0.2248`) is a composite setting: `{"plan": [{"days": "everyday", "time":
+  "09:00", "portions": 1}, ...]}` replaces the schedule. Layout from zigbee2mqtt; decoding checked on a
+  real feeder, writing not tried.
+- `aqara_run_action` finds the home of a device from the cloud or from its room when the account has
+  several homes.
+- Safeguards are the same as for scenes: writes must be enabled, and an action or a key aimed at a
+  protected device (deny list, allow list, sensitive devices such as curtain groups) is refused.
+
+### Added after a check against the official Aqara API
+
+The functions of the official Open API (aqara/aiot-open-api), of the developer documentation and of
+the official MCP server were listed and compared. The app addresses come from the Aqara Home 6.4.8
+Android app (`data/app_api_paths.txt`, about 600 addresses, sign-in and account ones left out).
+
+- `aqara_run_log`, `aqara_run_detail`: execution log of automations and scenes (time, success, what
+  triggered it, hub or cloud), and the result of each action of one run. Read on a real account.
+- `aqara_rooms`, `aqara_save_room`, `aqara_delete_room`: list, create, rename and delete rooms.
+  Checked on a real account with a test room (created, renamed, deleted).
+- `aqara_ir_catalog`: kinds of IR remotes and their brands. `aqara_ir_manage`: rename (checked on a
+  real remote) or delete (not tried) an IR remote. `aqara_ir_learn`: make a hub learn a key (not tried).
+- `aqara_pairing`: open or close the Zigbee pairing window of a hub (not tried).
+- `aqara_timers`: countdown timers of a device or a group (read).
+- `aqara_app_read`: 60 pages of the app that answer on a real account, read by name (alarm log,
+  alert rules, geofence, dashboards, home counts and services, shared devices, endpoint labels,
+  groups, child devices, Matter details, camera presets and cruises, face and car limits...). They
+  come from a read sweep of the 271 read addresses of the app's list.
+- `aqara_app_api_paths`, `aqara_app_api`: the list of the app's addresses, and a call to any of them
+  for what no named tool covers (hub ringtones, PTZ cruises, lock users, automation groups, copies...).
+  GET is a read; POST needs writes enabled and `confirm=true`, is refused for a protected device named
+  in the body, and goes to the audit log. Sign-in, account, credential, removal and transfer addresses
+  are always refused; credentials in answers are masked. The parameters of most addresses are not
+  documented: the tool explains how to read the error codes.
+
+### Not found
+
+- Renaming a device that is not an IR remote: no address found (`/res/write` refuses it).
+- Sonos speakers linked to the account offer no action and no trigger. Group members, renaming, rooms
+  and the automation run log have no working address.
+
 ## 0.6.0 (unreleased)
 
 Account-level features of the Aqara app API, found by reading the other open source Aqara projects (home-assistant-plugins/aquara-local, noodlemctwoodle/Aqara-CloudLink, absent42/Aqara-Firmware-Query, kkrankall/aqara-fp2-sleep, nxm/aqara-doorbell, charles-d-burton/lumicore) and checked on a real account (US region, two Hub M3). All of it is in the new `home.py`.

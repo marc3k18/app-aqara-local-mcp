@@ -236,8 +236,63 @@ class MaskRegionsJson(Codec):
         return {"masks": [], "visible": True}
 
 
+class FeederPlan(Codec):
+    """Pet feeder schedule: comma separated entries of 10 hex digits, ``DDHHMMPP00``.
+
+    ``DD`` is a bit mask of the days (Monday = bit 0 ... Sunday = bit 6, ``7F`` = every day),
+    ``HH`` and ``MM`` the time, ``PP`` the number of portions. Layout documented by zigbee2mqtt
+    for the Aqara feeder C1 and seen as such in the Aqara app page of the device.
+    ``plan`` replaces the whole schedule; an empty list removes every feeding.
+    """
+
+    name = "feeder_plan"
+    fields = {"plan": 'list of {"days": "everyday" or a list among mon tue wed thu fri sat sun, '
+                      '"time": "HH:MM", "portions": 1 to 60}; replaces the whole schedule'}
+    _DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+    _MAX = 32
+
+    def decode(self, wire: str) -> dict[str, Any]:
+        plan = []
+        for part in filter(None, (p.strip() for p in wire.split(","))):
+            if not re.fullmatch(r"[0-9A-Fa-f]{10}", part):
+                raise ValueError(f"bad feeder plan entry {part!r}")
+            mask, hour, minute, portions = (int(part[i:i + 2], 16) for i in (0, 2, 4, 6))
+            days: Any = "everyday" if mask & 0x7F == 0x7F else [d for i, d in enumerate(self._DAYS) if mask >> i & 1]
+            plan.append({"days": days, "time": f"{hour:02d}:{minute:02d}", "portions": portions})
+        return {"plan": plan}
+
+    def encode(self, f: dict[str, Any]) -> str:
+        plan = f["plan"]
+        if isinstance(plan, str):
+            plan = json.loads(plan)
+        if not isinstance(plan, list) or len(plan) > self._MAX:
+            raise ValueError(f"plan must be a list of at most {self._MAX} feedings")
+        out = []
+        for entry in plan:
+            if not isinstance(entry, dict) or "time" not in entry or "portions" not in entry:
+                raise ValueError('each feeding is {"days": ..., "time": "HH:MM", "portions": n}')
+            days = entry.get("days", "everyday")
+            if isinstance(days, str):
+                days = list(self._DAYS) if days.strip().lower() in ("everyday", "every day", "all") \
+                    else [d for d in re.split(r"[,\s]+", days.strip().lower()) if d]
+            mask = 0
+            for day in days:
+                key = str(day).strip().lower()[:3]
+                if key not in self._DAYS:
+                    raise ValueError(f"unknown day {day!r}; days are {list(self._DAYS)}")
+                mask |= 1 << self._DAYS.index(key)
+            if not mask:
+                raise ValueError("a feeding needs at least one day")
+            mins = _hhmm_to_mins(entry["time"])
+            out.append(f"{mask:02X}{mins // 60:02X}{mins % 60:02X}{_int(entry['portions'], 1, 60, 'portions'):02X}00")
+        return ",".join(out)
+
+    def defaults(self) -> dict[str, Any]:
+        return {"plan": []}
+
+
 CODECS: dict[str, Codec] = {c.name: c for c in (PackedPeriod(), Brightness(), ScheduleJson(), RegionJson(),
-                                                 BboxRegionJson(), PtzPresetJson(), MaskRegionsJson())}
+                                                 BboxRegionJson(), PtzPresetJson(), MaskRegionsJson(), FeederPlan())}
 
 
 def codec_for(meta: dict[str, Any]) -> Codec | None:

@@ -29,6 +29,7 @@ from . import catalogue
 from .camera import Cameras
 from .config import HubTarget, Settings
 from .home import Home
+from .media import Media
 from .lanlink._compat import Effect
 from .lanlink.cloud_client import AqaraAuthError, AqaraCloudAuthError, AqaraCloudClient, _parse_effects
 from .lanlink.coordinator import HubCoordinator
@@ -138,6 +139,8 @@ class AqaraLocal:
         self.cameras = Cameras(self)
         # Automations, scenes, history and the other account-level calls (see home.py).
         self.home = Home(self)
+        # Camera pictures and clips (cloud events, live frame; see media.py).
+        self.media = Media(self)
 
     # ------------------------------------------------------------------ start
 
@@ -532,15 +535,21 @@ class AqaraLocal:
 
     # ------------------------------------------------------------------ lookups
 
-    def find_device(self, query: str) -> DeviceInfo:
+    def find_device(self, query: str, cloud_only: bool = False) -> DeviceInfo:
+        """A device by DID or name. ``cloud_only`` also searches the account entries LANLink
+        cannot reach (groups, IR remotes, Matter devices...); a LAN device wins on equal names."""
         q = query.strip()
         if q in self.devices:
             return self.devices[q]
+        if cloud_only and q in self.cloud_only:
+            return self.cloud_only[q]
         low = q.lower()
-        exact = [d for d in self.devices.values() if d.name.lower() == low]
-        if len(exact) == 1:
-            return exact[0]
-        partial = [d for d in self.devices.values() if low in d.name.lower()]
+        pools = [list(self.devices.values())] + ([list(self.cloud_only.values())] if cloud_only else [])
+        for pool in pools:
+            exact = [d for d in pool if d.name.lower() == low]
+            if len(exact) == 1:
+                return exact[0]
+        partial = [d for pool in pools for d in pool if low in d.name.lower()]
         if len(partial) == 1:
             return partial[0]
         if not partial:
