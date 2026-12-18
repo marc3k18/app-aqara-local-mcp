@@ -175,6 +175,43 @@ def _sos_config(raw: dict[str, Any], _names: dict[str, str]) -> dict[str, Any]:
             "alarm_timeout": {"enabled": _flag(timeout.get("enable")), "after": timeout.get("time")}}
 
 
+def _masked(value: Any) -> str | None:
+    """A phone number or an e-mail address, with only its ends left readable."""
+    text = str(value or "")
+    if not text:
+        return None
+    if "@" in text:
+        name, _, domain = text.partition("@")
+        return f"{name[:1]}***@{domain}"
+    return "***" + text[-2:]
+
+
+def _message_config(raw: dict[str, Any], _names: dict[str, str]) -> dict[str, Any]:
+    alarm = raw.get("alarmMessage") or {}
+    return {"alarm": {"sms": _flag(alarm.get("smsEnable")), "sms_to": _masked(alarm.get("sms")),
+                      "sms_delay_s": alarm.get("smsDelay"), "email": _flag(alarm.get("emailEnable")),
+                      "email_to": _masked(alarm.get("email")), "wechat": _flag(alarm.get("wechatEnable"))},
+            "entry_delay_started": _flag((raw.get("delayAlarmMessage") or {}).get("enable")),
+            "armed_or_disarmed": _flag((raw.get("deployRemoveMessage") or {}).get("enable")),
+            "anomaly": _flag((raw.get("anomalyMessage") or {}).get("enable"))}
+
+
+def _arming_config(raw: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
+    """How the guard modes get armed without the app: geofence, schedule, gestures, buttons."""
+    config = raw.get("config") or {}
+    fence, gesture = config.get("geofence") or {}, config.get("gestureEnable") or {}
+    return {"geofence": {"enabled": _flag(fence.get("geofenceEnable")), "on_arrival": fence.get("arrive"),
+                         "on_leaving": fence.get("leave")},
+            "schedules": (config.get("cronSchedule") or {}).get("cronList") or [],
+            "exit_delays_s": {names.get(str(d.get("linkageId")), d.get("linkageName")): d.get("delayTime")
+                              for d in config.get("delayEnable") or []},
+            "gestures": {"enabled": _flag(gesture.get("enable")), "cameras": _named(gesture.get("cameraDev")),
+                         "mapping": config.get("gestureMapping")},
+            "device_triggers": [{"trigger": describe_item(t), "room": t.get("positionName"), "does": t.get("action"),
+                                 "enabled": _flag(t.get("status"))}
+                                for t in (config.get("deviceTrigger") or {}).get("triggerList") or []]}
+
+
 class Home:
     """App API calls that are not tied to one LANLink trait."""
 
@@ -541,7 +578,7 @@ class Home:
 
         Per home: each guard mode with its entry and exit delays, the sensors that trigger it
         and the devices that sound; the siren sound, the alarm lighting, the camera privacy and
-        recording rules, the SOS and duress settings. ``mode`` keeps one guard mode and gives
+        recording rules, the SOS and duress settings, the notifications and the automatic arming. ``mode`` keeps one guard mode and gives
         its sensors and sounding devices in full.
         """
         wanted = await self.find_guard_mode(mode, home) if mode.strip() else None
@@ -581,7 +618,9 @@ class Home:
                 for key, path, shape in (("siren", "/app/security/alarm/config/query", _siren_config),
                                          ("alarm_lighting", "/app/security/light/config/query", _light_config),
                                          ("cameras", "/app/security/camera/config/query", _camera_config),
-                                         ("sos", "/app/security/sos/config/query", _sos_config)):
+                                         ("sos", "/app/security/sos/config/query", _sos_config),
+                                         ("notifications", "/app/security/message/config/query", _message_config),
+                                         ("arming", "/app/security/enable/config/query", _arming_config)):
                     try:
                         item[key] = shape(await self.get(path, positionId=h["id"]) or {}, names)
                     except HomeError as exc:

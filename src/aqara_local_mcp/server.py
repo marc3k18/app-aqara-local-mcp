@@ -856,11 +856,13 @@ async def aqara_security_settings(home: str = "", mode: str = "") -> str:
     Per home: each guard mode with its entry delay (before the alarm sounds), its exit delay
     (before arming takes effect), how many sensors trigger it and which hubs and cameras
     sound; the siren (volume, duration, sound) per mode; the lights linked to the alarm; the
-    camera privacy and recording rules; the SOS buttons, duress unlock and fall detection.
+    camera privacy and recording rules; the SOS buttons, duress unlock and fall detection;
+    the notifications (push, SMS, e-mail; numbers and addresses are masked); the automatic
+    arming (geofence, schedules, camera gestures, buttons).
     mode: name or id of one guard mode, to list its trigger sensors, its sounding devices and
     its actions in full. Lock user ids and codes are never returned.
-    Nothing here can be changed through this server yet (the app's write addresses are not
-    known); notifications and automatic arming are not readable either.
+    Nothing here can be changed through this server yet: the app's write addresses are
+    known but the format they expect is not tested.
     """
     if err := await _ready():
         return err

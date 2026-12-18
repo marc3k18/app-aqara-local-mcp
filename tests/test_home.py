@@ -480,6 +480,13 @@ def _security_cloud(svc):
     cloud.answers["/app/security/sos/config/query"] = {"code": 0, "result": {"enable": 1, "coerceConfig": {
         "fingerprintEnable": 1, "fingerprintDevice": [{"deviceName": "Front door", "params": [
             {"paramName": "Guest", "enable": 1, "paramId": "PD.lockUID", "value": "987654"}]}]}}}
+    cloud.answers["/app/security/message/config/query"] = {"code": 0, "result": {
+        "alarmMessage": {"smsEnable": 1, "sms": "5145550199", "smsDelay": 30, "emailEnable": 0, "email": "someone@example.org"},
+        "deployRemoveMessage": {"enable": 1}}}
+    cloud.answers["/app/security/enable/config/query"] = {"code": 0, "result": {"config": {
+        "geofence": {"geofenceEnable": 0, "arrive": 1, "leave": 2},
+        "delayEnable": [{"linkageId": "L.201", "linkageName": "Home Alert", "delayTime": 45}],
+        "deviceTrigger": {"triggerList": [{"subjectName": "Button", "triggerName": "Long press", "action": 4, "status": 1}]}}}}
     cloud.answers["/app/security/light/config/query"] = {"code": 755, "message": "no permission"}
     return cloud
 
@@ -503,7 +510,12 @@ async def test_security_settings_overview(svc):
     assert home["cameras"]["privacy"]["cameras_off_in_home_mode"] is True
     assert home["cameras"]["recording"] == {"enabled": True, "on_alarm": True}
     assert home["sos"]["duress"]["fingerprint_locks"][0]["users"] == [{"name": "Guest", "enabled": True}]
-    assert "987654" not in text
+    assert "987654" not in text and "5145550199" not in text and "someone@" not in text
+    assert home["notifications"]["alarm"] == {"sms": True, "sms_to": "***99", "sms_delay_s": 30, "email": False,
+                                              "email_to": "s***@example.org", "wechat": None}
+    assert home["notifications"]["armed_or_disarmed"] is True
+    assert home["arming"]["geofence"]["enabled"] is False and home["arming"]["exit_delays_s"] == {"Home Mode": 45}
+    assert home["arming"]["device_triggers"][0]["trigger"] == "Button: Long press"
     assert "error" in home["alarm_lighting"]
     assert all(c[0] == "GET" or c[1] == "/res/query/by/resourceId" for c in cloud.calls)
 
