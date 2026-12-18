@@ -3,8 +3,9 @@
 Cloud events. The app lists them with ``/devex/camera/video/intelligent/query``. Each event
 names a snapshot (JPEG) and a clip (MP4) in an object store, with temporary credentials to
 fetch them and a per-event key. Both files are AES-128-CBC encrypted: the key is the event's
-``key`` (hex), the IV is a constant of the app, the padding is PKCS7. Found by reading the
-answers of a real account (US region, Alibaba OSS); no other project documents it.
+``key`` (hex), the IV is a constant of the app, the padding is PKCS7. The object store depends
+on the region: Alibaba OSS for the US (worked out and checked on a real account), Tencent COS
+with the S3 API elsewhere (as documented by nxm/aqara-doorbell, MIT; not checked here).
 
 The temporary credentials, the event key and the camera's RTSP credentials never leave this
 module: they are not returned, logged or written to disk.
@@ -23,6 +24,7 @@ import hmac
 import json
 import os
 import re
+import time
 from email.utils import formatdate
 from fractions import Fraction
 from pathlib import Path
@@ -82,17 +84,56 @@ def looks_like(data: bytes, kind: str) -> bool:
     return data[4:8] == b"ftyp"
 
 
-def oss_request(sts: dict[str, Any], bucket: str, key: str, *, now: float | None = None) -> tuple[str, dict[str, str]]:
-    """URL and signed headers of a GET on Alibaba OSS (signature version 1, temporary credentials)."""
+def storage_request(sts: dict[str, Any], bucket: str, key: str, *, now: float | None = None) -> tuple[str, dict[str, str]]:
+    """URL and signed headers of the GET that fetches an event file, for the store the cloud names."""
+    endpoint = str(sts.get("endpoint") or "").removeprefix("https://").strip("/")
+    sts = {**sts, "endpoint": endpoint}
+    if endpoint.endswith(".myqcloud.com"):
+        return s3_request(sts, bucket, key, now=now)
+    return oss_request(sts, bucket, key, now=now)
+
+
+def _checked(sts: dict[str, Any], bucket: str, host_pattern: str) -> tuple[str, str, str, str]:
     endpoint = str(sts.get("endpoint") or "")
     access, secret, token = (str(sts.get(k) or "") for k in ("awsAccessKey", "awsSecretKey", "sessionToken"))
-    if not re.fullmatch(r"oss-[a-z0-9-]+\.aliyuncs\.com", endpoint):
+    if not re.fullmatch(host_pattern, endpoint):
         raise MediaError("the files of this account are kept in a storage this server cannot read yet "
-                         "(only Alibaba OSS is known)")
+                         "(Alibaba OSS and Tencent COS are known)")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,62}", bucket or ""):
         raise MediaError("unexpected storage bucket name")
     if not (access and secret and token):
         raise MediaError("the cloud gave no storage credentials for this event")
+    return endpoint, access, secret, token
+
+
+def s3_request(sts: dict[str, Any], bucket: str, key: str, *, now: float | None = None) -> tuple[str, dict[str, str]]:
+    """Signed GET on Tencent COS through its S3 API (AWS signature version 4, temporary credentials)."""
+    endpoint, access, secret, token = _checked(sts, bucket, r"cos\.[a-z0-9-]+\.myqcloud\.com")
+    region = str(sts.get("region") or "")
+    if not re.fullmatch(r"[a-z0-9-]{1,40}", region):
+        raise MediaError("unexpected storage region")
+    host = f"{bucket}.{endpoint}"
+    path = "/" + quote(key, safe="/-_.~")
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now))
+    day = stamp[:8]
+    empty = hashlib.sha256(b"").hexdigest()
+    signed = "host;x-amz-content-sha256;x-amz-date;x-amz-security-token"
+    canonical = (f"GET\n{path}\n\nhost:{host}\nx-amz-content-sha256:{empty}\nx-amz-date:{stamp}\n"
+                 f"x-amz-security-token:{token}\n\n{signed}\n{empty}")
+    scope = f"{day}/{region}/s3/aws4_request"
+    to_sign = f"AWS4-HMAC-SHA256\n{stamp}\n{scope}\n{hashlib.sha256(canonical.encode()).hexdigest()}"
+    k = ("AWS4" + secret).encode()
+    for part in (day, region, "s3", "aws4_request"):
+        k = hmac.new(k, part.encode(), hashlib.sha256).digest()
+    signature = hmac.new(k, to_sign.encode(), hashlib.sha256).hexdigest()
+    return f"https://{host}{path}", {
+        "x-amz-content-sha256": empty, "x-amz-date": stamp, "x-amz-security-token": token,
+        "Authorization": f"AWS4-HMAC-SHA256 Credential={access}/{scope}, SignedHeaders={signed}, Signature={signature}"}
+
+
+def oss_request(sts: dict[str, Any], bucket: str, key: str, *, now: float | None = None) -> tuple[str, dict[str, str]]:
+    """URL and signed headers of a GET on Alibaba OSS (signature version 1, temporary credentials)."""
+    endpoint, access, secret, token = _checked(sts, bucket, r"oss-[a-z0-9-]+\.aliyuncs\.com")
     date = formatdate(now, usegmt=True)
     to_sign = f"GET\n\n\n{date}\nx-oss-security-token:{token}\n/{bucket}/{key}"
     signature = base64.b64encode(hmac.new(secret.encode(), to_sign.encode(), hashlib.sha1).digest()).decode()
@@ -155,7 +196,9 @@ class Media:
         name = str(event.get("snapshotName" if kind == "jpeg" else "videoName") or "")
         if not _SAFE_NAME.match(name):
             raise MediaError("this event has no " + ("picture" if kind == "jpeg" else "clip"))
-        url, headers = oss_request(event.get("awsStsFile") or {}, str(event.get("bucket") or ""),
+        if event.get("isSliced"):
+            raise MediaError("this event is stored in segments, a format this server does not read yet")
+        url, headers = storage_request(event.get("awsStsFile") or {}, str(event.get("bucket") or ""),
                                    str(event.get("path") or "") + name)
         raw = await _download(url, headers, MAX_IMAGE_BYTES if kind == "jpeg" else MAX_CLIP_BYTES)
         clear = await asyncio.to_thread(decrypt_event_file, raw, str(event.get("key") or ""))

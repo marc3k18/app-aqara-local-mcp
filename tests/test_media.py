@@ -129,6 +129,33 @@ async def test_default_credentials_and_bad_names(svc):
     assert "cannot read yet" in (await server.aqara_camera_event_image("Cam"))[0]
 
 
+def test_s3_request_for_tencent_cos():
+    sts = {**STS, "endpoint": "https://cos.eu-frankfurt.myqcloud.com/", "region": "eu-frankfurt"}
+    url, headers = media.storage_request(sts, "lumi-camera-1250000000", "a/b c/camera_1.jpg", now=0)
+    assert url == "https://lumi-camera-1250000000.cos.eu-frankfurt.myqcloud.com/a/b%20c/camera_1.jpg"
+    assert headers["x-amz-date"] == "19700101T000000Z" and headers["x-amz-security-token"] == "TOKEN-SECRET"
+    auth = headers["Authorization"]
+    assert auth.startswith("AWS4-HMAC-SHA256 Credential=AK-SECRET/19700101/eu-frankfurt/s3/aws4_request, "
+                           "SignedHeaders=host;x-amz-content-sha256;x-amz-date;x-amz-security-token, Signature=")
+    assert len(auth.rsplit("=", 1)[1]) == 64 and "SK-SECRET" not in auth
+    # Vector of nxm/aqara-doorbell (EventMediaTests.swift), itself checked against an independent signer.
+    vector = {"awsAccessKey": "test-access", "awsSecretKey": "test-secret", "sessionToken": "test-token",
+              "region": "eu-frankfurt", "endpoint": "cos.eu-frankfurt.myqcloud.com"}
+    url, headers = media.storage_request(vector, "test-bucket", "folder/a b+c.jpg", now=1791878400)
+    assert url == "https://test-bucket.cos.eu-frankfurt.myqcloud.com/folder/a%20b%2Bc.jpg"
+    assert headers["x-amz-date"] == "20261013T080000Z"
+    assert headers["Authorization"].endswith("Signature=675b79b3ad63be3c3869de7ea0d245144a8aea4f256bf99c30fb83e640752f05")
+    with pytest.raises(media.MediaError):
+        media.storage_request({**sts, "endpoint": "cos.eu.myqcloud.com.evil.net"}, "b1", "k")
+    with pytest.raises(media.MediaError):
+        media.storage_request({**sts, "region": "eu/../x"}, "b1", "k")
+
+
+async def test_sliced_events_are_refused(svc):
+    svc._cloud.answers["/devex/camera/video/intelligent/query"]["result"]["cameraFileList"] = [_event(6, isSliced=True)]
+    assert "segments" in (await server.aqara_camera_event_clip("Cam"))[0]
+
+
 async def test_wrong_content_is_refused(svc, monkeypatch):
     async def junk(url, headers, limit):
         return _encrypt(b"not a picture at all" * 4)

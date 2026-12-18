@@ -307,7 +307,7 @@ Run with `AQARA_LOG_LEVEL=DEBUG` to see every frame (secrets stay masked).
 ## Limitations
 
 - Tested only with Hub M3. Other LANLink hubs are untested.
-- Camera pictures and clips come from the events stored in the Aqara cloud (US region on Alibaba OSS is the only storage checked), or from the camera's RTSP server when it has one. Live video, live pictures of cameras without RTSP (G3, E1, G4), SD card recordings and live two-way audio are not exposed. The speaker plays prepared AAC files only.
+- Camera pictures and clips come from the events stored in the Aqara cloud (the US region, on Alibaba OSS, is the only one checked; Tencent COS follows nxm/aqara-doorbell), or from the camera's RTSP server when it has one. Live video, live pictures of cameras without RTSP (G3, E1, G4), SD card recordings and live two-way audio are not exposed. The speaker plays prepared AAC files only.
 - Automations, scenes, history, statistics, firmware, camera events, presence zones, locks and Matter exports go through the Aqara cloud (the app API), not the LAN. They were checked on a US account with two Hub M3.
 - An automation cannot be run on demand (the app API has no such call), a changed automation may leave its group (the tool warns), and the hub keeps no log of its own: `aqara_device_history` reads the cloud log, one resource id at a time.
 - Presence zones and lock users are read-only. Device names, rooms, pairing, firmware installation, IR remotes and unlocking are not exposed.

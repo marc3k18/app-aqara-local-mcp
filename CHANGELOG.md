@@ -6,7 +6,7 @@ Camera pictures and clips, in the new `media.py`.
 
 ### Added
 
-- `aqara_camera_event_image`: the picture of a recorded event, returned as an image. The file is fetched from the cloud storage with the temporary credentials of the event list (Alibaba OSS, signed request) and decrypted here: AES-128-CBC, the key is the event's `key`, the IV is a constant of the app, PKCS7 padding. Checked on a real account (US region, G5 Pro).
+- `aqara_camera_event_image`: the picture of a recorded event, returned as an image. The file is fetched from the cloud storage with the temporary credentials of the event list (Alibaba OSS, signed request) and decrypted here: AES-128-CBC, the key is the event's `key`, the IV is a constant of the app, PKCS7 padding. Checked on a real account (US region, G5 Pro). Other regions keep the files in Tencent COS: that download follows nxm/aqara-doorbell and is not checked here. Events stored in segments are refused.
 - `aqara_camera_event_clip`: the clip of an event (MP4, H.264 and AAC), decrypted and saved in `AQARA_MEDIA_DIR`, with a few pictures spread over the clip when the `video` extra is installed.
 - `aqara_camera_snapshot`: a live picture over the LAN from a camera with an RTSP server (URL read from the `CameraRTSPURL` trait). Written from the upstream trait format; not tried on a real camera yet.
 - `aqara_camera_events` also gives the length of each clip and the AI summary of the event.
@@ -14,7 +14,7 @@ Camera pictures and clips, in the new `media.py`.
 
 ### Security
 
-- The storage credentials, the event key and the RTSP credentials never leave `media.py`: not returned, not logged, not written to disk. Downloads only go to `<bucket>.oss-<region>.aliyuncs.com` over HTTPS, and storage errors are reduced to their HTTP status.
+- The storage credentials, the event key and the RTSP credentials never leave `media.py`: not returned, not logged, not written to disk. Downloads only go to `<bucket>.oss-<region>.aliyuncs.com` or `<bucket>.cos.<region>.myqcloud.com` over HTTPS, and storage errors are reduced to their HTTP status.
 
 ## 0.6.0 (unreleased)
 
