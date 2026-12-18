@@ -820,13 +820,12 @@ async def aqara_security(mode: str = "", arm: bool | None = None, home: str = ""
     """The alarm system of the Aqara app: guard modes (Basic Guard, Home, Away, Night) and their state.
 
     Without arm: lists the guard modes of each home, whether each is armed and whether its
-    alarm is sounding. The first call reads the automations to find the modes and can take
-    20 seconds; a home where no automation uses a guard mode shows none.
+    alarm is sounding.
     mode + arm=true/false: arms or disarms that mode (name or id). confirm must be true,
     otherwise nothing is sent. Arming can set off sirens and notifications and disarming
     turns protection off: ask the user first.
-    What each mode watches, the entry and exit delays and the notifications are set in the
-    Aqara app; the alarm sound of a hub is in its own settings (aqara_get_device).
+    What each mode watches, its delays and the siren are read by aqara_security_settings;
+    changing them and the notifications is done in the Aqara app.
     """
     if err := await _ready():
         return err
@@ -848,6 +847,25 @@ async def aqara_security(mode: str = "", arm: bool | None = None, home: str = ""
     after = await _home_call(service.home.security_modes(row["home_id"]))
     state = next((m["armed"] for m in after if m["id"] == row["id"]), None) if isinstance(after, list) else None
     return _out({"sent": verb, "mode": row["name"], "id": row["id"], "armed_now": state})
+
+
+@mcp.tool()
+async def aqara_security_settings(home: str = "", mode: str = "") -> str:
+    """The Security pages of the Aqara app, read-only: what the alarm system is set to do.
+
+    Per home: each guard mode with its entry delay (before the alarm sounds), its exit delay
+    (before arming takes effect), how many sensors trigger it and which hubs and cameras
+    sound; the siren (volume, duration, sound) per mode; the lights linked to the alarm; the
+    camera privacy and recording rules; the SOS buttons, duress unlock and fall detection.
+    mode: name or id of one guard mode, to list its trigger sensors, its sounding devices and
+    its actions in full. Lock user ids and codes are never returned.
+    Nothing here can be changed through this server yet (the app's write addresses are not
+    known); notifications and automatic arming are not readable either.
+    """
+    if err := await _ready():
+        return err
+    settings = await _home_call(service.home.security_settings(home, mode))
+    return settings if isinstance(settings, str) else _out(settings)
 
 
 @mcp.tool()

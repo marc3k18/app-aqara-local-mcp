@@ -99,6 +99,82 @@ def describe_item(item: dict[str, Any]) -> str:
     return line
 
 
+def _flag(value: Any) -> bool | None:
+    return None if value is None else str(value) == "1"
+
+
+def _guard_name(row: dict[str, Any], index: int) -> str:
+    serial = row.get("serialNum")
+    if isinstance(serial, int) and 0 <= serial < len(GUARD_NAMES):
+        return GUARD_NAMES[serial]
+    return str(row.get("name") or f"Guard mode {index + 1}")
+
+
+def _named(devices: Any, name_key: str = "deviceName") -> list[dict[str, Any]]:
+    return [{"name": d.get(name_key) or d.get("subjectName"), "room": d.get("positionName"),
+             "enabled": _flag(d.get("enable"))} for d in devices or [] if isinstance(d, dict)]
+
+
+def _siren_config(raw: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
+    config = raw.get("config") or {}
+    out: dict[str, Any] = {"mode": config.get("alarmMode"), "by_guard_mode": {}}
+    for key, value in (config.get("alarmMap") or {}).items():
+        audio = value.get("alarmAudio") or {}
+        out["by_guard_mode"][names.get(key, key)] = {
+            "volume": audio.get("alarmVolume"), "duration_s": audio.get("alarmTime"),
+            "sound_index": audio.get("alarmMusicIndex"), "devices": _named(value.get("alarmDev"))}
+    return out
+
+
+def _light_config(raw: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
+    config = raw.get("config") or {}
+    return {"mode": config.get("lightMode"),
+            "by_guard_mode": {names.get(key, key): {"lights": _named(value.get("lightDevs")),
+                                                    "enabled": _flag(value.get("securityState"))}
+                              for key, value in (config.get("lightMap") or {}).items()}}
+
+
+def _camera_config(raw: dict[str, Any], _names: dict[str, str]) -> dict[str, Any]:
+    config = raw.get("config") or {}
+    privacy, video = config.get("privacyConfig") or {}, config.get("videoRecording") or {}
+    return {"privacy": {"automatic": _flag(privacy.get("autoModel")),
+                        "cameras_off_in_home_mode": _flag(privacy.get("homeEnable")),
+                        "cameras_off_in_away_mode": _flag(privacy.get("leaveEnable")),
+                        "cameras_off_in_night_mode": _flag(privacy.get("nightEnable")),
+                        "cameras_off_when_disarmed": _flag(privacy.get("alertDisable")),
+                        "cameras_off_during_alarm": _flag(privacy.get("alarm"))},
+            "recording": {"enabled": _flag(video.get("enableVideo")), "on_alarm": _flag(video.get("alarmVideo"))},
+            "raw": {"privacyConfig": privacy, "videoRecording": video}}
+
+
+def _sos_config(raw: dict[str, Any], _names: dict[str, str]) -> dict[str, Any]:
+    """SOS, duress and fall settings. Lock user ids and codes are left out."""
+    duress, fall, sos = raw.get("coerceConfig") or {}, raw.get("tumbleConfig") or {}, raw.get("sosConfig") or {}
+    timeout = raw.get("alarmTimeoutConfig") or {}
+
+    def lock_users(devices: Any) -> list[dict[str, Any]]:
+        return [{"name": d.get("deviceName"), "room": d.get("positionName"),
+                 "users": [{"name": p.get("paramName"), "enabled": _flag(p.get("enable"))} for p in d.get("params") or []]}
+                for d in devices or []]
+
+    return {"enabled": _flag(raw.get("enable")),
+            "sos_buttons": {"sounds_alarm": _flag(sos.get("mappingAlarm")),
+                            "devices": [{"name": d.get("subjectName"), "room": d.get("positionName"),
+                                         "events": [{"name": e.get("triggerName"), "enabled": _flag(e.get("enable"))}
+                                                    for e in d.get("events") or []]} for d in sos.get("sosDevice") or []]},
+            "duress": {"sounds_alarm": _flag(duress.get("mappingAlarm")),
+                       "fingerprint": _flag(duress.get("fingerprintEnable")),
+                       "password": _flag(duress.get("passwordEnable")),
+                       "gesture": _flag(duress.get("gestureEnable")),
+                       "fingerprint_locks": lock_users(duress.get("fingerprintDevice")),
+                       "password_locks": lock_users(duress.get("passwordDevice")),
+                       "gesture_devices": _named(duress.get("gestureDevice")),
+                       "gestures": duress.get("gestureMap")},
+            "fall_detection": {"enabled": _flag(fall.get("enable")), "sounds_alarm": _flag(fall.get("mappingAlarm")),
+                               "after_s": fall.get("time"), "devices": _named(fall.get("tumbleDevice"))},
+            "alarm_timeout": {"enabled": _flag(timeout.get("enable")), "after": timeout.get("time")}}
+
+
 class Home:
     """App API calls that are not tied to one LANLink trait."""
 
@@ -397,10 +473,11 @@ class Home:
     async def security_modes(self, home: str = "", refresh: bool = False) -> list[dict[str, Any]]:
         """Guard modes of the alarm system, with their state.
 
-        The app has no known address that lists them. Each mode is a subject ``L.<number>`` of
-        model ``app.ifttt.position_user_alert``; the four modes of a home have consecutive
-        numbers. One is found in an automation that uses a guard mode, the others next to it.
-        Resource ``130.0.85`` is 1 while the mode is armed, ``130.2.85`` 1 while the alarm sounds.
+        Each mode is a subject ``L.<number>`` of model ``app.ifttt.position_user_alert``.
+        ``/app/security/list/query`` lists the four modes of a home; when it answers nothing,
+        one mode is looked for in the automations and the others next to it (consecutive
+        numbers). Resource ``130.0.85`` is 1 while the mode is armed, ``130.2.85`` 1 while
+        the alarm sounds.
         """
         out = []
         for h in await self.pick_homes(home):
@@ -419,6 +496,14 @@ class Home:
         return out
 
     async def _find_guard_ids(self, home: dict[str, Any]) -> list[tuple[str, str]]:
+        try:
+            listed = await self.get("/app/security/list/query", positionId=home["id"]) or []
+        except HomeError:
+            listed = []
+        rows = sorted((r for r in listed if isinstance(r, dict) and r.get("linkageId")),
+                      key=lambda r: r.get("serialNum") or 0) if isinstance(listed, list) else []
+        if rows:
+            return [(str(r["linkageId"]), _guard_name(r, i)) for i, r in enumerate(rows)]
         names: dict[str, str] = {}
         for row in await self.automations(home["id"]):
             detail = await self.get("/ifttt/linkage/pro/wit/detail", linkageId=row["id"]) or {}
@@ -450,6 +535,59 @@ class Home:
         defaults = GUARD_NAMES if len(ordered) == len(GUARD_NAMES) else ()
         return [(f"L.{n}", names.get(f"L.{n}") or (defaults[i] if defaults else f"Guard mode {i + 1}"))
                 for i, n in enumerate(ordered)]
+
+    async def security_settings(self, home: str = "", mode: str = "") -> list[dict[str, Any]]:
+        """What the Security pages of the app show, read from ``/app/security/*`` (read-only).
+
+        Per home: each guard mode with its entry and exit delays, the sensors that trigger it
+        and the devices that sound; the siren sound, the alarm lighting, the camera privacy and
+        recording rules, the SOS and duress settings. ``mode`` keeps one guard mode and gives
+        its sensors and sounding devices in full.
+        """
+        wanted = await self.find_guard_mode(mode, home) if mode.strip() else None
+        out = []
+        for h in await self.pick_homes(wanted["home_id"] if wanted else home):
+            rows = [m for m in await self.security_modes(h["id"]) if not wanted or m["id"] == wanted["id"]]
+            modes = []
+            for m in rows:
+                entry = {"id": m["id"], "name": m["name"], "armed": m["armed"], "alarm_sounding": m["alarm_sounding"]}
+                try:
+                    detail = await self.get("/app/security/detail/query", linkageId=m["id"]) or {}
+                except HomeError as exc:
+                    entry["error"] = str(exc)
+                    modes.append(entry)
+                    continue
+                triggers = [describe_item(c) for c in (detail.get("conditions") or {}).get("content") or []]
+                sounding = [{"name": g.get("subjectName"), "id": g.get("subjectId"), "room": g.get("positionName"),
+                             "enabled": _flag(g.get("enable"))} for g in detail.get("gatewayEnable") or []]
+                entry.update({"app_name": detail.get("name"),
+                              "entry_delay_s": detail.get("delayAlarmTime"),
+                              "exit_delay_s": detail.get("delayArmingTime"),
+                              "time_zone": detail.get("timeZone"),
+                              "runs_on_hub": _flag(detail.get("isPush2Local")),
+                              "trigger_count": len(triggers)})
+                if wanted:
+                    entry["triggers"] = triggers
+                    entry["sounding_devices"] = sounding
+                    entry["instant_devices"] = [d.get("subjectName") for d in detail.get("strongDevice") or []
+                                                if _flag(d.get("isStrong"))]
+                    entry["actions"] = [describe_item(a) for a in (detail.get("actions") or {}).get("content") or []]
+                else:
+                    entry["sounding_devices"] = [g["name"] for g in sounding if g["enabled"]]
+                modes.append(entry)
+            item: dict[str, Any] = {"home": h["name"], "home_id": h["id"], "modes": modes}
+            if not wanted:
+                names = {m["id"]: m["name"] for m in rows}
+                for key, path, shape in (("siren", "/app/security/alarm/config/query", _siren_config),
+                                         ("alarm_lighting", "/app/security/light/config/query", _light_config),
+                                         ("cameras", "/app/security/camera/config/query", _camera_config),
+                                         ("sos", "/app/security/sos/config/query", _sos_config)):
+                    try:
+                        item[key] = shape(await self.get(path, positionId=h["id"]) or {}, names)
+                    except HomeError as exc:
+                        item[key] = {"error": str(exc)}
+            out.append(item)
+        return out
 
     async def find_guard_mode(self, mode: str, home: str = "") -> dict[str, Any]:
         return self._pick(await self.security_modes(home), mode, "guard mode")

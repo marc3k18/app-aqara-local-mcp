@@ -455,3 +455,64 @@ async def test_security_arm_needs_confirm_and_writes(svc):
     svc.s = _settings(allow_write=False)
     assert (await server.aqara_security("away", arm=False, confirm=True)).startswith("Refused")
     assert "Give the guard mode" in await server.aqara_security(arm=True, confirm=True)
+
+
+def _security_cloud(svc):
+    cloud = svc._cloud
+    cloud.answers["/app/security/list/query"] = {"code": 0, "result": [
+        {"serialNum": 1, "linkageId": "L.201", "name": "Home Alert", "enable": 0},
+        {"serialNum": 0, "linkageId": "L.200", "name": "24x7 Alert", "enable": 1}]}
+    cloud.answers["/res/query/by/resourceId"] = lambda body: {"code": 0, "result": [
+        {"resourceId": "130.0.85", "value": "1" if body["data"][0]["subjectId"] == "L.200" else "0"},
+        {"resourceId": "130.2.85", "value": "0"}]}
+    cloud.answers["/app/security/detail/query"] = {"code": 0, "result": {
+        "name": "Home Alert", "delayAlarmTime": 30, "delayArmingTime": 45, "timeZone": "GMT-05:00", "isPush2Local": 1,
+        "gatewayEnable": [{"subjectName": "Hub", "subjectId": "lumi1.aa", "positionName": "Office", "enable": 1},
+                          {"subjectName": "Camera", "subjectId": "lumi1.cc", "positionName": "Yard", "enable": 0}],
+        "strongDevice": [{"subjectName": "Smoke", "isStrong": 1}, {"subjectName": "Door", "isStrong": 0}],
+        "conditions": {"content": [{"subjectName": "Door", "triggerName": "Opens"}]},
+        "actions": {"content": [{"subjectName": "Hub", "actionName": "Alarm"}]}}}
+    cloud.answers["/app/security/alarm/config/query"] = {"code": 0, "result": {"config": {"alarmMode": 1, "alarmMap": {
+        "L.201": {"alarmAudio": {"alarmVolume": 80, "alarmTime": -1, "alarmMusicIndex": 2},
+                  "alarmDev": [{"deviceName": "Hub", "positionName": "Office", "enable": 1}]}}}}}
+    cloud.answers["/app/security/camera/config/query"] = {"code": 0, "result": {"config": {
+        "privacyConfig": {"homeEnable": 1, "leaveEnable": 0}, "videoRecording": {"alarmVideo": 1, "enableVideo": 1}}}}
+    cloud.answers["/app/security/sos/config/query"] = {"code": 0, "result": {"enable": 1, "coerceConfig": {
+        "fingerprintEnable": 1, "fingerprintDevice": [{"deviceName": "Front door", "params": [
+            {"paramName": "Guest", "enable": 1, "paramId": "PD.lockUID", "value": "987654"}]}]}}}
+    cloud.answers["/app/security/light/config/query"] = {"code": 755, "message": "no permission"}
+    return cloud
+
+
+async def test_security_modes_come_from_the_security_list(svc):
+    cloud = _security_cloud(svc)
+    out = json.loads(await server.aqara_security())
+    assert [(m["id"], m["name"], m["armed"]) for m in out["modes"]] == [
+        ("L.200", "Basic Guard (24/7)", True), ("L.201", "Home Mode", False)]
+    assert not [c for c in cloud.calls if c[1] == "/ifttt/linkage/pro/wit/detail"]
+
+
+async def test_security_settings_overview(svc):
+    cloud = _security_cloud(svc)
+    text = await server.aqara_security_settings()
+    home = json.loads(text)[0]
+    mode = home["modes"][1]
+    assert (mode["entry_delay_s"], mode["exit_delay_s"], mode["trigger_count"]) == (30, 45, 1)
+    assert mode["sounding_devices"] == ["Hub"] and "triggers" not in mode
+    assert home["siren"]["by_guard_mode"]["Home Mode"]["volume"] == 80
+    assert home["cameras"]["privacy"]["cameras_off_in_home_mode"] is True
+    assert home["cameras"]["recording"] == {"enabled": True, "on_alarm": True}
+    assert home["sos"]["duress"]["fingerprint_locks"][0]["users"] == [{"name": "Guest", "enabled": True}]
+    assert "987654" not in text
+    assert "error" in home["alarm_lighting"]
+    assert all(c[0] == "GET" or c[1] == "/res/query/by/resourceId" for c in cloud.calls)
+
+
+async def test_security_settings_of_one_mode(svc):
+    _security_cloud(svc)
+    home = json.loads(await server.aqara_security_settings(mode="home"))[0]
+    assert [m["id"] for m in home["modes"]] == ["L.201"] and "siren" not in home
+    mode = home["modes"][0]
+    assert mode["triggers"] == ["Door: Opens"] and mode["instant_devices"] == ["Smoke"]
+    assert mode["sounding_devices"][1] == {"name": "Camera", "id": "lumi1.cc", "room": "Yard", "enabled": False}
+    assert mode["actions"] == ["Hub: Alarm"]

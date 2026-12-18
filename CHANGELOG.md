@@ -25,6 +25,11 @@ Account-level features of the Aqara app API, found by reading the other open sou
   (addresses from sfortis/fp2-companion, MIT). Not tried on a real sensor yet.
 - `aqara_security`: lists the guard modes of the alarm system and their state (checked on a real
   account), arms or disarms one with `confirm=true` (write not tried yet).
+- `aqara_security_settings`: reads the Security pages of the app (`/app/security/*`, found by a
+  read-only sweep and checked on a real account): entry and exit delays, trigger sensors and sounding
+  devices of each guard mode, siren, alarm lighting, camera privacy and recording, SOS and duress
+  settings. Read-only; the addresses that change them, the notifications and automatic arming are
+  not known. The guard modes are now listed from `/app/security/list/query`.
 - Camera privacy masks (`14.127.85` on Doorbell G4, G5 Pro and G100) are a composite setting:
   `{"masks": [[x, y, width, height], ...]}` replaces the rectangles.
 - Safeguards: every account write needs `AQARA_ALLOW_WRITE=true`; deletions need `confirm=true`; an action on a device a direct write would refuse (deny list, allow list, sensitive devices) is refused when saving an automation or a scene and when running a scene. Every account write goes to the audit log.
