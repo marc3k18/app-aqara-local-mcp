@@ -332,3 +332,87 @@ async def test_catalogue_and_matter_exports(svc):
     exports = json.loads(await server.aqara_matter_exports())
     assert exports["home"] == "House" and exports["exported_scenes"] == [{"id": "AL.1", "name": "Movie"}]
     assert exports["custom_events"] == [{"id": "CL.1", "name": "test"}]
+
+
+async def test_presence_zone_save_and_delete(svc):
+    cloud = svc._cloud
+    stored = [{"rangeId": 1, "regionType": 0, "name": "Shower", "sensitivity": 2, "blockList": [88, 89],
+               "colorId": 3, "tagId": "t1", "tagName": "Bath", "deviceId": "lumi.plug"},
+              {"rangeId": 2, "regionType": 1, "name": "Edge", "sensitivity": 2, "blockList": [1], "colorId": 0,
+               "deviceId": "lumi.plug"}]
+    cloud.answers["/devex/radar/range/list"] = {"code": 0, "result": stored}
+    out = json.loads(await server.aqara_save_presence_zone("Plug", '{"id": 1, "sensitivity": 3}'))
+    sent = json.loads(cloud.calls[-2][3])
+    assert cloud.calls[-2][1] == "/devex/radar/range/set"
+    assert sent == {"deviceId": "lumi.plug", "blockList": [88, 89], "colorId": 3, "name": "Shower", "rangeId": 1,
+                    "regionType": 0, "sensitivity": 3, "tagId": "t1", "tagName": "Bath"}
+    assert "deviceId" not in out["sent"]
+    # An edge zone is sent without sensitivity or tag, and takes no sensitivity.
+    await server.aqara_save_presence_zone("Plug", '{"id": 2, "cells": [1, 2]}')
+    sent = json.loads(cloud.calls[-2][3])
+    assert sorted(sent) == ["blockList", "colorId", "deviceId", "name", "rangeId", "regionType"]
+    assert sent["blockList"] == [1, 2]
+    assert "only a detection zone" in await server.aqara_save_presence_zone("Plug", '{"id": 2, "sensitivity": 1}')
+    # A new zone has no rangeId.
+    await server.aqara_save_presence_zone("Plug", '{"name": "Desk", "cells": [5, 6]}')
+    sent = json.loads(cloud.calls[-2][3])
+    assert "rangeId" not in sent and sent["regionType"] == 0 and sent["sensitivity"] == 2
+    before = len(cloud.calls)
+    assert "needs a name and cells" in await server.aqara_save_presence_zone("Plug", '{"name": "Desk"}')
+    assert "cells must be" in await server.aqara_save_presence_zone("Plug", '{"id": 1, "cells": [1, 1]}')
+    assert "no zone with id 9" in await server.aqara_save_presence_zone("Plug", '{"id": 9, "name": "x"}')
+    assert not [c for c in cloud.calls[before:] if c[0] == "POST"]
+    # Delete asks first.
+    assert (await server.aqara_delete_presence_zone("Plug", 1)).startswith("Not deleted")
+    assert not [c for c in cloud.calls[before:] if c[0] == "POST"]
+    assert (await server.aqara_delete_presence_zone("Plug", 1, confirm=True)).startswith("OK")
+    assert json.loads(cloud.calls[-1][3]) == {"deviceId": "lumi.plug", "rangeIdList": [1]}
+    assert (await server.aqara_delete_presence_zone("Plug", 7, confirm=True)).startswith("No zone 7")
+
+
+async def test_presence_zone_writes_respect_the_write_switch(svc):
+    svc.s = _settings(allow_write=False)
+    assert (await server.aqara_save_presence_zone("Plug", '{"name": "Desk", "cells": [5]}')).startswith("Refused")
+    svc._cloud.answers["/devex/radar/range/list"] = {"code": 0, "result": [
+        {"rangeId": 1, "regionType": 0, "name": "Shower", "sensitivity": 2, "blockList": [8]}]}
+    assert (await server.aqara_delete_presence_zone("Plug", 1, confirm=True)).startswith("Refused")
+    assert not [c for c in svc._cloud.calls if c[0] == "POST"]
+
+
+def test_app_catalogue_entries_are_shipped():
+    from aqara_local_mcp import catalogue
+    models = catalogue._shipped()["models"]
+    feeder = models["aqara.feeder.acn001"]["traits"]
+    assert feeder["14.55.85"]["writable"] is True and feeder["4.21.700"]["writable"] is False
+    lock = models["aqara.lock.acn10"]["traits"]
+    assert lock["4.9.85"]["name"] == "Away mode" and lock["4.9.85"]["on_value"] == "1"
+    assert lock["13.18.85"]["writable"] is False
+    g5 = models["lumi.camera.acn010"]["traits"]
+    assert g5["1.25.85"]["name"].startswith("Spotlight brightness")
+    fan = models["lumi.airrtc.aus002"]["traits"]["14.164.85"]
+    assert fan["enum_values"]["0"] == "Auto"
+    # Personal option lists (playlists) are never shipped.
+    assert "enum_values" not in models["lumi.wifispeaker.sgl02"]["traits"]["14.3.85"]
+
+
+def test_build_app_options_script():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "build_app_options", pathlib.Path(__file__).parent.parent / "scripts" / "build_app_options.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    dump = {"lumi.lock.x": [
+        ["t", "TD.a", "Lock", ["13.31.85"], []],
+        ["a", "AD.on", "Enable Away Mode", ["4.9.85"], []],
+        ["a", "AD.off", "Disable Away Mode", ["4.9.85"], []],
+        ["a", "AD.fan", "Set fan", ["14.164.85"], [{"n": "Mode", "e": '{"Auto":0,"On":1}', "id": "PD.enum"}]],
+        ["a", "AD.list", "Play", ["14.3.85"], [{"n": "List", "e": '{"Mine":"f.1"}', "id": "PD.playlistIndex"}]],
+        ["t", "TD.zone", "Zone", ["3.x.85"], []],
+        ["t", "TD.known", "Known", ["1.1.85"], []]]}
+    out = mod.build(dump, {"lumi.lock.x": ["1.1.85"]})["lumi.lock.x"]
+    assert sorted(out) == ["13.31.85", "14.164.85", "14.3.85", "4.9.85"]
+    assert out["13.31.85"] == {"name": "Lock event", "kind": "setting", "writable": False,
+                               "source": "Aqara app automation catalogue (TD.a)"}
+    assert out["4.9.85"]["on_value"] == "1" and "not tested" in out["4.9.85"]["source"]
+    assert out["14.164.85"]["enum_values"] == {"0": "Auto", "1": "On"}
+    assert "enum_values" not in out["14.3.85"]

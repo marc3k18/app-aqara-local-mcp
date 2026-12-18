@@ -526,6 +526,64 @@ class Home:
                  "sensitivity": z.get("sensitivity"), "cells": z.get("blockList") or []}
                 for z in result or [] if isinstance(z, dict)]
 
+    async def save_presence_zone(self, did: str, change: dict[str, Any]) -> dict[str, Any]:
+        """Create a detection zone (no ``id``) or change one (``id`` given). Returns what was sent.
+
+        The item sent to ``/devex/radar/range/set`` has the fields a read returns. Without a
+        ``rangeId`` the cloud creates a zone and assigns the id. From sfortis/fp2-companion (MIT).
+        """
+        self._check_account_write()
+        device = self.svc.devices.get(did)
+        if device is not None:
+            self.svc.check_write(device, {})
+        cells = change.get("cells")
+        if cells is not None and (not isinstance(cells, list) or not cells or len(set(cells)) != len(cells)
+                                  or any(not isinstance(c, int) or isinstance(c, bool) or c < 0 for c in cells)):
+            raise HomeError("cells must be a list of distinct grid cell numbers, at least one")
+        sensitivity = change.get("sensitivity")
+        if sensitivity is not None and sensitivity not in (1, 2, 3):
+            raise HomeError("sensitivity must be 1 (low), 2 (medium) or 3 (high)")
+        name = change.get("name")
+        if name is not None and (not isinstance(name, str) or not name.strip()):
+            raise HomeError("name must be a non-empty text")
+        zone_id = change.get("id")
+        if zone_id is None:
+            if not cells or not name:
+                raise HomeError("a new zone needs a name and cells")
+            item = {"deviceId": did, "blockList": list(cells), "colorId": 0, "name": name.strip(), "regionType": 0,
+                    "sensitivity": sensitivity or 2, "tagId": "", "tagName": "Other"}
+        else:
+            current = await self.get("/devex/radar/range/list", deviceId=did) or []
+            found = next((z for z in current if isinstance(z, dict) and z.get("rangeId") == zone_id), None)
+            if found is None:
+                raise HomeError(f"no zone with id {zone_id!r} on this device")
+            region = found.get("regionType")
+            keys = ["deviceId", "blockList", "colorId", "name", "rangeId", "regionType"]
+            if region == 0:
+                keys += ["sensitivity", "tagId", "tagName"]
+            elif sensitivity is not None:
+                raise HomeError("only a detection zone has a sensitivity")
+            item = {k: found.get(k) for k in keys}
+            item["deviceId"] = did
+            if cells is not None:
+                item["blockList"] = list(cells)
+            if name is not None:
+                item["name"] = name.strip()
+            if sensitivity is not None:
+                item["sensitivity"] = sensitivity
+        await self.post("/devex/radar/range/set", item)
+        self.svc._audit({"action": "presence_zone_save", "did": did, "zone": item.get("rangeId"),  # noqa: SLF001
+                         "name": item.get("name")})
+        return item
+
+    async def delete_presence_zones(self, did: str, zone_ids: list[int]) -> None:
+        self._check_account_write()
+        device = self.svc.devices.get(did)
+        if device is not None:
+            self.svc.check_write(device, {})
+        await self.post("/devex/radar/range/del", {"deviceId": did, "rangeIdList": zone_ids})
+        self.svc._audit({"action": "presence_zone_delete", "did": did, "zones": zone_ids})  # noqa: SLF001
+
     async def lock_info(self, did: str, history_start_ms: int | None, size: int = 30) -> dict[str, Any]:
         users = await self.get("/dev/lock/user/group/info", did=did) or []
         creds = await self.get("/dev/lock/query", deviceId=did, types="[1,2,3,4,5,6,7]") or []

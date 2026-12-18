@@ -902,7 +902,7 @@ async def aqara_camera_events(camera: str = "", hours: float = 24, limit: int = 
 
 @mcp.tool()
 async def aqara_presence_zones(device: str) -> str:
-    """Zones drawn in the Aqara app for a presence sensor FP2: name, type, sensitivity and grid cells. Read-only."""
+    """Zones drawn in the Aqara app for a presence sensor FP2: name, type, sensitivity and grid cells."""
     if err := await _ready():
         return err
     try:
@@ -911,6 +911,61 @@ async def aqara_presence_zones(device: str) -> str:
         return str(exc)
     zones = await _home_call(service.home.presence_zones(d.did))
     return zones if isinstance(zones, str) else _out({"device": d.name, "zones": zones})
+
+
+@mcp.tool()
+async def aqara_save_presence_zone(device: str, zone: str) -> str:
+    """Create or change a zone of a presence sensor FP2 (the zones of the Aqara app map).
+
+    zone: JSON object. To change a zone give its "id" (from aqara_presence_zones) and what
+    changes: "name", "sensitivity" (1 low, 2 medium, 3 high) or "cells" (the full new list
+    of grid cells). To create a detection zone leave "id" out and give "name" and "cells".
+    The edge, entrance and interference zones can be reshaped but not created here.
+    Changes what the sensor reports right away: ask the user first.
+    """
+    if err := await _ready():
+        return err
+    try:
+        d = service.find_device(device)
+        change = json.loads(zone)
+    except LookupError as exc:
+        return str(exc)
+    except ValueError as exc:
+        return f"zone is not valid JSON: {exc}"
+    if not isinstance(change, dict):
+        return "zone must be a JSON object"
+    sent = await _home_call(service.home.save_presence_zone(d.did, change))
+    if isinstance(sent, str):
+        return sent
+    zones = await _home_call(service.home.presence_zones(d.did))
+    return _out({"device": d.name, "sent": {k: v for k, v in sent.items() if k != "deviceId"},
+                 "zones": zones if not isinstance(zones, str) else None})
+
+
+@mcp.tool()
+async def aqara_delete_presence_zone(device: str, zone_id: int, confirm: bool = False) -> str:
+    """Delete one zone of a presence sensor FP2. This cannot be undone.
+
+    zone_id: from aqara_presence_zones. confirm: must be true to delete; without it nothing
+    is sent. Automations that use the zone stop working. Ask the user before confirm=true.
+    """
+    if err := await _ready():
+        return err
+    try:
+        d = service.find_device(device)
+    except LookupError as exc:
+        return str(exc)
+    zones = await _home_call(service.home.presence_zones(d.did))
+    if isinstance(zones, str):
+        return zones
+    found = next((z for z in zones if z["id"] == zone_id), None)
+    if found is None:
+        return f"No zone {zone_id} on {d.name}. Zones: {[(z['id'], z['name']) for z in zones]}"
+    if not confirm:
+        return (f"Not deleted. This would delete the zone {found['name']!r} ({zone_id}) of {d.name} for good. "
+                "Call again with confirm=true once the user agrees.")
+    done = await _home_call(service.home.delete_presence_zones(d.did, [zone_id]))
+    return done if isinstance(done, str) else f"OK: zone {found['name']!r} ({zone_id}) of {d.name} deleted."
 
 
 @mcp.tool()

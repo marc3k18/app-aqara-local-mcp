@@ -1,5 +1,5 @@
 {
- "_note": "Settings added to the generated catalogue (catalogue.json), found by querying real devices through the Aqara cloud on 2026-12-06. name_guessed=true: name borrowed from another model that uses the same resource id, to be checked. Destructive commands (format, reset...) are read-only. Entries with a \"source\" field come from another open source Aqara integration (named there), added on 2026-12-13; read-only unless that project writes them.",
+ "_note": "Settings added to the generated catalogue (catalogue.json), found by querying real devices through the Aqara cloud on 2026-12-06. name_guessed=true: name borrowed from another model that uses the same resource id, to be checked. Destructive commands (format, reset...) are read-only. Entries with a \"source\" field come from another open source Aqara integration (named there), added on 2026-12-13; read-only unless that project writes them. Entries whose \"source\" starts with \"Aqara app automation catalogue\" were added on 2026-12-18 with scripts/build_app_options.py from the triggers and actions the Aqara app offers for each model; triggers are read-only, actions are writable and their values are not all tested.",
  "models": {
   "aqara.feeder.acn001": {
    "8.0.2327": {
@@ -10,6 +10,24 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "14.55.85": {
+    "name": "Portions for one feeding",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_position3); value to write not given by the app, write not tested"
+   },
+   "4.21.700": {
+    "name": "Feed event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.feed_event)"
+   },
+   "4.21.85": {
+    "name": "Feed now",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_position3); value to write not given by the app, write not tested"
    }
   },
   "aqara.lock.acn10": {
@@ -55,6 +73,94 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "13.17.85": {
+    "name": "Lock timeout event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch17_value2)"
+   },
+   "13.18.85": {
+    "name": "Unlock event (method)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch18_value15, TD.ch18_value3, TD.ch18_value0, TD.ch18_value1)"
+   },
+   "13.31.85": {
+    "name": "Lock event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch31_value1)"
+   },
+   "13.32.85": {
+    "name": "Lock alert event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch32_value9, TD.ch32_value10)"
+   },
+   "13.42.85": {
+    "name": "Unlock by fingerprint (user)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.unlock_someone_fing)"
+   },
+   "13.43.85": {
+    "name": "Unlock by password (user)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.unlock_someone_password)"
+   },
+   "13.44.85": {
+    "name": "Unlock by NFC card (user)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.unlock_someone_nfc)"
+   },
+   "13.46.85": {
+    "name": "Unlock by temporary password",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch18_value2147614720, TD.ch46_value0)"
+   },
+   "13.49.85": {
+    "name": "In Away Mode, the lock was opened from inside or with a physical key.",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.unlock_someone_away)"
+   },
+   "13.54.85": {
+    "name": "Away mode event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch54_value1, TD.ch54_value0)"
+   },
+   "13.90.85": {
+    "name": "Voice assistant unlock",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch90_value268632064, TD.ch90_value268500992)"
+   },
+   "13.94.85": {
+    "name": "No entry or exit records for a long time",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch94_value1)"
+   },
+   "4.18.85": {
+    "name": "Do Not Disturb mode",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.ondisturb, AD.offdisturb); on=1 off=0 assumed, write not tested"
+   },
+   "4.9.85": {
+    "name": "Away mode",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.guardon, AD.guardoff); on=1 off=0 assumed, write not tested"
    }
   },
   "lumi.airrtc.aus002": {
@@ -173,6 +279,201 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "0.8.85": {
+    "name": "Temperature",
+    "kind": "setting",
+    "writable": false,
+    "unit": "°C",
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_ht.temp_more_than_instant, TD.lumi.sensor_ht.temp_less_than_instant, TD.lumi.sensor_ht.temp_more_than, TD.lumi.sensor_ht.temp_less_than)"
+   },
+   "0.9.85": {
+    "name": "Humidity",
+    "kind": "setting",
+    "writable": false,
+    "unit": "%",
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_ht.humi_more_than_instant, TD.lumi.sensor_ht.humi_less_than_instant, TD.lumi.sensor_ht.humi_more_than, TD.lumi.sensor_ht.humi_less_than)"
+   },
+   "1.9.85": {
+    "name": "Heating set temperature",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.adjust_heat_mode_temperature, AD.adjust_aux_mode_temperature, AD.adjust_auto_mode, AD.heat_increase_temp); value to write not given by the app, write not tested"
+   },
+   "13.167.700": {
+    "name": "Preset scene",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "04": "Sleep",
+     "03": "Before sleep",
+     "01": "At home",
+     "02": "Leave home",
+     "05": "Holiday"
+    },
+    "source": "Aqara app automation catalogue (TD.setHandle, AD.setHandle)"
+   },
+   "13.170.85": {
+    "name": "Event: The device’s low temperature warning is triggered / The device's low temperature warning is cleared",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.low_temp_warning_event, TD.low_temp_warning_dismiss)"
+   },
+   "13.171.85": {
+    "name": "Event: The device’s high temperature warning is triggered / The device's high temperature warning is cleared",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.high_temp_warning_event, TD.high_temp_warning_dismiss)"
+   },
+   "13.172.85": {
+    "name": "Event: Aux long time operation warning triggered / Aux long time operation warning cleared",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.aux_runtime_warning, TD.aux_runtime_warning_dismiss)"
+   },
+   "13.181.85": {
+    "name": "Event: Low humidity warning triggered / Low humidity warning cleared",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.low_humidity_warning_event, TD.low_humidity_warning_dismiss)"
+   },
+   "13.182.85": {
+    "name": "Event: High humidity warning triggered / High humidity warning cleared",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.high_humidity_warning_event, TD.high_humidity_warning_dismiss)"
+   },
+   "13.183.85": {
+    "name": "Event: Operation monitoring warning triggered / Operation monitoring warning cleared",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.device_monitoring_warning_event, TD.device_monitoring_warning_dismiss)"
+   },
+   "14.1.1000": {
+    "name": "Alarm volume",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.alarm); value to write not given by the app, write not tested"
+   },
+   "14.1.111": {
+    "name": "Alarm sound playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.alarm); on=1 off=0 assumed, write not tested"
+   },
+   "14.1.113": {
+    "name": "Alarm duration",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.alarm); value to write not given by the app, write not tested"
+   },
+   "14.1.85": {
+    "name": "Alarm ringtone",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.alarm); value to write not given by the app, write not tested"
+   },
+   "14.102.85": {
+    "name": "Thermostat mode",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (TD.off, TD.off_ing, TD.cur_run_mode1, TD.change_run_mode1); value to write not given by the app, write not tested"
+   },
+   "14.164.85": {
+    "name": "Fan mode",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "0": "Auto",
+     "1": "Normally Open",
+     "2": "Timer",
+     "3": "Cycle"
+    },
+    "source": "Aqara app automation catalogue (AD.set_fun_mode2)"
+   },
+   "14.201.85": {
+    "name": "Temperature data source",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_temperature_datasource); value to write not given by the app, write not tested"
+   },
+   "14.202.85": {
+    "name": "Humidity data source",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_humidity_datasource); value to write not given by the app, write not tested"
+   },
+   "14.3.1000": {
+    "name": "Ringtone volume",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.music, AD.customize_music); value to write not given by the app, write not tested"
+   },
+   "14.3.111": {
+    "name": "Ringtone playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.music, AD.customize_music, AD.lumi.gateway.iragl5.stop_ringtone_light); on=1 off=0 assumed, write not tested"
+   },
+   "14.3.113": {
+    "name": "Ringtone duration",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.music, AD.customize_music); value to write not given by the app, write not tested"
+   },
+   "14.3.85": {
+    "name": "Ringtone to play",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.music, AD.customize_music); value to write not given by the app, write not tested"
+   },
+   "14.9.111": {
+    "name": "Stop ringtone and light",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.stop_ringtone_light); value to write not given by the app, write not tested"
+   },
+   "3.100.85": {
+    "name": "Event: Presence detected / No presence detected / Presence detected for a set time ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.people_exist, TD.report_status01_off, TD.motion_reachTime_1, TD.no_motion_reachTime_0)"
+   },
+   "3.101.85": {
+    "name": "The furnace filter maintenance reminder is triggered",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.furnace_reminder_event)"
+   },
+   "3.102.85": {
+    "name": "The air filter maintenance reminder is triggered",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.fresh_air_reminder_event)"
+   },
+   "3.103.85": {
+    "name": "The UV lamp maintenance reminder is triggered",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.uv_light_reminder_event)"
+   },
+   "3.104.85": {
+    "name": "The air conditioner maintenance reminder is triggered",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.aircondition_reminder_event)"
+   },
+   "4.73.85": {
+    "name": "Screen",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.ctrl_ch73_status0, AD.ctrl_ch73_status1); on=1 off=0 assumed, write not tested"
    }
   },
   "lumi.camera.acn006": {
@@ -1128,6 +1429,138 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "13.108.85": {
+    "name": "Stranger face event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_face_event0)"
+   },
+   "13.173.85": {
+    "name": "Alarm sound detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_sound4_event)"
+   },
+   "13.174.85": {
+    "name": "Baby Crying detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_sound2_event)"
+   },
+   "13.175.85": {
+    "name": "Barking detected (AI Lab)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_sound1_event)"
+   },
+   "13.176.85": {
+    "name": "Coughing detected (AI Lab)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_sound3_event)"
+   },
+   "13.184.85": {
+    "name": "Vehicle detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_car_event)"
+   },
+   "13.186.85": {
+    "name": "Fire detected (LAB)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_flame_event)"
+   },
+   "13.31.85": {
+    "name": "Mouth and nose covered event (AI Lab)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.mouth_detected)"
+   },
+   "13.32.85": {
+    "name": "Fence event (someone entering or leaving)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.human_entering_fence_detected, TD.human_leaving_fence_detected)"
+   },
+   "13.95.85": {
+    "name": "Face recognized event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_face_event)"
+   },
+   "13.97.85": {
+    "name": "Human detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_human_event)"
+   },
+   "13.98.85": {
+    "name": "Pet detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_pets_event3)"
+   },
+   "14.1.111": {
+    "name": "Alarm sound playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.alarm); on=1 off=0 assumed, write not tested"
+   },
+   "14.123.85": {
+    "name": "Animal tracking",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.humans_track_turn_on); value to write not given by the app, write not tested"
+   },
+   "14.3.111": {
+    "name": "Ringtone playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music, AD.stop_ringtone_light); on=1 off=0 assumed, write not tested"
+   },
+   "14.3.113": {
+    "name": "Ringtone duration",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music); value to write not given by the app, write not tested"
+   },
+   "14.76.85": {
+    "name": "Detection or tracking target",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.human_detect_enable1, AD.humans_track_turn_on); value to write not given by the app, write not tested"
+   },
+   "14.9.111": {
+    "name": "Stop ringtone and light",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.stop_ringtone_light); value to write not given by the app, write not tested"
+   },
+   "3.21.85": {
+    "name": "Motion detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.motion_detect)"
+   },
+   "3.73.85": {
+    "name": "Package event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_package_event)"
+   },
+   "4.19.85": {
+    "name": "Mouth and nose covering detection (AI Lab)",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.open_mouth_detection, AD.close_mouth_detection); on=1 off=0 assumed, write not tested"
    }
   },
   "lumi.camera.acn010": {
@@ -1974,6 +2407,161 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "1.25.85": {
+    "name": "Spotlight brightness (1 to 100)",
+    "kind": "setting",
+    "writable": true,
+    "unit": "%",
+    "source": "Aqara app automation catalogue (AD.adjust_brightness, AD.set_brightness_cube)"
+   },
+   "13.107.85": {
+    "name": "Specified vehicle detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_car_event)"
+   },
+   "13.108.85": {
+    "name": "Stranger face event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_face_event0)"
+   },
+   "13.109.85": {
+    "name": "Vehicle detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_car_event0)"
+   },
+   "13.173.85": {
+    "name": "Alarm sound detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_sound4_event)"
+   },
+   "13.174.85": {
+    "name": "Baby Crying detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_sound2_event)"
+   },
+   "13.175.85": {
+    "name": "Barking detected (AI Lab)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_sound1_event)"
+   },
+   "13.176.85": {
+    "name": "Coughing detected (AI Lab)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_sound3_event)"
+   },
+   "13.180.85": {
+    "name": "Event: Approaching vehicle detected / Vehicle moving away detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_car_event3, TD.detect_car_event4)"
+   },
+   "13.95.85": {
+    "name": "Face recognized event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_face_event)"
+   },
+   "13.97.85": {
+    "name": "Human detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_human_event)"
+   },
+   "13.98.85": {
+    "name": "Pet detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_pets_event3)"
+   },
+   "14.1.111": {
+    "name": "Alarm sound playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.alarm, AD.close_alert); on=1 off=0 assumed, write not tested"
+   },
+   "14.122.85": {
+    "name": "Person tracking",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.human_detect_enable0); value to write not given by the app, write not tested"
+   },
+   "14.123.85": {
+    "name": "Animal tracking",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.pets_detect_enable0); value to write not given by the app, write not tested"
+   },
+   "14.3.1000": {
+    "name": "Ringtone volume",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music); value to write not given by the app, write not tested"
+   },
+   "14.3.111": {
+    "name": "Ringtone playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music, AD.stop_ringtone_light); on=1 off=0 assumed, write not tested"
+   },
+   "14.3.113": {
+    "name": "Ringtone duration",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music); value to write not given by the app, write not tested"
+   },
+   "14.3.85": {
+    "name": "Ringtone to play",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music); value to write not given by the app, write not tested"
+   },
+   "14.76.85": {
+    "name": "Detection or tracking target",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.human_detect_enable1, AD.pets_detect_enable1); value to write not given by the app, write not tested"
+   },
+   "14.9.111": {
+    "name": "Stop ringtone and light",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.close_alert, AD.stop_ringtone_light); value to write not given by the app, write not tested"
+   },
+   "3.21.85": {
+    "name": "Motion detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.motion_detect)"
+   },
+   "3.23.85": {
+    "name": "Lingerer (PIR) event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.pir_event, TD.no_motion_reachTime_1)"
+   },
+   "3.72.85": {
+    "name": "Lens obstruction detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lens_hide_event)"
+   },
+   "3.73.85": {
+    "name": "Package event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_package_event, TD.detect_package_event2)"
    }
   },
   "lumi.camera.agl002": {
@@ -2632,6 +3220,40 @@
     "writable": false,
     "source": "Darkdragon14/ha-aqara-devices (G410 battery)",
     "unit": "mV"
+   },
+   "14.1.111": {
+    "name": "Alarm sound playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.alarm, AD.stop_ringtone_light); on=1 off=0 assumed, write not tested"
+   },
+   "14.3.111": {
+    "name": "Ringtone playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music, AD.customize_music_2, AD.stop_ringtone_light); on=1 off=0 assumed, write not tested"
+   },
+   "14.8.701": {
+    "name": "Custom audio played on the doorbell",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.customize_music_2); value to write not given by the app, write not tested"
+   },
+   "14.9.111": {
+    "name": "Stop ringtone and light",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.stop_ringtone_light); value to write not given by the app, write not tested"
+   },
+   "3.23.85": {
+    "name": "Lingerer (PIR) event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.pir_event)"
    }
   },
   "lumi.camera.agl005": {
@@ -3124,6 +3746,100 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "13.108.85": {
+    "name": "Stranger face event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_face_event0)"
+   },
+   "13.184.85": {
+    "name": "Vehicle detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_car_event)"
+   },
+   "13.186.85": {
+    "name": "Fire detected (LAB)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_flame_event)"
+   },
+   "13.95.85": {
+    "name": "Face recognized event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_face_event)"
+   },
+   "13.97.85": {
+    "name": "Human detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_human_event)"
+   },
+   "13.98.85": {
+    "name": "Pet detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_pets_event3)"
+   },
+   "14.1.111": {
+    "name": "Alarm sound playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.alarm); on=1 off=0 assumed, write not tested"
+   },
+   "14.3.1000": {
+    "name": "Ringtone volume",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music); value to write not given by the app, write not tested"
+   },
+   "14.3.111": {
+    "name": "Ringtone playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music, AD.stop_ringtone_light); on=1 off=0 assumed, write not tested"
+   },
+   "14.3.113": {
+    "name": "Ringtone duration",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music); value to write not given by the app, write not tested"
+   },
+   "14.3.85": {
+    "name": "Ringtone to play",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music); value to write not given by the app, write not tested"
+   },
+   "14.9.111": {
+    "name": "Stop ringtone and light",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.stop_ringtone_light); value to write not given by the app, write not tested"
+   },
+   "3.21.85": {
+    "name": "Motion detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.motion_detect)"
+   },
+   "3.73.85": {
+    "name": "Package event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_package_event)"
+   },
+   "4.190.85": {
+    "name": "Night vision mode (auto, always on, warm light full color)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_ir_cut_on, AD.set_ir_cut_on_off, AD.set_full_color_on); value to write not given by the app, write not tested"
    }
   },
   "lumi.camera.gwpgl1": {
@@ -3906,6 +4622,50 @@
     "kind": "setting",
     "writable": false,
     "source": "sdavides/AqaraPOST-Homeassistant (Aqara app log strings)"
+   },
+   "13.184.85": {
+    "name": "Vehicle detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_car_event)"
+   },
+   "13.186.85": {
+    "name": "Fire detected (LAB)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_flame_event)"
+   },
+   "13.95.85": {
+    "name": "Face recognized event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.detect_face_event, TD.detect_face_event0)"
+   },
+   "14.3.111": {
+    "name": "Ringtone playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.music, AD.customize_music, AD.stop_ringtone_light); on=1 off=0 assumed, write not tested"
+   },
+   "14.9.111": {
+    "name": "Stop ringtone and light",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.stop_ringtone_light); value to write not given by the app, write not tested"
+   },
+   "3.21.85": {
+    "name": "Motion detected event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.motion_detect)"
+   },
+   "3.73.85": {
+    "name": "Package event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.paid_detect_package_event)"
    }
   },
   "lumi.curtain.acn002": {
@@ -3917,6 +4677,12 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "13.12.85": {
+    "name": "Event: Low charge temperature / High charge temperature / High discharge temperature ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.low_charging_temperature, TD.high_charging_temperature, TD.high_discharge_temperature, TD.low_discharge_temperature)"
    }
   },
   "lumi.curtain.agl001": {
@@ -4026,6 +4792,24 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "0.55.85": {
+    "name": "Event: Is open / Is closed",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.opened, TD.closed)"
+   },
+   "13.11.85": {
+    "name": "Event: Weak ambient light / Strong ambient light",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.status_com1_value0, TD.status_com1_value2)"
+   },
+   "13.29.85": {
+    "name": "Event: Open the curtain manually / Close the curtain manually",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.curtain_manually_close, TD.curtain_manually_open)"
    }
   },
   "lumi.gateway.aeu01": {
@@ -4066,6 +4850,49 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "0.3.85": {
+    "name": "Illumination",
+    "kind": "setting",
+    "writable": false,
+    "unit": "Lux",
+    "source": "Aqara app automation catalogue (TD.lumi.gateway.illumination_more_than, TD.lumi.gateway.illumination_less_than)"
+   },
+   "14.1.111": {
+    "name": "Alarm sound playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.aeu01.alarm); on=1 off=0 assumed, write not tested"
+   },
+   "14.3.111": {
+    "name": "Ringtone playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.aeu01.music, AD.lumi.gateway.aeu01.stop_ringtone_light); on=1 off=0 assumed, write not tested"
+   },
+   "14.7.111": {
+    "name": "Night light",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (TD.lumi.gateway.aeu01.light_on, TD.lumi.gateway.aeu01.light_off, TD.lumi.gateway.aeu01.light_is_on, TD.lumi.gateway.aeu01.light_is_off); on=1 off=0 assumed, write not tested"
+   },
+   "14.9.111": {
+    "name": "Stop ringtone and light",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.aeu01.stop_ringtone_light); value to write not given by the app, write not tested"
+   },
+   "8.0.2385": {
+    "name": "Interrupt delayed actions",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.stop_delay_action); value to write not given by the app, write not tested"
    }
   },
   "lumi.gateway.agl001": {
@@ -4122,6 +4949,46 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "14.1.111": {
+    "name": "Alarm sound playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.alarm); on=1 off=0 assumed, write not tested"
+   },
+   "14.3.111": {
+    "name": "Ringtone playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.music); on=1 off=0 assumed, write not tested"
+   },
+   "14.3.113": {
+    "name": "Ringtone duration",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.music); value to write not given by the app, write not tested"
+   },
+   "14.3.85": {
+    "name": "Ringtone to play",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.music); value to write not given by the app, write not tested"
+   },
+   "14.9.111": {
+    "name": "Stop ringtone and light",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl5.stop_ringtone_light); value to write not given by the app, write not tested"
+   },
+   "8.0.2385": {
+    "name": "Interrupt delayed actions",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.stop_delay_action); value to write not given by the app, write not tested"
    }
   },
   "lumi.gateway.agl002": {
@@ -4213,6 +5080,55 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "0.3.85": {
+    "name": "Illuminance",
+    "kind": "setting",
+    "writable": false,
+    "unit": "Lux",
+    "source": "Aqara app automation catalogue (TD.lumi.gateway.illumination_more_than, TD.lumi.gateway.illumination_less_than)"
+   },
+   "14.1.111": {
+    "name": "Alarm sound playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.aeu01.alarm); on=1 off=0 assumed, write not tested"
+   },
+   "14.1.113": {
+    "name": "Alarm duration",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.aeu01.alarm); value to write not given by the app, write not tested"
+   },
+   "14.3.111": {
+    "name": "Ringtone playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.aeu01.music, AD.customize_music, AD.lumi.gateway.aeu01.stop_ringtone_light); on=1 off=0 assumed, write not tested"
+   },
+   "14.7.111": {
+    "name": "Night light",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (TD.lumi.gateway.aeu01.light_on, TD.lumi.gateway.aeu01.light_off, TD.lumi.gateway.aeu01.light_is_on, TD.lumi.gateway.aeu01.light_is_off); on=1 off=0 assumed, write not tested"
+   },
+   "14.9.111": {
+    "name": "Stop ringtone and light",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.aeu01.stop_ringtone_light); value to write not given by the app, write not tested"
+   },
+   "8.0.2385": {
+    "name": "Interrupt delayed actions",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.stop_delay_action); value to write not given by the app, write not tested"
    }
   },
   "lumi.gateway.agl004": {
@@ -4326,6 +5242,26 @@
     "source": "Darkdragon14/ha-aqara-devices (M3 alarm status)",
     "on_value": "1",
     "off_value": "0"
+   },
+   "14.3.111": {
+    "name": "Ringtone playing",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl7.music, AD.customize_music, AD.lumi.gateway.iragl7.stop_ringtone_light); on=1 off=0 assumed, write not tested"
+   },
+   "14.9.111": {
+    "name": "Stop ringtone and light",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.lumi.gateway.iragl7.stop_ringtone_light); value to write not given by the app, write not tested"
+   },
+   "8.0.2385": {
+    "name": "Interrupt delayed actions",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.stop_delay_action); value to write not given by the app, write not tested"
    }
   },
   "lumi.light.acn004": {
@@ -4379,6 +5315,12 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "14.2.85": {
+    "name": "Color temperature (mired) (166 to 370)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_color_temp, AD.set_color_brightness, AD.lumi.light.decrease_colour_temp, AD.lumi.light.increase_colour_temp)"
    }
   },
   "lumi.light.acn132": {
@@ -4440,6 +5382,26 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "1.9.85": {
+    "name": "Color temperature (mired) (153 to 370)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_color_temp, AD.set_color_brightness, AD.increase_colour_temp, AD.decrease_colour_temp)"
+   },
+   "14.8.85": {
+    "name": "RGB color (packed integer)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_color); value to write not given by the app, write not tested"
+   },
+   "4.160.85": {
+    "name": "Music sync",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.lumi.light.acn132, AD.lumi.light.acn132off); on=1 off=0 assumed, write not tested"
    }
   },
   "lumi.light.agl001": {
@@ -4525,6 +5487,30 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "1.7.602": {
+    "name": "Brightness step (+/-)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.increase_brightness, AD.decrease_brightness, AD.set_brightness_cube); value to write not given by the app, write not tested"
+   },
+   "1.9.602": {
+    "name": "Color temperature step (+/-)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.increase_colour_temp, AD.decrease_colour_temp, AD.set_color_cube); value to write not given by the app, write not tested"
+   },
+   "1.9.85": {
+    "name": "Color temperature (mired) (111 to 500)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_color_temp, AD.set_color_brightness)"
+   },
+   "14.8.85": {
+    "name": "RGB color (packed integer)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_color); value to write not given by the app, write not tested"
    }
   },
   "lumi.light.agl005": {
@@ -4610,6 +5596,30 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "1.7.602": {
+    "name": "Brightness step (+/-)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.increase_brightness, AD.decrease_brightness, AD.set_brightness_cube); value to write not given by the app, write not tested"
+   },
+   "1.9.602": {
+    "name": "Color temperature step (+/-)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.increase_colour_temp, AD.decrease_colour_temp, AD.set_color_cube); value to write not given by the app, write not tested"
+   },
+   "1.9.85": {
+    "name": "Color temperature (mired) (111 to 500)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_color_temp, AD.set_color_brightness)"
+   },
+   "14.8.85": {
+    "name": "RGB color (packed integer)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_color); value to write not given by the app, write not tested"
    }
   },
   "lumi.models.4447_2096": {
@@ -4765,6 +5775,37 @@
     "source": "Darkdragon14/ha-aqara-devices (FP2)",
     "on_value": "1",
     "off_value": "0"
+   },
+   "0.4.85": {
+    "name": "Illumination",
+    "kind": "setting",
+    "writable": false,
+    "unit": "Lux",
+    "source": "Aqara app automation catalogue (TD.lumi.motion.agl001.illumination_higher, TD.illumination_below, TD.illumination_more_than, TD.illumination_less_than)"
+   },
+   "13.21.85": {
+    "name": "Event is detected (zone)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.dynamicForRadarRangeV2)"
+   },
+   "13.27.85": {
+    "name": "Event: Someone approaches / Someone moves away / Someone enters ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.direction_status6, TD.direction_status7, TD.direction_status0, TD.direction_status1)"
+   },
+   "3.51.85": {
+    "name": "Event: Presence detected / No presence detected / Presence detected for (set time) ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.report_status01_on, TD.report_status01_off, TD.motion_xx, TD.no_motion)"
+   },
+   "4.66.85": {
+    "name": "Reset to no presence",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.ctrl_ch66_status1); value to write not given by the app, write not tested"
    }
   },
   "lumi.lock.aus001": {
@@ -4776,6 +5817,80 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "13.18.85": {
+    "name": "Unlock event (method)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch18_value15, TD.ch18_value3, TD.ch18_value1)"
+   },
+   "13.31.85": {
+    "name": "Lock event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch31_value1)"
+   },
+   "13.32.85": {
+    "name": "Lock alert event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch32_value10)"
+   },
+   "13.43.85": {
+    "name": "Unlock by password (user)",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.unlock_someone_password)"
+   },
+   "13.46.85": {
+    "name": "Unlock by temporary password",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch18_value2147614720, TD.ch46_value0)"
+   },
+   "13.49.85": {
+    "name": "Unlocked from inside or with a physical key in Away Mode",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.unlock_someone_away)"
+   },
+   "13.54.85": {
+    "name": "Away mode event",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch54_value1, TD.ch54_value0)"
+   },
+   "14.153.85": {
+    "name": "Unlocked via Amazon Alexa",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.b50_lock_alexa_unlock)"
+   },
+   "4.17.85": {
+    "name": "Linked lock/unlock",
+    "kind": "setting",
+    "writable": true,
+    "enum_values": {
+     "0": "Lock",
+     "1": "Unlock"
+    },
+    "source": "Aqara app automation catalogue (AD.unlock_b50, AD.lock_b50); values assumed from the same resource on another lock"
+   },
+   "4.18.85": {
+    "name": "Do Not Disturb mode",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.ondisturb_b50, AD.offdisturb_b50); on=1 off=0 assumed, write not tested"
+   },
+   "4.9.85": {
+    "name": "Away mode",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.guardon_b50, AD.guardoff_b50); on=1 off=0 assumed, write not tested"
    }
   },
   "lumi.motion.agl04": {
@@ -4787,6 +5902,18 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "0.2.85": {
+    "name": "Time without motion",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.motion.agl04.no_motion_xx)"
+   },
+   "3.1.85": {
+    "name": "Motion is detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.motion.agl04.motion)"
    }
   },
   "lumi.plug.maus01": {
@@ -4837,6 +5964,12 @@
     "writable": false,
     "source": "AlexxIT/XiaomiGateway3",
     "unit": "°C"
+   },
+   "13.1.85": {
+    "name": "Event: Single press / Double press / Long press",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_switch.click, TD.lumi.sensor_switch.double_click, TD.lumi.sensor_switch.long_click)"
    }
   },
   "lumi.remote.b28ac1": {
@@ -4848,6 +5981,24 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "13.1.85": {
+    "name": "Event: Single click left Button / Double click left button / Long press left button",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch1_value1, TD.ch1_value2, TD.ch1_value16)"
+   },
+   "13.2.85": {
+    "name": "Event: Single click right button / Double click right button / Long press right button",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch2_value1, TD.ch2_value3, TD.ch2_value16)"
+   },
+   "13.7.85": {
+    "name": "Single click left & right buttons simultaneously",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch7_value1)"
    }
   },
   "lumi.remote.b486opcn01": {
@@ -4939,6 +6090,30 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "0.21.85": {
+    "name": "Rotate",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_cube.rotate)"
+   },
+   "13.1.85": {
+    "name": "Event: Shake / Triggered after one-minute inactivity / Pick up and hold",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch1_value3, TD.ch1_value20, TD.ch1_value28)"
+   },
+   "13.101.85": {
+    "name": "Event: Flip to side 1 / Flip to side 2 / Flip to side 3 ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.rotate_side0, TD.rotate_side1, TD.rotate_side2, TD.rotate_side3)"
+   },
+   "13.103.85": {
+    "name": "Event: Face 1 up / Face 2 up / Face 3 up ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.rotate_side_status0, TD.rotate_side_status1, TD.rotate_side_status2, TD.rotate_side_status3)"
    }
   },
   "lumi.sen_ill.agl01": {
@@ -4950,6 +6125,13 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "0.3.85": {
+    "name": "Illumination",
+    "kind": "setting",
+    "writable": false,
+    "unit": "Lux",
+    "source": "Aqara app automation catalogue (TD.lumi.sen_ill.agl01.illumination_higher, TD.lumi.sen_ill.agl01.illumination_below, TD.lumi.sen_ill.illumination_more_than, TD.lumi.sen_ill.illumination_less_than)"
    }
   },
   "lumi.sensor_magnet.aq2": {
@@ -4982,6 +6164,19 @@
     "writable": false,
     "source": "AlexxIT/XiaomiGateway3",
     "unit": "°C"
+   },
+   "0.2.85": {
+    "name": "Time open or closed",
+    "kind": "setting",
+    "writable": false,
+    "unit": "min",
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_magnet.open_until, TD.lumi.sensor_magnet.close_until)"
+   },
+   "3.1.85": {
+    "name": "Event: Open / Close / Is open ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_magnet.open, TD.lumi.sensor_magnet.close, TD.lumi.sensor_magnet.opening, TD.lumi.sensor_magnet.closing)"
    }
   },
   "lumi.sensor_motion.aq2": {
@@ -5007,6 +6202,25 @@
     "writable": false,
     "source": "AlexxIT/XiaomiGateway3",
     "unit": "mV"
+   },
+   "0.2.85": {
+    "name": "Time without motion",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_motion.no_motion_xx)"
+   },
+   "0.4.85": {
+    "name": "Illumination",
+    "kind": "setting",
+    "writable": false,
+    "unit": "Lux",
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_motion.motion_illumination_higher, TD.lumi.sensor_motion.motion_illumination_below)"
+   },
+   "3.1.85": {
+    "name": "Event: Motion is detected / A person is detected and no one has moved for a while.",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_motion.motion, TD.report_interval)"
    }
   },
   "lumi.sensor_occupy.agl1": {
@@ -5036,6 +6250,30 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "13.1.85": {
+    "name": "Event: Moving / Still / Moving for ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.people_active, TD.people_unactive, TD.active_reachTime_1, TD.people_unactive_reachTime_0)"
+   },
+   "3.51.85": {
+    "name": "Event: Presence detected / No Presence / Presence detected for a set time ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.people_exist, TD.report_status01_off, TD.motion_reachTime_1, TD.no_motion_reachTime_0)"
+   },
+   "4.66.85": {
+    "name": "Reset to no presence",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.ctrl_ch66_status1); value to write not given by the app, write not tested"
+   },
+   "8.0.2108": {
+    "name": "Restart the device",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.restart_radar); value to write not given by the app, write not tested"
    }
   },
   "lumi.sensor_occupy.agl8": {
@@ -5092,6 +6330,39 @@
     "writable": false,
     "source": "Darkdragon14/ha-aqara-devices (FP300)",
     "unit": "%"
+   },
+   "0.1.85": {
+    "name": "Temperature",
+    "kind": "setting",
+    "writable": false,
+    "unit": "°C",
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_ht.temp_more_than_instant, TD.lumi.sensor_ht.temp_less_than_instant, TD.lumi.sensor_ht.temp_more_than, TD.lumi.sensor_ht.temp_less_than)"
+   },
+   "0.2.85": {
+    "name": "Humidity",
+    "kind": "setting",
+    "writable": false,
+    "unit": "%",
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_ht.humi_more_than_instant, TD.lumi.sensor_ht.humi_less_than_instant, TD.lumi.sensor_ht.humi_more_than, TD.lumi.sensor_ht.humi_less_than)"
+   },
+   "0.3.85": {
+    "name": "Illuminance",
+    "kind": "setting",
+    "writable": false,
+    "unit": "Lux",
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_occupy.agl8.illumination_higher, TD.lumi.sensor_occupy.agl8.illumination_below, TD.lumi.sen_ill.illumination_more_than, TD.lumi.sen_ill.illumination_less_than)"
+   },
+   "3.2.85": {
+    "name": "Event: Motion detected (infrared) / No motion detected (infrared) / No motion detected (infrared) for a set period",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.people_active_ir, TD.people_stop_ir, TD.people_unactive_ir_reachTime_0)"
+   },
+   "3.51.85": {
+    "name": "Event: Presence detected / No presence detected / Presence detected for (set time) ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.people_exist, TD.report_status01_off, TD.motion_reachTime_1, TD.no_motion_reachTime_0)"
    }
   },
   "lumi.sensor_smoke.acn03": {
@@ -5154,6 +6425,18 @@
     "writable": false,
     "source": "Darkdragon14/ha-aqara-devices",
     "unit": "mV"
+   },
+   "14.98.85": {
+    "name": "Mute alarm",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.alarm_mute_turn_on); value to write not given by the app, write not tested"
+   },
+   "3.55.85": {
+    "name": "Trigger Device Alarm Grouping",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.linkage_alarm)"
    }
   },
   "lumi.sensor_wleak.aq1": {
@@ -5179,6 +6462,12 @@
     "writable": false,
     "source": "AlexxIT/XiaomiGateway3",
     "unit": "mV"
+   },
+   "3.1.85": {
+    "name": "Event: Leak is detected / Water recedes",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_wleak.leak, TD.lumi.sensor_wleak.unleak)"
    }
   },
   "lumi.switch.agl007": {
@@ -5304,6 +6593,19 @@
     "writable": false,
     "name_guessed": true,
     "name_from": "générique"
+   },
+   "1.7.601": {
+    "name": "Preset brightness (1 to 100)",
+    "kind": "setting",
+    "writable": true,
+    "unit": "%",
+    "source": "Aqara app automation catalogue (AD.proset_brightness)"
+   },
+   "1.7.602": {
+    "name": "Brightness step (+/-)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.increase_brightness, AD.decrease_brightness, AD.set_brightness_cube); value to write not given by the app, write not tested"
    }
   },
   "lumi.switch.b1laus01": {
@@ -5335,6 +6637,12 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "13.1.85": {
+    "name": "Single press",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.single_press)"
    }
   },
   "lumi.switch.b1naus01": {
@@ -5376,6 +6684,12 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "13.1.85": {
+    "name": "Single press",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.ch1_value1)"
    }
   },
   "lumi.switch.b2laus01": {
@@ -5415,6 +6729,24 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "13.1.85": {
+    "name": "Single click upper button",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.up_click)"
+   },
+   "13.2.85": {
+    "name": "Single click lower button",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.down_click)"
+   },
+   "13.5.85": {
+    "name": "Single click upper & lower buttons simultaneously",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.both_single_click)"
    }
   },
   "lumi.switch.b2naus01": {
@@ -5466,6 +6798,24 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "13.1.85": {
+    "name": "Single click upper button",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.up_click)"
+   },
+   "13.2.85": {
+    "name": "Single click lower button",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.down_click)"
+   },
+   "13.5.85": {
+    "name": "Single click upper & lower buttons simultaneously",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.both_single_click)"
    }
   },
   "lumi.switch.n0agl1": {
@@ -5497,6 +6847,13 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "0.12.85": {
+    "name": "Power",
+    "kind": "setting",
+    "writable": false,
+    "unit": "W",
+    "source": "Aqara app automation catalogue (TD.lumi.relay.power_more_than_instant, TD.lumi.relay.power_less_than_instant, TD.lumi.relay.power_more_than, TD.lumi.relay.power_less_than)"
    }
   },
   "lumi.valve.agl001": {
@@ -5508,6 +6865,14 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "4.1.85": {
+    "name": "Valve",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (TD.switch1_turn_on, TD.switch1_turn_off, TD.switch1_open, TD.switch1_closed); on=1 off=0 assumed, write not tested"
    }
   },
   "lumi.vibration.aq1": {
@@ -5540,6 +6905,12 @@
     "writable": false,
     "source": "AlexxIT/XiaomiGateway3",
     "unit": "°C"
+   },
+   "13.1.85": {
+    "name": "Event: Drop is detected / Tilt is detected / Vibration is detected",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.vibration.drop, TD.lumi.vibration.tilt, TD.lumi.vibration.vibrate)"
    }
   },
   "lumi.vibration.agl002": {
@@ -5555,6 +6926,24 @@
     "name_guessed": true,
     "name_from": "same family",
     "writable": true
+   },
+   "13.4.85": {
+    "name": "Event: Item is in horizontal face-up position / Item is in horizontal face-down position / Item is in tilted position",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.vibration.agl002.up, TD.lumi.vibration.agl002.down, TD.lumi.vibration.agl002.incline, TD.lumi.vibration.agl002.vertical)"
+   },
+   "13.7.85": {
+    "name": "Event: In stationary state / Remains stationary beyond a defined time",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.vibration.agl002.still, TD.still_reachTime_1)"
+   },
+   "13.8.85": {
+    "name": "Event: Tilting detected / Motion detected / Vibration detected ...",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.lumi.vibration.agl002.tilt, TD.lumi.vibration.agl002.move, TD.lumi.vibration.agl002.vibrate, TD.lumi.vibration.agl002.fall)"
    }
   },
   "lumi.weather.v1": {
@@ -5566,6 +6955,20 @@
     "name_guessed": true,
     "name_from": "other family",
     "writable": true
+   },
+   "0.1.85": {
+    "name": "Temperature",
+    "kind": "setting",
+    "writable": false,
+    "unit": "°C",
+    "source": "Aqara app automation catalogue (TD.lumi.weather.temp_more_than_instant, TD.lumi.weather.temp_less_than_instant, TD.lumi.weather.temp_more_than, TD.lumi.weather.temp_less_than)"
+   },
+   "0.2.85": {
+    "name": "Humidity",
+    "kind": "setting",
+    "writable": false,
+    "unit": "%",
+    "source": "Aqara app automation catalogue (TD.lumi.weather.humi_more_than_instant, TD.lumi.weather.humi_less_than_instant, TD.lumi.weather.humi_more_than, TD.lumi.weather.humi_less_than)"
    }
   },
   "lumi.wifispeaker.sgl02": {
@@ -5625,6 +7028,90 @@
     "writable": false,
     "name_guessed": true,
     "name_from": "générique"
+   },
+   "0.1.85": {
+    "name": "Volume step (+/-)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.aqara.speaker.sgl02.volume_add, AD.aqara.speaker.sgl02.volume_sub); value to write not given by the app, write not tested"
+   },
+   "1.1.85": {
+    "name": "Volume (0 to 100)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.set_vol)"
+   },
+   "14.3.85": {
+    "name": "Play playlist",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.aqara.speaker.sgl02.play_list); value to write not given by the app, write not tested"
+   },
+   "14.4.85": {
+    "name": "Play song (search)",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.aqara.speaker.sgl02.search_play); value to write not given by the app, write not tested"
+   },
+   "4.1.85": {
+    "name": "Play or pause",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.aqara.speaker.sgl02.suspend, AD.aqara.speaker.sgl02.play, AD.aqara.speaker.sgl02.play_switch); value to write not given by the app, write not tested"
+   },
+   "4.2.85": {
+    "name": "Next track",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.aqara.speaker.sgl02.music_next); value to write not given by the app, write not tested"
+   },
+   "4.3.85": {
+    "name": "Previous track",
+    "kind": "setting",
+    "writable": true,
+    "source": "Aqara app automation catalogue (AD.aqara.speaker.sgl02.music_pre); value to write not given by the app, write not tested"
+   },
+   "4.4.85": {
+    "name": "Mute",
+    "kind": "setting",
+    "writable": true,
+    "on_value": "1",
+    "off_value": "0",
+    "source": "Aqara app automation catalogue (AD.aqara.speaker.sgl02.open_mute, AD.aqara.speaker.sgl02.closed_mute); on=1 off=0 assumed, write not tested"
+   }
+  },
+  "lumi.sensor_ht.agl001": {
+   "0.1.85": {
+    "name": "Temperature",
+    "kind": "setting",
+    "writable": false,
+    "unit": "°C",
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_ht.temp_more_than_instant, TD.lumi.sensor_ht.temp_less_than_instant, TD.lumi.sensor_ht.temp_more_than, TD.lumi.sensor_ht.temp_less_than)"
+   },
+   "0.2.85": {
+    "name": "Humidity",
+    "kind": "setting",
+    "writable": false,
+    "unit": "%",
+    "source": "Aqara app automation catalogue (TD.lumi.sensor_ht.humi_more_than_instant, TD.lumi.sensor_ht.humi_less_than_instant, TD.lumi.sensor_ht.humi_more_than, TD.lumi.sensor_ht.humi_less_than)"
+   },
+   "13.1.85": {
+    "name": "Event: Up button pressed / Up button double-pressed / Up button held",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.SingleClick_button1, TD.DoubleClick_button1, TD.LongPress_button1)"
+   },
+   "13.2.85": {
+    "name": "Event: Middle button pressed / Middle button double-pressed / Middle button held",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.SingleClick_button2, TD.DoubleClick_button2, TD.LongPress_button2)"
+   },
+   "13.3.85": {
+    "name": "Event: Down button pressed / Down button double-pressed / Down button held",
+    "kind": "setting",
+    "writable": false,
+    "source": "Aqara app automation catalogue (TD.SingleClick_button3, TD.DoubleClick_button3, TD.LongPress_button3)"
    }
   }
  },
