@@ -79,6 +79,8 @@ python3 -m venv .venv
 .venv/bin/pip install .
 ```
 
+To look at camera video (pictures out of a clip, smaller event pictures, live RTSP picture), install the `video` extra instead: `.venv/bin/pip install '.[video]'`. It adds [PyAV](https://pyav.org), which brings its own ffmpeg libraries; no system ffmpeg is needed. Event pictures and clips work without it.
+
 Create your configuration:
 
 ```bash
@@ -132,6 +134,7 @@ All settings are environment variables. [.env.example](.env.example) has every o
 | `AQARA_OVERRIDES_DIR` | `<state dir>/overrides` | Local catalogue corrections, see [Local catalogue overrides](#local-catalogue-overrides) |
 | `AQARA_CAMERA_IPS` | | Camera LAN IPs as `did=ip`, comma separated, for PTZ and the speaker. Without it the IP is taken from the camera RTSP URL trait (host only, never the credentials) |
 | `AQARA_SOUNDS_DIR` | `<state dir>/sounds` | The only folder `aqara_camera_play_sound` reads from |
+| `AQARA_MEDIA_DIR` | `<state dir>/media` | Where camera clips and pictures are saved (files readable by the owner only). Nothing is deleted from it: clean it yourself |
 | `AQARA_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`... |
 | `MCP_HTTP_HOST` / `MCP_HTTP_PORT` | `127.0.0.1` / `8790` | Listen address in HTTP mode |
 | `MCP_HTTP_TOKEN` | | Bearer token, required in HTTP mode |
@@ -254,7 +257,10 @@ To build an automation, read a similar one with `aqara_get_automation(raw=true)`
 | `aqara_firmware_updates` | Firmware updates offered by the cloud for one device, or for every hub and camera. Read-only: nothing is installed. |
 | `aqara_hub_diagnostics` | Per hub: online state, firmware and offered updates, offline children, weak Zigbee links, LANLink session, Matter controllers paired with the hub and whether its pairing window is open |
 | `aqara_zigbee_map` | Per hub: the router each child goes through and its link quality (LQI), from the hub's LAN reports. `weak_below=100` lists the weak links only. |
-| `aqara_camera_events` | Video events recorded by the cameras (time, camera, type). No image or video is fetched and the storage credentials of the cloud are never returned. |
+| `aqara_camera_events` | Video events recorded by the cameras (time, camera, type, clip name and length). The storage credentials of the cloud are never returned. |
+| `aqara_camera_event_image` | The picture of a recorded event, fetched from the Aqara cloud storage and decrypted by this server. Returned as an image; `save=true` also keeps the JPEG in `AQARA_MEDIA_DIR`. |
+| `aqara_camera_event_clip` | The video clip of a recorded event (MP4, H.264 and AAC), decrypted and saved in `AQARA_MEDIA_DIR`. With the `video` extra it also returns a few pictures spread over the clip. |
+| `aqara_camera_snapshot` | A live picture straight from the camera over the LAN (RTSP), for cameras that have an RTSP server turned on (G5 Pro, G400, G410...). Needs the `video` extra. Not tried on a real camera yet. |
 | `aqara_presence_zones` | Zones drawn in the app for a presence sensor FP2 (name, type, sensitivity, cells). |
 | `aqara_save_presence_zone` | Create a detection zone on an FP2, or change the name, sensitivity or cells of a zone. |
 | `aqara_delete_presence_zone` | Delete one FP2 zone. Needs `confirm=true`. |
@@ -301,7 +307,7 @@ Run with `AQARA_LOG_LEVEL=DEBUG` to see every frame (secrets stay masked).
 ## Limitations
 
 - Tested only with Hub M3. Other LANLink hubs are untested.
-- Camera video and snapshots and live two-way audio are not exposed. The speaker plays prepared AAC files only.
+- Camera pictures and clips come from the events stored in the Aqara cloud (US region on Alibaba OSS is the only storage checked), or from the camera's RTSP server when it has one. Live video, live pictures of cameras without RTSP (G3, E1, G4), SD card recordings and live two-way audio are not exposed. The speaker plays prepared AAC files only.
 - Automations, scenes, history, statistics, firmware, camera events, presence zones, locks and Matter exports go through the Aqara cloud (the app API), not the LAN. They were checked on a US account with two Hub M3.
 - An automation cannot be run on demand (the app API has no such call), a changed automation may leave its group (the tool warns), and the hub keeps no log of its own: `aqara_device_history` reads the cloud log, one resource id at a time.
 - Presence zones and lock users are read-only. Device names, rooms, pairing, firmware installation, IR remotes and unlocking are not exposed.
@@ -335,6 +341,7 @@ src/aqara_local_mcp/
   catalogue.py    catalogue lookups and local overrides
   config.py       environment settings
   service.py      login, hub sessions, state, events, writes
+  media.py        camera event pictures and clips (cloud storage), live RTSP picture
   server.py       MCP tools and transports
   security.py     HTTP bearer token, IP allow list, log masking
 tests/            offline tests

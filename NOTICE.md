@@ -27,6 +27,7 @@ Version used: commit `4f972bb1899e0bf0fd351e7ab3aceea7dc66b016` (integration 0.5
 ## New in this project
 
 - `src/aqara_local_mcp/lanlink/_compat.py`: minimal stand-ins for the Home Assistant classes.
+- `media.py`: camera event pictures and clips. No code is copied: the storage layout, the signed download and the file encryption were worked out on a real account. The live picture reads the RTSP URL trait that Aqara LANLink documents (`device/camera/rtsp.py`).
 - `home.py`: automations, scenes, history, statistics, firmware, camera events, presence zones, locks and Matter exports through the Aqara app API. No code is copied; the endpoints and payloads were documented by home-assistant-plugins/aquara-local, noodlemctwoodle/Aqara-CloudLink, absent42/Aqara-Firmware-Query, kkrankall/aqara-fp2-sleep, sfortis/fp2-companion (FP2 zone writes), nxm/aqara-doorbell and charles-d-burton/lumicore.
 - `config.py`, `security.py`, `catalogue.py`, `service.py`, `server.py`: the MCP server, sessions with several hubs, port discovery by scanning when mDNS does not cross VLANs, in-memory state, write safeguards, HTTP protection, audit log.
 - `scripts/build_catalogue.py`, `tests/`, documentation and deployment example.

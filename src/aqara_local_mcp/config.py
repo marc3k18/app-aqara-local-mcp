@@ -84,6 +84,8 @@ class Settings:
     camera_ips: dict[str, str] = field(default_factory=dict)
     # Only AAC (ADTS) files under this folder can be played on a camera speaker.
     sounds_dir: Path | None = None
+    # Where camera clips and pictures are saved when a tool is asked to keep them.
+    media_dir: Path | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -113,6 +115,7 @@ class Settings:
             overrides_dir=Path(os.environ.get("AQARA_OVERRIDES_DIR", "").strip() or state_dir / "overrides"),
             camera_ips=_parse_camera_ips(_list("AQARA_CAMERA_IPS")),
             sounds_dir=Path(os.environ.get("AQARA_SOUNDS_DIR", "").strip() or state_dir / "sounds"),
+            media_dir=Path(os.environ.get("AQARA_MEDIA_DIR", "").strip() or state_dir / "media"),
         )
 
     def check(self) -> list[str]:

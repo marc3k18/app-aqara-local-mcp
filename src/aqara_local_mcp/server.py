@@ -10,10 +10,11 @@ import sys
 import time
 from typing import Any
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Image, MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from . import __version__, camera, catalogue, composites
+from . import __version__, camera, catalogue, composites, media
+from .camera import is_camera as _is_camera
 from .config import Settings
 from .home import STAT_PERIODS, HomeError, describe_item
 from .security import GuardMiddleware, RedactingFilter, generate_token
@@ -967,7 +968,8 @@ async def aqara_camera_events(camera: str = "", hours: float = 24, limit: int = 
     """Video events recorded by the Aqara cameras (motion, person, doorbell...), newest first.
 
     camera: name or DID (every camera of the home when empty). hours: how far back.
-    Lists when each event happened and on which camera. No image or video is fetched.
+    Lists when each event happened, on which camera, how long the clip is and its name.
+    Give that name to aqara_camera_event_image or aqara_camera_event_clip to see it.
     """
     if err := await _ready():
         return err
@@ -983,6 +985,114 @@ async def aqara_camera_events(camera: str = "", hours: float = 24, limit: int = 
         return events
     return _out({"count": len(events),
                  "events": [{"time": _when(e.pop("time_ms")), **e} for e in events]})
+
+
+async def _find_event(camera_name: str, clip: str, hours: float, home: str) -> dict[str, Any]:
+    did = service.find_device(camera_name).did if camera_name.strip() else ""
+    h = await service.home.one_home(home)
+    now = time.time()
+    return await service.media.find_event(h["id"], did, clip, int((now - max(0.01, hours) * 3600) * 1000), int(now * 1000))
+
+
+def _event_line(event: dict[str, Any]) -> dict[str, Any]:
+    return {"camera": event.get("deviceName"), "time": _when(event.get("triggerTime")),
+            "event": event.get("videoEventName") or "", "summary": event.get("videoAITitle") or "",
+            "clip": event.get("videoName"), "seconds": event.get("videoLen")}
+
+
+async def _media_call(coro) -> Any:
+    try:
+        return await coro
+    except (LookupError, HomeError, media.MediaError) as exc:
+        return str(exc)
+    except Exception as exc:  # noqa: BLE001
+        return f"Failed: {type(exc).__name__}"
+
+
+@mcp.tool()
+async def aqara_camera_event_image(camera: str = "", clip: str = "", hours: float = 24, width: int = 1280,
+                                   save: bool = False, home: str = "") -> list:
+    """Show the picture of a recorded camera event, from the Aqara cloud storage.
+
+    camera: name or DID (any camera of the home when empty). clip: the clip name given by
+    aqara_camera_events (the newest event when empty). hours: how far back to look.
+    width: the picture is reduced to this width when the video extra is installed (0 keeps
+    the original). save: also keep the original JPEG in AQARA_MEDIA_DIR.
+
+    Read-only. The picture is fetched and decrypted by this server; the storage credentials
+    and the file key are never returned.
+    """
+    if err := await _ready():
+        return [err]
+
+    async def read() -> list[Any]:
+        event = await _find_event(camera, clip, hours, home)
+        data = await service.media.event_file(event, "jpeg")
+        info = _event_line(event)
+        if save:
+            info["saved"] = str(service.media.save(str(event["snapshotName"]), data))
+        small = await asyncio.to_thread(media.resize_jpeg, data, max(0, int(width)))
+        return [_out(info), Image(data=small, format="jpeg")]
+    result = await _media_call(read())
+    return [result] if isinstance(result, str) else result
+
+
+@mcp.tool()
+async def aqara_camera_event_clip(camera: str = "", clip: str = "", hours: float = 24, frames: int = 4,
+                                  save: bool = True, home: str = "") -> list:
+    """Fetch the video clip of a recorded camera event from the Aqara cloud storage.
+
+    camera, clip, hours: as in aqara_camera_event_image. save: keep the MP4 (H.264 and AAC,
+    playable anywhere) in AQARA_MEDIA_DIR and return its path. frames: how many pictures
+    spread over the clip to return (0 to 8), so the clip can be looked at here; this needs
+    the video extra (PyAV).
+
+    Read-only. A clip is a few megabytes for 30 seconds.
+    """
+    if err := await _ready():
+        return [err]
+
+    async def read() -> list[Any]:
+        event = await _find_event(camera, clip, hours, home)
+        data = await service.media.event_file(event, "mp4")
+        info: dict[str, Any] = _event_line(event) | {"bytes": len(data)}
+        if save:
+            info["saved"] = str(service.media.save(str(event["videoName"]), data))
+        out: list[Any] = []
+        if frames > 0:
+            try:
+                shots = await asyncio.to_thread(media.clip_frames, data, frames)
+            except media.MediaError as exc:
+                info["frames"] = f"not shown: {exc}"
+            else:
+                info["frames_at_seconds"] = [at for at, _jpeg in shots]
+                out = [Image(data=jpeg, format="jpeg") for _at, jpeg in shots]
+        return [_out(info), *out]
+    result = await _media_call(read())
+    return [result] if isinstance(result, str) else result
+
+
+@mcp.tool()
+async def aqara_camera_snapshot(camera: str, width: int = 1280) -> list:
+    """Take a live picture from a camera, straight from the camera over the LAN (RTSP).
+
+    camera: name or DID. Only cameras with an RTSP server have it (G5 Pro, G400, G410...),
+    and RTSP must be turned on in the Aqara app; the G3, E1 and G4 have none.
+    width: width of the returned JPEG (0 keeps the camera's own size).
+    Needs the video extra (PyAV). Read-only: nothing is changed on the camera.
+    """
+    if err := await _ready():
+        return [err]
+
+    async def read() -> list[Any]:
+        d = service.find_device(camera)
+        if not _is_camera(d):
+            raise LookupError(f"{d.name} ({d.model}) is not a camera")
+        jpeg = await service.media.snapshot(d, max(0, int(width)))
+        return [_out({"camera": d.name, "time": _when(time.time() * 1000), "source": "live, RTSP on the LAN"}),
+                Image(data=jpeg, format="jpeg")]
+    result = await _media_call(read())
+    return [result] if isinstance(result, str) else result
 
 
 @mcp.tool()
