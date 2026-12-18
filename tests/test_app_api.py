@@ -134,6 +134,7 @@ async def test_app_read_topics(cloud):
     cloud.answers["/app/qlink/endpoint/labels"] = {"code": 0, "result": []}
     await server.aqara_app_read("endpoint_labels")
     assert cloud.posts("/app/qlink/endpoint/labels") == [{"positionId": HOME}]
+    assert "not a pan and tilt camera" in await server.aqara_app_read("ptz_cruises", "Plug")
 
 
 def test_app_topics_are_known_addresses():

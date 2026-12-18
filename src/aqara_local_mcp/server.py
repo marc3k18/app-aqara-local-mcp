@@ -14,6 +14,7 @@ from mcp.server.mcpserver import Image, MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
 from . import __version__, account, camera, catalogue, composites, energy, media
+from .camera import PTZ_MODELS
 from .camera import is_camera as _is_camera
 from .config import Settings
 from .home import APP_TOPICS, STAT_PERIODS, HomeError, describe_item
@@ -1066,14 +1067,9 @@ async def aqara_app_read(topic: str = "", target: str = "", search: str = "") ->
     """Read one of the other pages of the Aqara app, by topic. Every topic was answered by a real account.
 
     topic empty: the list of topics with what each returns and what target it needs.
-    Topics: alert_log, alert_rules, alert_device, geofence, dashboards, dashboard_suggestions,
-    dashboard_members, backgrounds, home_background, home_tags, home_counts, home_services,
-    home_gateways, shared_devices, share_members, endpoint_labels, device_groups, groupable,
-    device_kit, related_items, children, offline_guess, cloud_storage, free_rights, service_rules,
-    automation_subjects, action_subjects, automation_functions, scene_name_ideas, matter_device,
-    matter_leader, ir_iptv_brands, voice_languages, ptz_presets, ptz_cruises, video_search_devices,
-    video_tags, face_limit, car_limit, statistics_support, device_categories, category_types,
-    linked_apps, firmware_dot, unread.
+    The topics cover alarm log and rules, geofence, dashboards, home counts and services, shared
+    devices, groups, child devices, Matter details, hub details, IR remotes, firmware modules, the
+    automations and scenes that use a device, camera presets and cruises, face and car limits...
     target: a home (name or id) for home topics, a device (name or id) for device topics.
     search: keep only the entries of a list that contain this text. Read-only; credentials are masked.
     """
@@ -1091,7 +1087,12 @@ async def aqara_app_read(topic: str = "", target: str = "", search: str = "") ->
         if kind == "home":
             ident = target if target.startswith("real") else (await service.home.one_home(target))["id"]
         elif kind == "device":
-            ident = service.find_device(target, cloud_only=True).did
+            found = service.find_device(target, cloud_only=True)
+            if key == "ptz_cruises" and not PTZ_MODELS.get(found.model):
+                # The cloud creates a default cruise and five positions when this page is read for
+                # a camera that has none, so it is only read for a pan and tilt camera.
+                raise HomeError(f"{found.name} is not a pan and tilt camera: it has no cruises")
+            ident = found.did
         return await service.home.app_read(key, ident)
     result = await _home_call(read())
     if isinstance(result, str):

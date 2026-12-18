@@ -156,6 +156,21 @@ APP_TOPICS: dict[str, tuple[str, str, str, str, str]] = {
     "linked_apps": ("GET", "/app/app2app/config", "", "", "third-party apps the account can be linked with"),
     "firmware_dot": ("GET", "/ota/query/firmware/red/dot", "", "", "whether any firmware update is waiting"),
     "unread": ("GET", "/app/message/unread/query", "", "", "unread message counts"),
+    "previous_thread": ("GET", "/app/dev/thread/previous", "did", "device", "Thread network a device was on before"),
+    "supported_hubs": ("GET", "/app/dev/query/support/gateway", "subjectId", "device", "hubs a device can be attached to"),
+    "group_config": ("GET", "/app/group/config/get", "subjectId", "device", "settings of a group"),
+    "value_names": ("GET", "/app/res/attr/alias/query", "subjectId", "device", "custom names given to the values of a device"),
+    "security_default_triggers": ("GET", "/app/security/device/trigger/default/query", "deviceId", "device", "what a device triggers by default in the alarm"),
+    "device_checks": ("GET", "/dev/check/config", "did", "device", "checks the app runs on a device"),
+    "consumables": ("GET", "/dev/consumable/material/info", "subjectId", "device", "consumables of a device (filters, food...)"),
+    "hub_detail": ("GET", "/dev/query/gateway/detail", "deviceId", "device", "hub details"),
+    "pairing_info": ("GET", "/dev/subdevice/connect/info", "did", "device", "state of the pairing window of a hub"),
+    "ir_ac_state": ("GET", "/irdevice/ac/state", "did", "device", "last state sent by an air conditioner remote"),
+    "ir_functions": ("GET", "/irdevice/remote/functions", "did", "device", "functions of an IR remote"),
+    "firmware_modules": ("GET", "/ota/query/firmware/multi/module", "did", "device", "firmware of each module of a device"),
+    "device_automations": ("GET", "/ifttt/linkage/query/list", "subjectId", "device", "automations that use a device"),
+    "device_scenes": ("GET", "/ifttt/scene/query/list", "subjectId", "device", "scenes that use a device"),
+    "service_rule_log": ("GET", "/service/rule/log/query", "subjectId", "device", "log of the service rules of a device"),
 }
 
 
