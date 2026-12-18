@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aqara-local-mcp"
-version = "0.6.0"
+version = "0.7.0"
 description = "Local MCP server for Aqara LANLink hubs (M3 and friends), built on Aqara LANLink by absent42"
 readme = "README.md"
 license = "MIT"
@@ -24,6 +24,10 @@ dependencies = [
   "zeroconf>=0.130",
   "uvicorn>=0.30",
 ]
+
+[project.optional-dependencies]
+# Pictures out of video: clip frames, smaller event pictures, live RTSP frame. Bundles its own ffmpeg libraries.
+video = ["av>=14"]
 
 [project.urls]
 Homepage = "https://github.com/marc3k18/app-aqara-local-mcp"

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.0 (unreleased)
+
+Camera pictures and clips, in the new `media.py`.
+
+### Added
+
+- `aqara_camera_event_image`: the picture of a recorded event, returned as an image. The file is fetched from the cloud storage with the temporary credentials of the event list (Alibaba OSS, signed request) and decrypted here: AES-128-CBC, the key is the event's `key`, the IV is a constant of the app, PKCS7 padding. Checked on a real account (US region, G5 Pro). Other regions keep the files in Tencent COS: that download follows nxm/aqara-doorbell and is not checked here. Events stored in segments are refused.
+- `aqara_camera_event_clip`: the clip of an event (MP4, H.264 and AAC), decrypted and saved in `AQARA_MEDIA_DIR`, with a few pictures spread over the clip when the `video` extra is installed.
+- `aqara_camera_snapshot`: a live picture over the LAN. By RTSP for a camera with an RTSP server (URL read from the `CameraRTSPURL` trait). Otherwise by the camera's own P2P live stream, on the session PTZ already uses (`ptz/video.py`): stream start, one key frame, ChaCha20 frame key from the X25519 exchange, written from the protocol notes and Swift client of nxm/aqara-doorbell. Tried on a G3 up to the stream start (session, authentication, and the clear "camera is asleep" answer of a camera switched off); the video frames themselves are not seen on a real camera yet.
+- `aqara_camera_recordings`: the index of the recordings on the camera's SD card, read over the P2P plane (answer `0x101D` to the stream start on channel 3: start time, length and kind of each recording). Not documented by any other project; read on a G3 (53,000 entries, 203 days).
+- Live picture over P2P: an empty session answer (E1) is accepted, and when the stream opens on the small picture the full-size one is asked for (`0x100E`), with the small one kept as a fallback.
+- The P2P session answers the camera's `f1 42` with `f1 43`: a G3 never completed the handshake otherwise (this also concerns PTZ).
+- `aqara_camera_events` also gives the length of each clip and the AI summary of the event.
+- `AQARA_MEDIA_DIR` setting, and the optional `video` extra (PyAV, which bundles its ffmpeg libraries).
+
+### Security
+
+- The storage credentials, the event key and the RTSP credentials never leave `media.py`: not returned, not logged, not written to disk. Downloads only go to `<bucket>.oss-<region>.aliyuncs.com` or `<bucket>.cos.<region>.myqcloud.com` over HTTPS, and storage errors are reduced to their HTTP status.
+
 ## 0.6.0 (unreleased)
 
 Account-level features of the Aqara app API, found by reading the other open source Aqara projects (home-assistant-plugins/aquara-local, noodlemctwoodle/Aqara-CloudLink, absent42/Aqara-Firmware-Query, kkrankall/aqara-fp2-sleep, nxm/aqara-doorbell, charles-d-burton/lumicore) and checked on a real account (US region, two Hub M3). All of it is in the new `home.py`.

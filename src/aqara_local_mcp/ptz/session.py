@@ -1,6 +1,6 @@
 # Ported from Aqara LANLink by Dan Gibson (absent42), MIT license.
 # Source : https://github.com/absent42/Aqara-LANLink (commit 4f972bb1899e0bf0fd351e7ab3aceea7dc66b016)
-# custom_components/aqara_lanlink/ptz/session.py, unchanged. See NOTICE.md.
+# custom_components/aqara_lanlink/ptz/session.py, adapted: an f1 42 from the camera is answered with f1 43. See NOTICE.md.
 
 """Async PPPP/CS2 P2P session - asyncio port of tools/ptz_poc/pppp.py.
 
@@ -376,7 +376,13 @@ class PtzSession:
             if len(payload) > len(self.did_blob):
                 self.session_info = payload[len(self.did_blob):]
             return True, False, False
-        if typ in (CTRL_CONFIRM, CTRL_CONFIRM_ALT):
+        if typ == CTRL_CONFIRM_ALT:
+            # Not upstream. f1 42 is the camera's "tunnel ready": a G3 repeats it until it gets
+            # an f1 43 back and never sends an f1 43 of its own (seen live, and what
+            # nxm/aqara-doorbell does). Answer it and count it as the reply too.
+            self._transport.sendto(framing.build_control(self.key, CTRL_REPLY, b""), self.peer)
+            return True, True, False
+        if typ == CTRL_CONFIRM:
             return False, True, False
         if typ == CTRL_READY:
             # Camera announces readiness directly (it floods f1 e0).
