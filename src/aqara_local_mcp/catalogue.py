@@ -11,6 +11,14 @@ the operator rename, add or hide traits and settings without editing the
 installed package, which is replaced on every update. Same idea as the local
 override folder of Aqara LANLink 0.5.4, but the files are JSON, never Python:
 this server never runs code from its configuration folders.
+
+Paths that neither file knows are named from ``data/official_traits.json``, built by
+``scripts/build_official_traits.py`` from Aqara's public data model specification
+(aqara/aqara-developer-docs): the last number of a path is the trait ID. Those entries
+are read-only (``official: true``) until a write has been tried on a real device.
+
+Values that are keys, pass phrases or URLs with credentials (Zigbee network key, image
+encryption key, RTSP URL...) are never shown, whatever the catalogue says.
 """
 
 from __future__ import annotations
@@ -44,6 +52,13 @@ _MAX_FILE_BYTES = 256 * 1024
 _DANGER = re.compile(r"format|reset|reboot|restart|factory|delete|clear|unbind|upgrade|\bota\b|remove|wipe|restore|erase", re.I)
 
 
+# Trait codes whose value is a secret: shown as "(hidden)", never in clear.
+_SECRET_CODE = re.compile(r"(network|encryption)key$|keychain$|password$|passwd|token$|secret$|credentials$|rtspurl$", re.I)
+# Same, by trait ID, for paths whose code is unknown (official IDs of the trait codes above).
+_SECRET_IDS = frozenset({20300, 20308, 20368, 20454})
+HIDDEN = "(hidden)"
+
+
 def _guard(data: dict[str, Any]) -> dict[str, Any]:
     for entry in data["models"].values():
         for meta in entry["traits"].values():
@@ -73,6 +88,34 @@ def _shipped() -> dict[str, Any]:
         entry["traits"].update(traits)
         data["models"][model] = entry
     return _guard(data)
+
+
+@lru_cache(maxsize=1)
+def _official() -> dict[str, dict[str, Any]]:
+    """Trait ID (decimal, as text) -> official name, code, type, access, enum values."""
+    base = resources.files("aqara_local_mcp.data")
+    try:
+        with base.joinpath("official_traits.json").open("r", encoding="utf-8") as fh:
+            return json.load(fh).get("traits") or {}
+    except FileNotFoundError:
+        return {}
+
+
+def official(trait_id: int | str) -> dict[str, Any] | None:
+    """Official metadata of one trait ID, or None."""
+    return _official().get(str(trait_id))
+
+
+def is_secret(path: str, meta: dict[str, Any] | None = None) -> bool:
+    """True when the value of this path must never be shown."""
+    parts = canonical(path).split(".")
+    if len(parts) == 3 and parts[2].isdigit():
+        if int(parts[2]) in _SECRET_IDS:
+            return True
+        if (o := official(parts[2])) and _SECRET_CODE.search(o.get("trait_code", "")):
+            return True
+    code = (meta or {}).get("trait_code") or (meta or {}).get("resource_code") or ""
+    return bool(_SECRET_CODE.search(str(code)))
 
 
 @dataclass
@@ -274,13 +317,28 @@ def describe(model: str, path: str) -> dict[str, Any]:
     if entry and key in entry["traits"]:
         meta = dict(entry["traits"][key])
         meta["known"] = True
-        return meta
+        return _mark_secret(key, meta)
     parts = key.split(".")
     if len(parts) == 3:
         generic = _data()["generic_by_group_resource"].get(f"{parts[1]}.{parts[2]}")
         if generic:
-            return {**generic, "known": False, "writable": False}
-    return {"name": key, "known": False, "writable": False}
+            return _mark_secret(key, {**generic, "known": False, "writable": False})
+        if parts[2].isdigit() and (spec := official(parts[2])):
+            meta = {"kind": "trait", "name": spec["name"], "trait_code": spec["trait_code"],
+                    "known": True, "official": True, "writable": False}
+            for k in ("data_type", "unit", "enum_values", "description", "access"):
+                if k in spec:
+                    meta[k] = spec[k]
+            if spec.get("data_type") == "boolean":
+                meta["data_type"] = "bool"
+            return _mark_secret(key, meta)
+    return _mark_secret(key, {"name": key, "known": False, "writable": False})
+
+
+def _mark_secret(path: str, meta: dict[str, Any]) -> dict[str, Any]:
+    if is_secret(path, meta):
+        meta["secret"] = True
+    return meta
 
 
 def is_button(meta: dict[str, Any]) -> bool:
@@ -289,7 +347,9 @@ def is_button(meta: dict[str, Any]) -> bool:
 
 
 def label_value(meta: dict[str, Any], value: Any) -> Any:
-    """Turn an enum code into its label when the catalogue has one."""
+    """Turn an enum code into its label when the catalogue has one. Secrets are hidden."""
+    if meta.get("secret") and value not in (None, ""):
+        return HIDDEN
     enum = meta.get("enum_values")
     if isinstance(enum, dict) and value is not None and str(value) in enum:
         return f"{enum[str(value)]} ({value})"
