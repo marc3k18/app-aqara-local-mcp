@@ -1201,7 +1201,7 @@ async def aqara_device_history(device: str, resources: str, hours: float = 24, l
         meta = catalogue.describe(d.model, rid)
         rows.append({"time": _when(e.get("timeStamp")), "resource": rid,
                      **({"name": meta.get("name")} if meta.get("known") else {}),
-                     "value": catalogue.label_value(meta, e.get("value")) if meta.get("known") else e.get("value"),
+                     "value": catalogue.label_value(meta, e.get("value")),
                      "source_type": e.get("sourceType"), "trigger": e.get("triggerSource") or e.get("source")})
     return _out({"device": d.name, "since_hours": hours, "count": len(rows), "entries": rows})
 

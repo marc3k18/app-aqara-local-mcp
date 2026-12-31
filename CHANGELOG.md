@@ -16,6 +16,16 @@ Camera pictures and clips, in the new `media.py`.
 - `aqara_camera_events` also gives the length of each clip and the AI summary of the event.
 - `AQARA_MEDIA_DIR` setting, and the optional `video` extra (PyAV, which bundles its ffmpeg libraries).
 
+### Added: names from Aqara's data model specification
+
+- Trait paths that the LANLink catalogue does not know are now named from Aqara's public data model specification (aqara/aqara-developer-docs, `aqara-data-model-tags.mdx`, 1,264 traits, 267 with their enum labels). The last number of a path is the trait ID, so this works for any model, including models LANLink does not list. On a real home (two M3 hubs, 181 devices), 106 of the 115 paths that had no name before now have one: a G5 Pro family camera (`lumi.models.4447_12321`, about 70 values such as night vision, HDR, lens obstruction, timelapse, stay detection), Zigbee diagnostics on most end devices (chip temperature, LQI, reboot count, firmware revision, messages per hour) and the dynamic colour sequence state of T1 and T2 lights. These entries are marked `official: true` and are read-only until a write is tried on a real device.
+- The table includes the 14 traits Aqara added on 28 and 30 December 2026: radar wakeup, motion alarm (enable and event), stay detection (enable and event), smart wake, wake distance auto adjust, Do Not Disturb minimum interval, screen shape and resolution, detection distance range, device base type, automatic motor strength and UWB approach direction (locks), automatic travel calibration (curtains). Of these, only the stay detection event was reported over the LAN by the devices of the home above.
+- `scripts/build_official_traits.py` rebuilds `data/official_traits.json` from a checkout of aqara-developer-docs.
+
+### Security
+
+- Values that are secrets are never shown, whatever the catalogue says: Zigbee coordinator network key, image encryption key, MagicPair key chain, camera RTSP URL (it carries the stream credentials), passwords and the Wi-Fi hotspot password setting. `aqara_get_device` (also with `show_unknown`), `aqara_recent_events` and `aqara_device_history` show `(hidden)`. Before this change, `show_unknown=true` printed the raw value of those paths on cameras and hubs.
+
 ### Added: Energy page, account, firmware, messages (`energy.py`, `account.py`)
 
 The addresses are the ones the Aqara app itself uses: the list was read from the app package (715 addresses) and from the script of its Energy page, then each read was checked on a real account (US region). Guessing addresses does not work: the cloud answers the same error to every unknown path.
